@@ -28,7 +28,7 @@ constructor has no parameters; every formatter test also covers construction.
 | NF05 | other-piece captures | piece letter + x + destination | yes |
 | NF06 | en passant marked, with captured pawn present or absent in synthetic record | normal pawn capture, no e.p. suffix | yes |
 | NF07 | both castling sides, quiet/check/mate/both flags | O-O or O-O-O with at most one suffix | no |
-| NF08 | all four promotions; quiet/capture; check and mate | pawn notation + =Q/R/B/N and proper suffix | no |
+| NF08 | all four promotions; quiet/capture; check and mate | pawn notation + =Q/R/B/N and proper suffix | yes |
 | NF09 | no check, check only, mate only, both flags | empty suffix, +, #, # | yes |
 | NF10 | one/multiple alternatives with different file, including shared rank | file disambiguation, e.g. Nbd2 | no |
 | NF11 | alternative shares file but not rank | rank disambiguation, e.g. R1e2 | no |

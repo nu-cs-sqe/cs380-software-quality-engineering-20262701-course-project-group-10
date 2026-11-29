@@ -9,7 +9,8 @@ public class NotationFormatter {
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
         boolean capture = move.getCaptured().isPresent() || move.isEnPassant();
-        return normalMove(move, capture) + suffix(move);
+        String promotion = move.getPromotion().map(type -> "=" + pieceLetter(type)).orElse("");
+        return normalMove(move, capture) + promotion + suffix(move);
     }
 
     private String file(Position position) {
