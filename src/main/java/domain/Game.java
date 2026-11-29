@@ -50,6 +50,7 @@ public class Game {
 
     public void startNewGame() {
         board.setUpStartingPosition();
+        moveHistory.clear();
         currentPlayer = Color.WHITE;
         status = GameStatus.IN_PROGRESS;
         winner = null;
