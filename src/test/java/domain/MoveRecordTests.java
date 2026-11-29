@@ -62,4 +62,24 @@ public class MoveRecordTests {
         assertThrows(NullPointerException.class,
                 () -> MoveRecord.builder(pawn, from, to).captured(null));
     }
+
+    @Test
+    public void MR07EveryPromotionChoiceIsRetained() {
+        for (PieceType type : List.of(
+                PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT)) {
+            MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+            assertSame(builder, builder.promotion(type));
+            assertSame(type, builder.build().getPromotion().orElseThrow());
+        }
+    }
+
+    @Test
+    public void MR08InvalidAndNullPromotionTypesAreRejected() {
+        for (PieceType type : List.of(PieceType.KING, PieceType.PAWN)) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> MoveRecord.builder(pawn, from, to).promotion(type));
+        }
+        assertThrows(NullPointerException.class,
+                () -> MoveRecord.builder(pawn, from, to).promotion(null));
+    }
 }
