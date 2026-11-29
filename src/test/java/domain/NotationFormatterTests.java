@@ -38,4 +38,9 @@ public class NotationFormatterTests {
     public void NF13NullRecordIsRejected() {
         assertThrows(NullPointerException.class, () -> new NotationFormatter().format(null));
     }
+
+    @Test
+    public void NF02KnightUsesNInsteadOfK() {
+        assertNotation("Nf3", move(PieceType.KNIGHT, "g1", "f3"));
+    }
 }
