@@ -162,4 +162,103 @@ public class GameHistoryTests {
         assertEquals(6, game.getMoveHistory().size());
         assertEquals("exd3", new NotationFormatter().format(last()));
     }
+
+    @Test
+    public void MH08WhitePromotionToQueenRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        Piece pawn = board.getPiece(square("e7"));
+        game.makeMove(square("e7"), square("e8"), PieceType.QUEEN);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.QUEEN, last().getPromotion().orElseThrow());
+        assertSame(PieceType.QUEEN, board.getPiece(square("e8")).getType());
+        assertNotation("e8=Q");
+    }
+
+    @Test
+    public void MH08BlackPromotionToQueenRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK PAWN e2");
+        play("a1", "a2");
+        Piece pawn = board.getPiece(square("e2"));
+        game.makeMove(square("e2"), square("e1"), PieceType.QUEEN);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.QUEEN, last().getPromotion().orElseThrow());
+        assertEquals("e1=Q", new NotationFormatter().format(last()));
+    }
+
+    @Test
+    public void MH08WhitePromotionToRookRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        Piece pawn = board.getPiece(square("e7"));
+        game.makeMove(square("e7"), square("e8"), PieceType.ROOK);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.ROOK, last().getPromotion().orElseThrow());
+        assertSame(PieceType.ROOK, board.getPiece(square("e8")).getType());
+        assertNotation("e8=R");
+    }
+
+    @Test
+    public void MH08BlackPromotionToRookRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK PAWN e2");
+        play("a1", "a2");
+        Piece pawn = board.getPiece(square("e2"));
+        game.makeMove(square("e2"), square("e1"), PieceType.ROOK);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.ROOK, last().getPromotion().orElseThrow());
+        assertEquals("e1=R", new NotationFormatter().format(last()));
+    }
+
+    @Test
+    public void MH08WhitePromotionToBishopRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        Piece pawn = board.getPiece(square("e7"));
+        game.makeMove(square("e7"), square("e8"), PieceType.BISHOP);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.BISHOP, last().getPromotion().orElseThrow());
+        assertSame(PieceType.BISHOP, board.getPiece(square("e8")).getType());
+        assertNotation("e8=B");
+    }
+
+    @Test
+    public void MH08BlackPromotionToBishopRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK PAWN e2");
+        play("a1", "a2");
+        Piece pawn = board.getPiece(square("e2"));
+        game.makeMove(square("e2"), square("e1"), PieceType.BISHOP);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.BISHOP, last().getPromotion().orElseThrow());
+        assertEquals("e1=B", new NotationFormatter().format(last()));
+    }
+
+    @Test
+    public void MH08WhitePromotionToKnightRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        Piece pawn = board.getPiece(square("e7"));
+        game.makeMove(square("e7"), square("e8"), PieceType.KNIGHT);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.KNIGHT, last().getPromotion().orElseThrow());
+        assertSame(PieceType.KNIGHT, board.getPiece(square("e8")).getType());
+        assertNotation("e8=N");
+    }
+
+    @Test
+    public void MH08BlackPromotionToKnightRetainsTheOriginalPawn() {
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK PAWN e2");
+        play("a1", "a2");
+        Piece pawn = board.getPiece(square("e2"));
+        game.makeMove(square("e2"), square("e1"), PieceType.KNIGHT);
+        assertSame(pawn, last().getPiece());
+        assertSame(PieceType.KNIGHT, last().getPromotion().orElseThrow());
+        assertEquals("e1=N", new NotationFormatter().format(last()));
+    }
+
+    @Test
+    public void MH08PromotionCaptureRetainsTheVictimAndChoice() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK ROOK d8", "BLACK KING h6");
+        Piece victim = board.getPiece(square("d8"));
+        game.makeMove(square("e7"), square("d8"), PieceType.KNIGHT);
+        assertSame(victim, last().getCaptured().orElseThrow());
+        assertSame(PieceType.PAWN, last().getPiece().getType());
+        assertSame(PieceType.KNIGHT, last().getPromotion().orElseThrow());
+        assertNotation("exd8=N");
+    }
 }
