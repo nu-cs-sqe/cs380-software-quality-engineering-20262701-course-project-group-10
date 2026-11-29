@@ -106,4 +106,13 @@ public class NotationFormatterTests {
         assertNotation("exd6", move(PieceType.PAWN, "e5", "d6").enPassant(true)
                 .captured(new Piece(PieceType.PAWN, Color.BLACK)));
     }
+
+    @Test
+    public void NF09MateTakesPriorityAndSuffixesNeverStack() {
+        assertNotation("Qh4", move(PieceType.QUEEN, "d8", "h4"));
+        assertNotation("Qh4+", move(PieceType.QUEEN, "d8", "h4").check(true));
+        assertNotation("Qh4#", move(PieceType.QUEEN, "d8", "h4").checkmate(true));
+        assertNotation("Qh4#", move(PieceType.QUEEN, "d8", "h4")
+                .check(true).checkmate(true));
+    }
 }
