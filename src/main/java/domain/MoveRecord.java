@@ -9,11 +9,13 @@ public final class MoveRecord {
     private final Piece piece;
     private final Position from;
     private final Position to;
+    private final Piece captured;
 
     private MoveRecord(Builder builder) {
         piece = builder.piece;
         from = builder.from;
         to = builder.to;
+        captured = builder.captured;
     }
 
     public static Builder builder(Piece piece, Position from, Position to) {
@@ -33,7 +35,7 @@ public final class MoveRecord {
     }
 
     public Optional<Piece> getCaptured() {
-        return Optional.empty();
+        return Optional.ofNullable(captured);
     }
 
     public Optional<PieceType> getPromotion() {
@@ -65,11 +67,17 @@ public final class MoveRecord {
         private final Piece piece;
         private final Position from;
         private final Position to;
+        private Piece captured;
 
         private Builder(Piece piece, Position from, Position to) {
             this.piece = Objects.requireNonNull(piece, "piece");
             this.from = Objects.requireNonNull(from, "from");
             this.to = Objects.requireNonNull(to, "to");
+        }
+
+        public Builder captured(Piece captured) {
+            this.captured = Objects.requireNonNull(captured, "captured");
+            return this;
         }
 
         public MoveRecord build() {
