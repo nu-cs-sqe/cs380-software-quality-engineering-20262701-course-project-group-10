@@ -82,4 +82,15 @@ public class MoveRecordTests {
         assertThrows(NullPointerException.class,
                 () -> MoveRecord.builder(pawn, from, to).promotion(null));
     }
+
+    @Test
+    public void MR09BothCastlingSidesAreRetainedAndNullIsRejected() {
+        for (CastlingSide side : CastlingSide.values()) {
+            MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+            assertSame(builder, builder.castling(side));
+            assertSame(side, builder.build().getCastling().orElseThrow());
+        }
+        assertThrows(NullPointerException.class,
+                () -> MoveRecord.builder(pawn, from, to).castling(null));
+    }
 }
