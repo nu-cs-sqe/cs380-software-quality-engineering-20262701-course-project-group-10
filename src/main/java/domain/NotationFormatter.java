@@ -8,7 +8,7 @@ public class NotationFormatter {
 
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
-        boolean capture = move.getCaptured().isPresent();
+        boolean capture = move.getCaptured().isPresent() || move.isEnPassant();
         return normalMove(move, capture);
     }
 

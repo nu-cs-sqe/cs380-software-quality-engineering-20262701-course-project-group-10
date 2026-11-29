@@ -26,7 +26,7 @@ constructor has no parameters; every formatter test also covers construction.
 | NF03 | K, Q, R, B, N quiet moves in both colors | English piece letter and destination | yes |
 | NF04 | pawn captures from a/h files and both colors | source file + x + destination | yes |
 | NF05 | other-piece captures | piece letter + x + destination | yes |
-| NF06 | en passant marked, with captured pawn present or absent in synthetic record | normal pawn capture, no e.p. suffix | no |
+| NF06 | en passant marked, with captured pawn present or absent in synthetic record | normal pawn capture, no e.p. suffix | yes |
 | NF07 | both castling sides, quiet/check/mate/both flags | O-O or O-O-O with at most one suffix | no |
 | NF08 | all four promotions; quiet/capture; check and mate | pawn notation + =Q/R/B/N and proper suffix | no |
 | NF09 | no check, check only, mate only, both flags | empty suffix, +, #, # | no |
