@@ -159,7 +159,7 @@ public class Game {
     private void commit(Position from, Position to, TrialMove trial, PieceType promotion) {
         Piece moving = board.getPiece(from);
         MoveRecord.Builder record = MoveRecord.builder(moving, from, to)
-                .enPassant(trial.enPassant);
+                .enPassant(trial.enPassant).otherOrigins(otherOrigins(moving, from, to));
         Piece captured = trial.enPassant ? board.getPiece(lastMoveTo) : board.getPiece(to);
         if (captured != null) {
             record.captured(captured);
@@ -476,5 +476,29 @@ public class Game {
             this.castling = castling;
             this.enPassant = enPassant;
         }
+    }
+
+    private List<Position> otherOrigins(Piece moving, Position from, Position to) {
+        if (moving.getType() == PieceType.PAWN || moving.getType() == PieceType.KING) {
+            return List.of();
+        }
+        List<Position> origins = new ArrayList<>();
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position origin = new Position(file, rank);
+                Piece other = board.getPiece(origin);
+                if (!origin.equals(from) && other != null
+                        && other.getType() == moving.getType()
+                        && other.getColor() == moving.getColor()) {
+                    try {
+                        trialMove(origin, to);
+                        origins.add(origin);
+                    } catch (IllegalMoveException expected) {
+                        // Only legal alternatives affect SAN disambiguation.
+                    }
+                }
+            }
+        }
+        return origins;
     }
 }
