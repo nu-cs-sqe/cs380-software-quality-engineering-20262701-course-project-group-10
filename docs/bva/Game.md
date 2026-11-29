@@ -536,7 +536,7 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | MH01 | new Game; getMoveHistory | empty unmodifiable snapshot | yes |
 | MH02 | opening e2-e4, e7-e5 | one record per accepted move, ordered, original piece and coordinates | yes |
 | MH03 | retain snapshot, then make another move; attempt list edits | old snapshot stable; add/remove/clear rejected | yes |
-| MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | no |
+| MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | yes |
 | MH05 | New Game after moves | history empty; old snapshots remain intact | no |
 | MH06 | normal capture | captured piece is the original target; mover facts retained | no |
 | MH07 | real white and black en passant sequences | captured adjacent pawn recorded; enPassant true; target was empty | no |

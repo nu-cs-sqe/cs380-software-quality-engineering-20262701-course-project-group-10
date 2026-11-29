@@ -88,4 +88,18 @@ public class GameHistoryTests {
         assertSame(snapshot.get(0), game.getMoveHistory().get(0));
         assertEquals(2, game.getMoveHistory().size());
     }
+
+    @Test
+    public void MH04RejectedMovesDoNotAddRecords() {
+        opening();
+        assertThrows(NullPointerException.class, () -> game.makeMove(null, square("e4")));
+        assertThrows(NullPointerException.class, () -> game.makeMove(square("e2"), null));
+        assertThrows(IllegalMoveException.class, () -> play("a3", "a4"));
+        assertThrows(IllegalMoveException.class, () -> play("e1", "e2"));
+        assertThrows(IllegalMoveException.class, () -> play("e2", "e5"));
+        assertTrue(game.getMoveHistory().isEmpty());
+        game.resign(Color.WHITE);
+        assertThrows(IllegalMoveException.class, () -> play("e2", "e4"));
+        assertTrue(game.getMoveHistory().isEmpty());
+    }
 }
