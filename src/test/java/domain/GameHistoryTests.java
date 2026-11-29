@@ -128,4 +128,38 @@ public class GameHistoryTests {
         assertTrue(last().getCastling().isEmpty());
         assertNotation("Rxd6");
     }
+
+    @Test
+    public void MH07WhiteEnPassantRecordsTheRemovedAdjacentPawn() {
+        opening();
+        play("e2", "e4");
+        play("a7", "a6");
+        play("e4", "e5");
+        Piece victim = board.getPiece(square("d7"));
+        play("d7", "d5");
+        assertTrue(board.isEmpty(square("d6")));
+        play("e5", "d6");
+        assertTrue(last().isEnPassant());
+        assertSame(victim, last().getCaptured().orElseThrow());
+        assertTrue(board.isEmpty(square("d5")));
+        assertEquals(5, game.getMoveHistory().size());
+        assertNotation("e4", "a6", "e5", "d5", "exd6");
+    }
+
+    @Test
+    public void MH07BlackEnPassantRecordsTheRemovedAdjacentPawn() {
+        opening();
+        play("a2", "a3");
+        play("e7", "e5");
+        play("a3", "a4");
+        play("e5", "e4");
+        Piece victim = board.getPiece(square("d2"));
+        play("d2", "d4");
+        play("e4", "d3");
+        assertTrue(last().isEnPassant());
+        assertSame(victim, last().getCaptured().orElseThrow());
+        assertTrue(board.isEmpty(square("d4")));
+        assertEquals(6, game.getMoveHistory().size());
+        assertEquals("exd3", new NotationFormatter().format(last()));
+    }
 }
