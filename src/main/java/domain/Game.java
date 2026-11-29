@@ -158,8 +158,9 @@ public class Game {
 
     private void commit(Position from, Position to, TrialMove trial) {
         Piece moving = board.getPiece(from);
-        MoveRecord.Builder record = MoveRecord.builder(moving, from, to);
-        Piece captured = board.getPiece(to);
+        MoveRecord.Builder record = MoveRecord.builder(moving, from, to)
+                .enPassant(trial.enPassant);
+        Piece captured = trial.enPassant ? board.getPiece(lastMoveTo) : board.getPiece(to);
         if (captured != null) {
             record.captured(captured);
         }
