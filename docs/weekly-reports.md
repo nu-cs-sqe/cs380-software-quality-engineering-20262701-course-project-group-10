@@ -58,10 +58,7 @@
 
 # Week 9 (11/23/2026-11/29/2026)
 **Planning and Progress Tracking**:
-1. [not started] Person: Task (Links to PR)
-2. [not started] Person: Task (Links to PR)
-3. [80% done] Person: Task (Links to PR)
-4. etc.
+1. [done] Mengpang Xing: Chess clock and move history requirements and design docs ([PR #75](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/75))
 
 
 # One section per week until the last week of class (the week before the Finals week)
