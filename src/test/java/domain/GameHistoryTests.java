@@ -261,4 +261,66 @@ public class GameHistoryTests {
         assertSame(PieceType.KNIGHT, last().getPromotion().orElseThrow());
         assertNotation("exd8=N");
     }
+
+    @Test
+    public void MH09WhiteKingSideCastleIsOneKingRecord() {
+        setUp("WHITE KING e1", "WHITE ROOK a1", "WHITE ROOK h1",
+                "BLACK KING e8", "BLACK ROOK a8", "BLACK ROOK h8");
+        int before = game.getMoveHistory().size();
+        play("e1", "g1");
+        assertEquals(before + 1, game.getMoveHistory().size());
+        assertSame(PieceType.KING, last().getPiece().getType());
+        assertSame(CastlingSide.KING_SIDE, last().getCastling().orElseThrow());
+        assertTrue(last().getCaptured().isEmpty());
+        assertFalse(last().isEnPassant());
+        assertEquals("O-O", new NotationFormatter().format(last()));
+        assertSame(PieceType.ROOK, board.getPiece(square("f1")).getType());
+    }
+
+    @Test
+    public void MH09WhiteQueenSideCastleIsOneKingRecord() {
+        setUp("WHITE KING e1", "WHITE ROOK a1", "WHITE ROOK h1",
+                "BLACK KING e8", "BLACK ROOK a8", "BLACK ROOK h8");
+        int before = game.getMoveHistory().size();
+        play("e1", "c1");
+        assertEquals(before + 1, game.getMoveHistory().size());
+        assertSame(PieceType.KING, last().getPiece().getType());
+        assertSame(CastlingSide.QUEEN_SIDE, last().getCastling().orElseThrow());
+        assertTrue(last().getCaptured().isEmpty());
+        assertFalse(last().isEnPassant());
+        assertEquals("O-O-O", new NotationFormatter().format(last()));
+        assertSame(PieceType.ROOK, board.getPiece(square("d1")).getType());
+    }
+
+    @Test
+    public void MH09BlackKingSideCastleIsOneKingRecord() {
+        setUp("WHITE KING e1", "WHITE ROOK a1", "WHITE ROOK h1",
+                "BLACK KING e8", "BLACK ROOK a8", "BLACK ROOK h8");
+        play("a1", "a2");
+        int before = game.getMoveHistory().size();
+        play("e8", "g8");
+        assertEquals(before + 1, game.getMoveHistory().size());
+        assertSame(PieceType.KING, last().getPiece().getType());
+        assertSame(CastlingSide.KING_SIDE, last().getCastling().orElseThrow());
+        assertTrue(last().getCaptured().isEmpty());
+        assertFalse(last().isEnPassant());
+        assertEquals("O-O", new NotationFormatter().format(last()));
+        assertSame(PieceType.ROOK, board.getPiece(square("f8")).getType());
+    }
+
+    @Test
+    public void MH09BlackQueenSideCastleIsOneKingRecord() {
+        setUp("WHITE KING e1", "WHITE ROOK a1", "WHITE ROOK h1",
+                "BLACK KING e8", "BLACK ROOK a8", "BLACK ROOK h8");
+        play("h1", "h2");
+        int before = game.getMoveHistory().size();
+        play("e8", "c8");
+        assertEquals(before + 1, game.getMoveHistory().size());
+        assertSame(PieceType.KING, last().getPiece().getType());
+        assertSame(CastlingSide.QUEEN_SIDE, last().getCastling().orElseThrow());
+        assertTrue(last().getCaptured().isEmpty());
+        assertFalse(last().isEnPassant());
+        assertEquals("O-O-O", new NotationFormatter().format(last()));
+        assertSame(PieceType.ROOK, board.getPiece(square("d8")).getType());
+    }
 }
