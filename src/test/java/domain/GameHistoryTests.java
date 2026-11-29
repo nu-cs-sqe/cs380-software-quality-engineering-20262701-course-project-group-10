@@ -54,4 +54,23 @@ public class GameHistoryTests {
         assertTrue(game.getMoveHistory().isEmpty());
         assertThrows(UnsupportedOperationException.class, () -> game.getMoveHistory().clear());
     }
+
+    @Test
+    public void MH02EachAcceptedMoveAddsOneOrderedRecord() {
+        opening();
+        Piece white = board.getPiece(square("e2"));
+        Piece black = board.getPiece(square("e7"));
+        play("e2", "e4");
+        assertEquals(1, game.getMoveHistory().size());
+        assertSame(white, last().getPiece());
+        assertEquals(square("e2"), last().getFrom());
+        assertEquals(square("e4"), last().getTo());
+        play("e7", "e5");
+        assertEquals(2, game.getMoveHistory().size());
+        assertSame(white, game.getMoveHistory().get(0).getPiece());
+        assertSame(black, last().getPiece());
+        assertEquals(square("e7"), last().getFrom());
+        assertEquals(square("e5"), last().getTo());
+        assertNotation("e4", "e5");
+    }
 }
