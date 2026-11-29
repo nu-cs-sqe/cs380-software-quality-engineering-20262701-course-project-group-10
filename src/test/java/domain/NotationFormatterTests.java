@@ -159,4 +159,20 @@ public class NotationFormatterTests {
         assertNotation("e8=N#", move(PieceType.PAWN, "e7", "e8")
                 .promotion(PieceType.KNIGHT).checkmate(true));
     }
+
+    @Test
+    public void NF07BothCastlingSidesKeepOnlyTheCorrectCheckSuffix() {
+        assertNotation("O-O", move(PieceType.KING, "e1", "g1")
+                .castling(CastlingSide.KING_SIDE));
+        assertNotation("O-O-O", move(PieceType.KING, "e1", "c1")
+                .castling(CastlingSide.QUEEN_SIDE));
+        assertNotation("O-O+", move(PieceType.KING, "e1", "g1")
+                .castling(CastlingSide.KING_SIDE).check(true));
+        assertNotation("O-O-O+", move(PieceType.KING, "e1", "c1")
+                .castling(CastlingSide.QUEEN_SIDE).check(true));
+        assertNotation("O-O#", move(PieceType.KING, "e1", "g1")
+                .castling(CastlingSide.KING_SIDE).checkmate(true));
+        assertNotation("O-O-O#", move(PieceType.KING, "e1", "c1")
+                .castling(CastlingSide.QUEEN_SIDE).check(true).checkmate(true));
+    }
 }
