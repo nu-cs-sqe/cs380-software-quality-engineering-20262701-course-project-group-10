@@ -113,4 +113,19 @@ public class GameHistoryTests {
         assertEquals(1, snapshot.size());
         assertEquals(square("e4"), snapshot.get(0).getTo());
     }
+
+    @Test
+    public void MH06CaptureRetainsTheOriginalTargetAndMovingPiece() {
+        setUp("WHITE KING a1", "WHITE ROOK d4", "BLACK KING h8", "BLACK PAWN d6");
+        Piece moving = board.getPiece(square("d4"));
+        Piece captured = board.getPiece(square("d6"));
+        play("d4", "d6");
+        assertSame(moving, last().getPiece());
+        assertSame(captured, last().getCaptured().orElseThrow());
+        assertSame(moving, board.getPiece(square("d6")));
+        assertFalse(last().isEnPassant());
+        assertTrue(last().getPromotion().isEmpty());
+        assertTrue(last().getCastling().isEmpty());
+        assertNotation("Rxd6");
+    }
 }
