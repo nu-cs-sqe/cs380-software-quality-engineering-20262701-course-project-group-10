@@ -58,6 +58,7 @@
 
 # Week 9 (11/23/2026-11/29/2026)
 **Planning and Progress Tracking**:
+- [done] Mengpang Xing: Move history and standard chess notation with BVA, test-first commits, and full coverage/mutation checks.
 1. [not started] Person: Task (Links to PR)
 2. [not started] Person: Task (Links to PR)
 3. [80% done] Person: Task (Links to PR)
