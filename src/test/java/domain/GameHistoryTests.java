@@ -59,7 +59,7 @@ public class GameHistoryTests {
     public void MH02EachAcceptedMoveAddsOneOrderedRecord() {
         opening();
         Piece white = board.getPiece(square("e2"));
-        Piece black = board.getPiece(square("e7"));
+        final Piece black = board.getPiece(square("e7"));
         play("e2", "e4");
         assertEquals(1, game.getMoveHistory().size());
         assertSame(white, last().getPiece());
@@ -135,7 +135,7 @@ public class GameHistoryTests {
         play("e2", "e4");
         play("a7", "a6");
         play("e4", "e5");
-        Piece victim = board.getPiece(square("d7"));
+        final Piece victim = board.getPiece(square("d7"));
         play("d7", "d5");
         assertTrue(board.isEmpty(square("d6")));
         play("e5", "d6");
@@ -153,7 +153,7 @@ public class GameHistoryTests {
         play("e7", "e5");
         play("a3", "a4");
         play("e5", "e4");
-        Piece victim = board.getPiece(square("d2"));
+        final Piece victim = board.getPiece(square("d2"));
         play("d2", "d4");
         play("e4", "d3");
         assertTrue(last().isEnPassant());
@@ -254,7 +254,7 @@ public class GameHistoryTests {
     @Test
     public void MH08PromotionCaptureRetainsTheVictimAndChoice() {
         setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK ROOK d8", "BLACK KING h6");
-        Piece victim = board.getPiece(square("d8"));
+        final Piece victim = board.getPiece(square("d8"));
         game.makeMove(square("e7"), square("d8"), PieceType.KNIGHT);
         assertSame(victim, last().getCaptured().orElseThrow());
         assertSame(PieceType.PAWN, last().getPiece().getType());
