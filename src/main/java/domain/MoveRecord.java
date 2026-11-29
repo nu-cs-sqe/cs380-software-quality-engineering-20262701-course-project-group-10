@@ -9,6 +9,9 @@ public final class MoveRecord {
     private final Piece piece;
     private final Position from;
     private final Position to;
+    private final boolean checkmate;
+    private final boolean check;
+    private final boolean enPassant;
     private final CastlingSide castling;
     private final PieceType promotion;
     private final Piece captured;
@@ -17,6 +20,9 @@ public final class MoveRecord {
         piece = builder.piece;
         from = builder.from;
         to = builder.to;
+        checkmate = builder.checkmate;
+        check = builder.check;
+        enPassant = builder.enPassant;
         castling = builder.castling;
         promotion = builder.promotion;
         captured = builder.captured;
@@ -51,15 +57,15 @@ public final class MoveRecord {
     }
 
     public boolean isEnPassant() {
-        return false;
+        return enPassant;
     }
 
     public boolean isCheck() {
-        return false;
+        return check;
     }
 
     public boolean isCheckmate() {
-        return false;
+        return checkmate;
     }
 
     public List<Position> getOtherOrigins() {
@@ -71,6 +77,9 @@ public final class MoveRecord {
         private final Piece piece;
         private final Position from;
         private final Position to;
+        private boolean checkmate;
+        private boolean check;
+        private boolean enPassant;
         private CastlingSide castling;
         private PieceType promotion;
         private Piece captured;
@@ -97,6 +106,21 @@ public final class MoveRecord {
 
         public Builder castling(CastlingSide castling) {
             this.castling = Objects.requireNonNull(castling, "castling");
+            return this;
+        }
+
+        public Builder enPassant(boolean enPassant) {
+            this.enPassant = enPassant;
+            return this;
+        }
+
+        public Builder check(boolean check) {
+            this.check = check;
+            return this;
+        }
+
+        public Builder checkmate(boolean checkmate) {
+            this.checkmate = checkmate;
             return this;
         }
 
