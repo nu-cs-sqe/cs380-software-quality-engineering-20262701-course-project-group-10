@@ -73,4 +73,19 @@ public class GameHistoryTests {
         assertEquals(square("e5"), last().getTo());
         assertNotation("e4", "e5");
     }
+
+    @Test
+    public void MH03OldSnapshotsStayStableAfterAnotherMove() {
+        opening();
+        play("e2", "e4");
+        List<MoveRecord> snapshot = game.getMoveHistory();
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.add(snapshot.get(0)));
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.remove(0));
+        assertThrows(UnsupportedOperationException.class, snapshot::clear);
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.set(0, snapshot.get(0)));
+        play("e7", "e5");
+        assertEquals(1, snapshot.size());
+        assertSame(snapshot.get(0), game.getMoveHistory().get(0));
+        assertEquals(2, game.getMoveHistory().size());
+    }
 }
