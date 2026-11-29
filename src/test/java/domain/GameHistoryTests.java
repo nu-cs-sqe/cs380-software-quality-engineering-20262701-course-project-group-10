@@ -102,4 +102,15 @@ public class GameHistoryTests {
         assertThrows(IllegalMoveException.class, () -> play("e2", "e4"));
         assertTrue(game.getMoveHistory().isEmpty());
     }
+
+    @Test
+    public void MH05NewGameClearsHistoryWithoutChangingPriorSnapshots() {
+        opening();
+        play("e2", "e4");
+        List<MoveRecord> snapshot = game.getMoveHistory();
+        game.startNewGame();
+        assertTrue(game.getMoveHistory().isEmpty());
+        assertEquals(1, snapshot.size());
+        assertEquals(square("e4"), snapshot.get(0).getTo());
+    }
 }
