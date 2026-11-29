@@ -323,4 +323,28 @@ public class GameHistoryTests {
         assertEquals("O-O-O", new NotationFormatter().format(last()));
         assertSame(PieceType.ROOK, board.getPiece(square("d8")).getType());
     }
+
+    @Test
+    public void MH10OrdinaryCheckIsRecordedAfterPassingTheTurn() {
+        setUp("WHITE KING e1", "WHITE ROOK a1", "BLACK KING e8");
+        play("a1", "a8");
+        assertTrue(last().isCheck());
+        assertFalse(last().isCheckmate());
+        assertSame(Color.BLACK, game.getCurrentPlayer());
+        assertNotation("Ra8+");
+    }
+
+    @Test
+    public void MH10FoolsMateProducesTheCompleteNotationHistory() {
+        opening();
+        play("f2", "f3");
+        play("e7", "e5");
+        play("g2", "g4");
+        play("d8", "h4");
+        assertTrue(last().isCheck());
+        assertTrue(last().isCheckmate());
+        assertSame(GameStatus.CHECKMATE, game.getStatus());
+        assertSame(Color.WHITE, game.getCurrentPlayer());
+        assertNotation("f3", "e5", "g4", "Qh4#");
+    }
 }
