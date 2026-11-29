@@ -115,4 +115,48 @@ public class NotationFormatterTests {
         assertNotation("Qh4#", move(PieceType.QUEEN, "d8", "h4")
                 .check(true).checkmate(true));
     }
+
+    @Test
+    public void NF08QueenPromotionSupportsQuietCaptureAndMate() {
+        assertNotation("e8=Q", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.QUEEN));
+        assertNotation("exd8=Q+", move(PieceType.PAWN, "e7", "d8")
+                .captured(new Piece(PieceType.ROOK, Color.BLACK))
+                .promotion(PieceType.QUEEN).check(true));
+        assertNotation("e8=Q#", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.QUEEN).checkmate(true));
+    }
+
+    @Test
+    public void NF08RookPromotionSupportsQuietCaptureAndMate() {
+        assertNotation("e8=R", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.ROOK));
+        assertNotation("exd8=R+", move(PieceType.PAWN, "e7", "d8")
+                .captured(new Piece(PieceType.ROOK, Color.BLACK))
+                .promotion(PieceType.ROOK).check(true));
+        assertNotation("e8=R#", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.ROOK).checkmate(true));
+    }
+
+    @Test
+    public void NF08BishopPromotionSupportsQuietCaptureAndMate() {
+        assertNotation("e8=B", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.BISHOP));
+        assertNotation("exd8=B+", move(PieceType.PAWN, "e7", "d8")
+                .captured(new Piece(PieceType.ROOK, Color.BLACK))
+                .promotion(PieceType.BISHOP).check(true));
+        assertNotation("e8=B#", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.BISHOP).checkmate(true));
+    }
+
+    @Test
+    public void NF08KnightPromotionSupportsQuietCaptureAndMate() {
+        assertNotation("e8=N", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.KNIGHT));
+        assertNotation("exd8=N+", move(PieceType.PAWN, "e7", "d8")
+                .captured(new Piece(PieceType.ROOK, Color.BLACK))
+                .promotion(PieceType.KNIGHT).check(true));
+        assertNotation("e8=N#", move(PieceType.PAWN, "e7", "e8")
+                .promotion(PieceType.KNIGHT).checkmate(true));
+    }
 }
