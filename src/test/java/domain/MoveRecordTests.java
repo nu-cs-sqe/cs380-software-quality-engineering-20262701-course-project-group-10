@@ -45,4 +45,21 @@ public class MoveRecordTests {
     public void MR04NullDestinationIsRejected() {
         assertThrows(NullPointerException.class, () -> MoveRecord.builder(pawn, from, null));
     }
+
+    @Test
+    public void MR05CapturedPieceIsRetainedAndSetterIsFluent() {
+        Piece captured = new Piece(PieceType.PAWN, Color.BLACK);
+        MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+        assertSame(builder, builder.captured(captured));
+        MoveRecord record = builder.build();
+        assertSame(captured, record.getCaptured().orElseThrow());
+        assertSame(captured, record.getCaptured().orElseThrow());
+        assertSame(pawn, record.getPiece());
+    }
+
+    @Test
+    public void MR06NullCaptureIsRejected() {
+        assertThrows(NullPointerException.class,
+                () -> MoveRecord.builder(pawn, from, to).captured(null));
+    }
 }
