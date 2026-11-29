@@ -35,4 +35,4 @@ The private record constructor has no independent public input path.
 | MR11 | check/checkmate false/false, false/true, true/false, true/true | both facts retained independently; fluent setters | yes |
 | MR12 | otherOrigins: empty, one, multiple; change input after setter; mutate returned list | snapshot/order retained; returned list unmodifiable | yes |
 | MR13 | otherOrigins: null list, list containing null | NullPointerException | yes |
-| MR14 | reuse Builder after build; change optional facts, flags and origins | earlier record unchanged; new record reflects new values | no |
+| MR14 | reuse Builder after build; change optional facts, flags and origins | earlier record unchanged; new record reflects new values | yes |

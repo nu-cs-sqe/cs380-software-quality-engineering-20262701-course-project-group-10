@@ -137,4 +137,28 @@ public class MoveRecordTests {
         assertThrows(NullPointerException.class,
                 () -> MoveRecord.builder(pawn, from, to).otherOrigins(Arrays.asList(from, null)));
     }
+
+    @Test
+    public void MR14ReusingABuilderDoesNotChangePreviousRecords() {
+        Piece captured = new Piece(PieceType.ROOK, Color.BLACK);
+        MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+        MoveRecord before = builder.build();
+        MoveRecord after = builder.captured(captured).promotion(PieceType.KNIGHT)
+                .castling(CastlingSide.QUEEN_SIDE).enPassant(true).check(true).checkmate(true)
+                .otherOrigins(List.of(from, to)).build();
+        assertTrue(before.getCaptured().isEmpty());
+        assertTrue(before.getPromotion().isEmpty());
+        assertTrue(before.getCastling().isEmpty());
+        assertFalse(before.isEnPassant());
+        assertFalse(before.isCheck());
+        assertFalse(before.isCheckmate());
+        assertTrue(before.getOtherOrigins().isEmpty());
+        assertSame(captured, after.getCaptured().orElseThrow());
+        assertSame(PieceType.KNIGHT, after.getPromotion().orElseThrow());
+        assertSame(CastlingSide.QUEEN_SIDE, after.getCastling().orElseThrow());
+        assertTrue(after.isEnPassant());
+        assertTrue(after.isCheck());
+        assertTrue(after.isCheckmate());
+        assertEquals(List.of(from, to), after.getOtherOrigins());
+    }
 }
