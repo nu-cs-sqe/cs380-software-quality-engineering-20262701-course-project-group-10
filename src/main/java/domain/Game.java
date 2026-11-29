@@ -181,7 +181,8 @@ public class Game {
 
         passTurn();
         updateStatus();
-        moveHistory.add(record.build());
+        moveHistory.add(record.check(isCurrentPlayerInCheck())
+                .checkmate(status == GameStatus.CHECKMATE).build());
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
