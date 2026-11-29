@@ -23,4 +23,19 @@ public class NotationFormatterTests {
     public void NF01QuietPawnShowsOnlyItsDestination() {
         assertNotation("e4", move(PieceType.PAWN, "e2", "e4"));
     }
+
+    @Test
+    public void NF01FilesAndRanksReachBothEndpointsForEitherColor() {
+        for (Color color : Color.values()) {
+            assertEquals("a1", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.PAWN, color), square("a2"), square("a1")).build()));
+            assertEquals("h8", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.PAWN, color), square("h7"), square("h8")).build()));
+        }
+    }
+
+    @Test
+    public void NF13NullRecordIsRejected() {
+        assertThrows(NullPointerException.class, () -> new NotationFormatter().format(null));
+    }
 }

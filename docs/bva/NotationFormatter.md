@@ -33,6 +33,6 @@ constructor has no parameters; every formatter test also covers construction.
 | NF10 | one/multiple alternatives with different file, including shared rank | file disambiguation, e.g. Nbd2 | no |
 | NF11 | alternative shares file but not rank | rank disambiguation, e.g. R1e2 | no |
 | NF12 | alternatives share source file and source rank; reordered origins | full disambiguation, e.g. Qh4e1, independent of list order | no |
-| NF13 | format(null) | NullPointerException | no |
+| NF13 | format(null) | NullPointerException | yes |
 | NF14 | pawn/king with synthetic otherOrigins | no disambiguation | no |
 | NF15 | ambiguous piece capture | piece + hint + x + destination | no |
