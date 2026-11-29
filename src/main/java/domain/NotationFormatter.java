@@ -62,6 +62,13 @@ public class NotationFormatter {
     }
 
     private String disambiguation(MoveRecord move) {
-        return move.getOtherOrigins().isEmpty() ? "" : file(move.getFrom());
+        if (move.getOtherOrigins().isEmpty()) {
+            return "";
+        }
+        boolean sameFile = false;
+        for (Position other : move.getOtherOrigins()) {
+            sameFile |= other.getFile() == move.getFrom().getFile();
+        }
+        return sameFile ? String.valueOf(move.getFrom().getRank() + 1) : file(move.getFrom());
     }
 }
