@@ -1,0 +1,33 @@
+package domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+public class MoveRecordTests {
+    private final Piece pawn = new Piece(PieceType.PAWN, Color.WHITE);
+    private final Position from = new Position(4, 1);
+    private final Position to = new Position(4, 3);
+
+    @Test
+    public void MR01RequiredFactsAndOptionalDefaultsAreRetained() {
+        MoveRecord record = MoveRecord.builder(pawn, from, to).build();
+        assertSame(pawn, record.getPiece());
+        assertSame(from, record.getFrom());
+        assertSame(to, record.getTo());
+        assertTrue(record.getCaptured().isEmpty());
+        assertTrue(record.getPromotion().isEmpty());
+        assertTrue(record.getCastling().isEmpty());
+        assertFalse(record.isEnPassant());
+        assertFalse(record.isCheck());
+        assertFalse(record.isCheckmate());
+        assertEquals(List.of(), record.getOtherOrigins());
+    }
+}
