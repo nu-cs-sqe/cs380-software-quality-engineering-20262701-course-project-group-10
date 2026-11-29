@@ -183,4 +183,12 @@ public class NotationFormatterTests {
         assertNotation("Nbd2", move(PieceType.KNIGHT, "b1", "d2")
                 .otherOrigins(List.of(square("f1"), square("f3"))));
     }
+
+    @Test
+    public void NF11SharedFileUsesTheMovingPiecesRank() {
+        assertNotation("R1a2", move(PieceType.ROOK, "a1", "a2")
+                .otherOrigins(List.of(square("a3"))));
+        assertNotation("R8a2", move(PieceType.ROOK, "a8", "a2")
+                .otherOrigins(List.of(square("a3"))));
+    }
 }
