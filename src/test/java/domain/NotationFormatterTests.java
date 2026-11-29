@@ -199,4 +199,19 @@ public class NotationFormatterTests {
         assertNotation("Qh4e1", move(PieceType.QUEEN, "h4", "e1")
                 .otherOrigins(List.of(square("e4"), square("h1"))));
     }
+
+    @Test
+    public void NF14PawnsAndKingsNeverAddDisambiguation() {
+        assertNotation("e4", move(PieceType.PAWN, "e2", "e4")
+                .otherOrigins(List.of(square("e3"), square("h2"))));
+        assertNotation("Ke2", move(PieceType.KING, "e1", "e2")
+                .otherOrigins(List.of(square("e3"), square("h1"))));
+    }
+
+    @Test
+    public void NF15AmbiguousCapturePlacesTheHintBeforeTheCaptureMarker() {
+        assertNotation("Nbxd2", move(PieceType.KNIGHT, "b1", "d2")
+                .otherOrigins(List.of(square("f1")))
+                .captured(new Piece(PieceType.ROOK, Color.BLACK)));
+    }
 }

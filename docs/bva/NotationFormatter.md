@@ -34,5 +34,5 @@ constructor has no parameters; every formatter test also covers construction.
 | NF11 | alternative shares file but not rank | rank disambiguation, e.g. R1e2 | yes |
 | NF12 | alternatives share source file and source rank; reordered origins | full disambiguation, e.g. Qh4e1, independent of list order | yes |
 | NF13 | format(null) | NullPointerException | yes |
-| NF14 | pawn/king with synthetic otherOrigins | no disambiguation | no |
-| NF15 | ambiguous piece capture | piece + hint + x + destination | no |
+| NF14 | pawn/king with synthetic otherOrigins | no disambiguation | yes |
+| NF15 | ambiguous piece capture | piece + hint + x + destination | yes |
