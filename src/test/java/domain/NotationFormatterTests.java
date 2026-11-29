@@ -191,4 +191,12 @@ public class NotationFormatterTests {
         assertNotation("R8a2", move(PieceType.ROOK, "a8", "a2")
                 .otherOrigins(List.of(square("a3"))));
     }
+
+    @Test
+    public void NF12SharedFileAndRankRequireBothCoordinatesInEitherOrder() {
+        assertNotation("Qh4e1", move(PieceType.QUEEN, "h4", "e1")
+                .otherOrigins(List.of(square("h1"), square("e4"))));
+        assertNotation("Qh4e1", move(PieceType.QUEEN, "h4", "e1")
+                .otherOrigins(List.of(square("e4"), square("h1"))));
+    }
 }
