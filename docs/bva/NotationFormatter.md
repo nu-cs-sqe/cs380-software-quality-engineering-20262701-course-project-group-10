@@ -29,7 +29,7 @@ constructor has no parameters; every formatter test also covers construction.
 | NF06 | en passant marked, with captured pawn present or absent in synthetic record | normal pawn capture, no e.p. suffix | yes |
 | NF07 | both castling sides, quiet/check/mate/both flags | O-O or O-O-O with at most one suffix | no |
 | NF08 | all four promotions; quiet/capture; check and mate | pawn notation + =Q/R/B/N and proper suffix | no |
-| NF09 | no check, check only, mate only, both flags | empty suffix, +, #, # | no |
+| NF09 | no check, check only, mate only, both flags | empty suffix, +, #, # | yes |
 | NF10 | one/multiple alternatives with different file, including shared rank | file disambiguation, e.g. Nbd2 | no |
 | NF11 | alternative shares file but not rank | rank disambiguation, e.g. R1e2 | no |
 | NF12 | alternatives share source file and source rank; reordered origins | full disambiguation, e.g. Qh4e1, independent of list order | no |

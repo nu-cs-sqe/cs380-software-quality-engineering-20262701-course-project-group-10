@@ -9,7 +9,7 @@ public class NotationFormatter {
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
         boolean capture = move.getCaptured().isPresent() || move.isEnPassant();
-        return normalMove(move, capture);
+        return normalMove(move, capture) + suffix(move);
     }
 
     private String file(Position position) {
@@ -44,5 +44,12 @@ public class NotationFormatter {
             prefix = file(move.getFrom());
         }
         return prefix + (capture ? "x" : "") + square(move.getTo());
+    }
+
+    private String suffix(MoveRecord move) {
+        if (move.isCheckmate()) {
+            return "#";
+        }
+        return move.isCheck() ? "+" : "";
     }
 }
