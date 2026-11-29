@@ -58,11 +58,12 @@
 
 # Week 9 (11/23/2026-11/29/2026)
 **Planning and Progress Tracking**:
-- [done] Mengpang Xing: Move history and standard chess notation with BVA, test-first commits, and full coverage/mutation checks.
 1. [not started] Person: Task (Links to PR)
 2. [not started] Person: Task (Links to PR)
 3. [80% done] Person: Task (Links to PR)
 4. etc.
+
+- [done] Mengpang Xing: Move history and standard chess notation with BVA and tests ([PR #76](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/76)).
 
 
 # One section per week until the last week of class (the week before the Finals week)
