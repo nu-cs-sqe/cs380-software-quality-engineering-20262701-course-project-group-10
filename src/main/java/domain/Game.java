@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Manages turns, legal moves, king safety, and castling rights. */
+/** Manages turns, legal moves, game results, and immutable move history. */
 public class Game {
     private static final int BOARD_SIZE = 8;
     private static final int QUEEN_SIDE_ROOK_FILE = 0;
