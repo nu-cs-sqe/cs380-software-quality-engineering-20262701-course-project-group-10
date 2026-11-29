@@ -8,6 +8,11 @@ public class NotationFormatter {
 
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
+        if (move.getCastling().isPresent()) {
+            String castle = move.getCastling().orElseThrow() == CastlingSide.KING_SIDE
+                    ? "O-O" : "O-O-O";
+            return castle + suffix(move);
+        }
         boolean capture = move.getCaptured().isPresent() || move.isEnPassant();
         String promotion = move.getPromotion().map(type -> "=" + pieceLetter(type)).orElse("");
         return normalMove(move, capture) + promotion + suffix(move);
