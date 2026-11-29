@@ -553,3 +553,15 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | MH18 | requiresPromotion query / cancelled choice without makeMove | history unchanged | yes |
 | MH19 | hasAnyLegalMove repeated | history unchanged | yes |
 | MH20 | resignation/agreed draw | no move record added | yes |
+
+
+Implementation notes for the shared commit flow: a private `TrialMove` carries the
+trial Board plus the validated castling/en-passant decisions. Both makeMove
+overloads pass it to commit; the promotion overload also passes its selected
+PieceType. Move facts and alternative origins are collected before the board is
+changed; the record is appended after turn/status updates. The clock task can add
+its start/stop step immediately after this append, as required by design PR #75.
+
+Validation: every MH case is mapped to GameHistoryTests. All record/formatter/history
+cases use actual domain objects, including special moves; the existing result
+mocks explicitly account for the extra check read needed to record the move.
