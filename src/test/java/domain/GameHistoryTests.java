@@ -390,4 +390,60 @@ public class GameHistoryTests {
         assertTrue(last().getOtherOrigins().isEmpty());
         assertNotation("Nd2");
     }
+
+    @Test
+    public void MH16ReadingAndFormattingHistoryDoesNotChangeGameState() {
+        opening();
+        play("e2", "e4");
+        final Board before = board.copy();
+        assertNotation("e4");
+        assertNotation("e4");
+        MoveRuleAssertions.assertSameSquares(before, board);
+        assertSame(Color.BLACK, game.getCurrentPlayer());
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        for (Color color : Color.values()) {
+            assertTrue(game.canCastleKingSide(color));
+            assertTrue(game.canCastleQueenSide(color));
+        }
+    }
+
+    @Test
+    public void MH17RejectedPromotionAddsNothing() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        assertThrows(IllegalMoveException.class,
+                () -> game.makeMove(square("e7"), square("e8"), PieceType.KING));
+        assertTrue(game.getMoveHistory().isEmpty());
+    }
+
+    @Test
+    public void MH18PromotionQueryWithoutAChosenMoveAddsNothing() {
+        setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+        assertTrue(game.requiresPromotion(square("e7"), square("e8")));
+        assertTrue(game.getMoveHistory().isEmpty());
+        assertSame(PieceType.PAWN, board.getPiece(square("e7")).getType());
+    }
+
+    @Test
+    public void MH19RepeatedLegalMoveSearchesAddNothing() {
+        opening();
+        assertTrue(game.hasAnyLegalMove());
+        assertTrue(game.hasAnyLegalMove());
+        assertTrue(game.getMoveHistory().isEmpty());
+        play("e2", "e4");
+        List<MoveRecord> snapshot = game.getMoveHistory();
+        assertTrue(game.hasAnyLegalMove());
+        assertEquals(snapshot, game.getMoveHistory());
+    }
+
+    @Test
+    public void MH20ResignationAndDrawAgreementAddNoMoveRecords() {
+        opening();
+        game.resign(Color.WHITE);
+        assertTrue(game.getMoveHistory().isEmpty());
+        opening();
+        play("e2", "e4");
+        List<MoveRecord> snapshot = game.getMoveHistory();
+        game.agreeDraw();
+        assertEquals(snapshot, game.getMoveHistory());
+    }
 }

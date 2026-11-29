@@ -548,8 +548,8 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | MH13 | queens h4/h1/e4 to e1 | other origins e4/h1; Qh4e1 | yes |
 | MH14 | knights c2/e2 to d4, e2 pinned to Ke1 by Re8 | pinned alternative excluded; Nd4 | yes |
 | MH15 | opposing same-type piece, friendly other type, unreachable friendly same type | none included as alternatives | yes |
-| MH16 | notation query and history reads | board, player, castling rights and last-move behavior unchanged | no |
-| MH17 | invalid promotion choice | history unchanged | no |
-| MH18 | requiresPromotion query / cancelled choice without makeMove | history unchanged | no |
-| MH19 | hasAnyLegalMove repeated | history unchanged | no |
-| MH20 | resignation/agreed draw | no move record added | no |
+| MH16 | notation query and history reads | board, player, castling rights and last-move behavior unchanged | yes |
+| MH17 | invalid promotion choice | history unchanged | yes |
+| MH18 | requiresPromotion query / cancelled choice without makeMove | history unchanged | yes |
+| MH19 | hasAnyLegalMove repeated | history unchanged | yes |
+| MH20 | resignation/agreed draw | no move record added | yes |
