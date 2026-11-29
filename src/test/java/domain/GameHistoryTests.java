@@ -355,4 +355,21 @@ public class GameHistoryTests {
         assertEquals(List.of(square("f1")), last().getOtherOrigins());
         assertNotation("Nbd2");
     }
+
+    @Test
+    public void MH12RooksOnTheSameFileRequireRankDisambiguation() {
+        setUp("WHITE KING h1", "WHITE ROOK a1", "WHITE ROOK a3", "BLACK KING h8");
+        play("a1", "a2");
+        assertEquals(List.of(square("a3")), last().getOtherOrigins());
+        assertNotation("R1a2");
+    }
+
+    @Test
+    public void MH13QueensSharingFileAndRankRequireFullDisambiguation() {
+        setUp("WHITE KING a1", "WHITE QUEEN h4", "WHITE QUEEN h1",
+                "WHITE QUEEN e4", "BLACK KING b8");
+        play("h4", "e1");
+        assertEquals(List.of(square("e4"), square("h1")), last().getOtherOrigins());
+        assertNotation("Qh4e1");
+    }
 }
