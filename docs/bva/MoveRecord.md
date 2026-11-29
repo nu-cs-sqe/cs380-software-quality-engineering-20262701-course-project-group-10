@@ -33,6 +33,6 @@ The private record constructor has no independent public input path.
 | MR09 | castling: KING_SIDE, QUEEN_SIDE, null | matching Optional for both; fluent setter; NPE for null | yes |
 | MR10 | enPassant false and true | exact boolean retained; fluent setter | yes |
 | MR11 | check/checkmate false/false, false/true, true/false, true/true | both facts retained independently; fluent setters | yes |
-| MR12 | otherOrigins: empty, one, multiple; change input after setter; mutate returned list | snapshot/order retained; returned list unmodifiable | no |
-| MR13 | otherOrigins: null list, list containing null | NullPointerException | no |
+| MR12 | otherOrigins: empty, one, multiple; change input after setter; mutate returned list | snapshot/order retained; returned list unmodifiable | yes |
+| MR13 | otherOrigins: null list, list containing null | NullPointerException | yes |
 | MR14 | reuse Builder after build; change optional facts, flags and origins | earlier record unchanged; new record reflects new values | no |

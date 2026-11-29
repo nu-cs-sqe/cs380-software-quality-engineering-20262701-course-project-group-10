@@ -9,6 +9,7 @@ public final class MoveRecord {
     private final Piece piece;
     private final Position from;
     private final Position to;
+    private final List<Position> otherOrigins;
     private final boolean checkmate;
     private final boolean check;
     private final boolean enPassant;
@@ -20,6 +21,7 @@ public final class MoveRecord {
         piece = builder.piece;
         from = builder.from;
         to = builder.to;
+        otherOrigins = List.copyOf(builder.otherOrigins);
         checkmate = builder.checkmate;
         check = builder.check;
         enPassant = builder.enPassant;
@@ -69,7 +71,7 @@ public final class MoveRecord {
     }
 
     public List<Position> getOtherOrigins() {
-        return List.of();
+        return otherOrigins;
     }
 
     /** Collects a move's facts and builds independent immutable snapshots. */
@@ -77,6 +79,7 @@ public final class MoveRecord {
         private final Piece piece;
         private final Position from;
         private final Position to;
+        private List<Position> otherOrigins = List.of();
         private boolean checkmate;
         private boolean check;
         private boolean enPassant;
@@ -121,6 +124,11 @@ public final class MoveRecord {
 
         public Builder checkmate(boolean checkmate) {
             this.checkmate = checkmate;
+            return this;
+        }
+
+        public Builder otherOrigins(List<Position> otherOrigins) {
+            this.otherOrigins = List.copyOf(otherOrigins);
             return this;
         }
 
