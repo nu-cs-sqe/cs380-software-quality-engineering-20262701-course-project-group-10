@@ -446,4 +446,17 @@ public class GameHistoryTests {
         game.agreeDraw();
         assertEquals(snapshot, game.getMoveHistory());
     }
+
+    @Test
+    public void MH04RejectedMoveKeepsAllPreviouslyAcceptedRecords() {
+        opening();
+        play("e2", "e4");
+        List<MoveRecord> before = game.getMoveHistory();
+        final Board boardBefore = board.copy();
+        assertThrows(IllegalMoveException.class, () -> play("e7", "e4"));
+        assertEquals(before, game.getMoveHistory());
+        assertSame(before.get(0), game.getMoveHistory().get(0));
+        MoveRuleAssertions.assertSameSquares(boardBefore, board);
+        assertSame(Color.BLACK, game.getCurrentPlayer());
+    }
 }
