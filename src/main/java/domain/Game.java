@@ -466,6 +466,7 @@ public class Game {
         return List.copyOf(moveHistory);
     }
 
+    /** Carries the trial board and validated special-move decisions into commit. */
     private static final class TrialMove {
         private final Board board;
         private final boolean castling;
