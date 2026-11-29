@@ -48,6 +48,8 @@ public class NotationFormatter {
         String prefix = pieceLetter(type);
         if (type == PieceType.PAWN && capture) {
             prefix = file(move.getFrom());
+        } else if (type != PieceType.PAWN && type != PieceType.KING) {
+            prefix += disambiguation(move);
         }
         return prefix + (capture ? "x" : "") + square(move.getTo());
     }
@@ -57,5 +59,9 @@ public class NotationFormatter {
             return "#";
         }
         return move.isCheck() ? "+" : "";
+    }
+
+    private String disambiguation(MoveRecord move) {
+        return move.getOtherOrigins().isEmpty() ? "" : file(move.getFrom());
     }
 }
