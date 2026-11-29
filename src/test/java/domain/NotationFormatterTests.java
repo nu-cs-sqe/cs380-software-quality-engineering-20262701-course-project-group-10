@@ -83,4 +83,20 @@ public class NotationFormatterTests {
                     new Piece(PieceType.KNIGHT, color), square("g1"), square("f3")).build()));
         }
     }
+
+    @Test
+    public void NF04PawnCaptureUsesItsSourceFileAtEitherEdge() {
+        Piece captured = new Piece(PieceType.ROOK, Color.BLACK);
+        assertNotation("axb5", move(PieceType.PAWN, "a4", "b5").captured(captured));
+        assertNotation("hxg5", move(PieceType.PAWN, "h4", "g5").captured(captured));
+        MoveRecord black = MoveRecord.builder(new Piece(PieceType.PAWN, Color.BLACK),
+                square("e5"), square("d4")).captured(new Piece(PieceType.PAWN, Color.WHITE)).build();
+        assertEquals("exd4", new NotationFormatter().format(black));
+    }
+
+    @Test
+    public void NF05PieceCaptureIncludesTheLetterAndCaptureMarker() {
+        assertNotation("Nxf3", move(PieceType.KNIGHT, "g1", "f3")
+                .captured(new Piece(PieceType.PAWN, Color.BLACK)));
+    }
 }
