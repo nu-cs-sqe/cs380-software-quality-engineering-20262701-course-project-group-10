@@ -69,7 +69,7 @@ public class Game {
             throw new IllegalMoveException(MoveError.PROMOTION_REQUIRED);
         }
 
-        Board trial = trialMove(from, to);
+        TrialMove trial = trialMove(from, to);
         commit(from, to, trial);
     }
 
@@ -77,7 +77,7 @@ public class Game {
         requireGameInProgress();
         Objects.requireNonNull(promotion, "promotion");
 
-        final Board trial = trialMove(from, to);
+        final TrialMove trial = trialMove(from, to);
         Piece moving = board.getPiece(from);
 
         if (moving.getType() != PieceType.PAWN) {
@@ -99,7 +99,7 @@ public class Game {
         }
 
         Piece promotedPiece = new Piece(promotion, moving.getColor());
-        trial.placePiece(promotedPiece, to);
+        trial.board.placePiece(promotedPiece, to);
 
         commit(from, to, trial);
     }
@@ -119,7 +119,7 @@ public class Game {
         return to.getRank() == lastRank;
     }
 
-    private Board trialMove(Position from, Position to) {
+    private TrialMove trialMove(Position from, Position to) {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
 
@@ -152,13 +152,13 @@ public class Game {
 
         requireKingSafe(trial);
 
-        return trial;
+        return new TrialMove(trial, castling, enPassant);
     }
 
-    private void commit(Position from, Position to, Board trial) {
+    private void commit(Position from, Position to, TrialMove trial) {
         Piece moving = board.getPiece(from);
 
-        board.copyFrom(trial);
+        board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
 
         lastMovedPiece = moving;
@@ -448,5 +448,17 @@ public class Game {
 
     public List<MoveRecord> getMoveHistory() {
         return List.copyOf(moveHistory);
+    }
+
+    private static final class TrialMove {
+        private final Board board;
+        private final boolean castling;
+        private final boolean enPassant;
+
+        private TrialMove(Board board, boolean castling, boolean enPassant) {
+            this.board = board;
+            this.castling = castling;
+            this.enPassant = enPassant;
+        }
     }
 }
