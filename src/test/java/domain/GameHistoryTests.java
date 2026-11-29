@@ -347,4 +347,12 @@ public class GameHistoryTests {
         assertSame(Color.WHITE, game.getCurrentPlayer());
         assertNotation("f3", "e5", "g4", "Qh4#");
     }
+
+    @Test
+    public void MH11OtherLegalKnightsRequireFileDisambiguation() {
+        setUp("WHITE KING a1", "WHITE KNIGHT b1", "WHITE KNIGHT f1", "BLACK KING h8");
+        play("b1", "d2");
+        assertEquals(List.of(square("f1")), last().getOtherOrigins());
+        assertNotation("Nbd2");
+    }
 }
