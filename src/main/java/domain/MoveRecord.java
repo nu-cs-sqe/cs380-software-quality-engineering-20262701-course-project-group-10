@@ -101,7 +101,8 @@ public final class MoveRecord {
         public Builder promotion(PieceType promotion) {
             Objects.requireNonNull(promotion, "promotion");
             if (promotion == PieceType.KING || promotion == PieceType.PAWN) {
-                throw new IllegalArgumentException("Promotion must be queen, rook, bishop or knight");
+                throw new IllegalArgumentException(
+                        "Promotion must be queen, rook, bishop or knight");
             }
             this.promotion = promotion;
             return this;
