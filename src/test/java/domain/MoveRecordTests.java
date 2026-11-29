@@ -118,7 +118,8 @@ public class MoveRecordTests {
 
     @Test
     public void MR12OriginListsAreCopiedOrderedAndUnmodifiable() {
-        for (List<Position> values : List.of(List.<Position>of(), List.of(from), List.of(from, to))) {
+        for (List<Position> values : List.of(
+                List.<Position>of(), List.of(from), List.of(from, to))) {
             List<Position> input = new ArrayList<>(values);
             MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
             assertSame(builder, builder.otherOrigins(input));
@@ -143,7 +144,7 @@ public class MoveRecordTests {
         Piece captured = new Piece(PieceType.ROOK, Color.BLACK);
         MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
         MoveRecord before = builder.build();
-        MoveRecord after = builder.captured(captured).promotion(PieceType.KNIGHT)
+        final MoveRecord after = builder.captured(captured).promotion(PieceType.KNIGHT)
                 .castling(CastlingSide.QUEEN_SIDE).enPassant(true).check(true).checkmate(true)
                 .otherOrigins(List.of(from, to)).build();
         assertTrue(before.getCaptured().isEmpty());
