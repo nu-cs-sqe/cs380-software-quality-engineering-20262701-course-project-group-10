@@ -8,7 +8,8 @@ public class NotationFormatter {
 
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
-        return pieceLetter(move.getPiece().getType()) + square(move.getTo());
+        boolean capture = move.getCaptured().isPresent();
+        return normalMove(move, capture);
     }
 
     private String file(Position position) {
@@ -34,5 +35,14 @@ public class NotationFormatter {
             default:
                 return "";
         }
+    }
+
+    private String normalMove(MoveRecord move, boolean capture) {
+        PieceType type = move.getPiece().getType();
+        String prefix = pieceLetter(type);
+        if (type == PieceType.PAWN && capture) {
+            prefix = file(move.getFrom());
+        }
+        return prefix + (capture ? "x" : "") + square(move.getTo());
     }
 }
