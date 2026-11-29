@@ -30,7 +30,7 @@
     <lineNumber>243</lineNumber>
     <description>changed conditional boundary</description>
     <indexes>7</indexes>
-    <sourceSha256>d0eac345c273b3b944a833b63f21e625c56d71374c1b0427efd3d640478771f1</sourceSha256>
+    <sourceSha256>234c72215c7249984856259f40025078e17df9655236ff7fe7fb13f89f5ff64a</sourceSha256>
     <reason>Every caller is guarded by a validated two-file king displacement: requireCastlingAllowed runs only for a castling attempt, and history selects the side only when TrialMove.castling is true from that same validated path. Source and destination files cannot be equal, so &gt; and &gt;= remain identical.</reason>
   </mutant>
 </equivalentMutants>
