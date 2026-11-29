@@ -9,6 +9,7 @@ public final class MoveRecord {
     private final Piece piece;
     private final Position from;
     private final Position to;
+    private final CastlingSide castling;
     private final PieceType promotion;
     private final Piece captured;
 
@@ -16,6 +17,7 @@ public final class MoveRecord {
         piece = builder.piece;
         from = builder.from;
         to = builder.to;
+        castling = builder.castling;
         promotion = builder.promotion;
         captured = builder.captured;
     }
@@ -45,7 +47,7 @@ public final class MoveRecord {
     }
 
     public Optional<CastlingSide> getCastling() {
-        return Optional.empty();
+        return Optional.ofNullable(castling);
     }
 
     public boolean isEnPassant() {
@@ -69,6 +71,7 @@ public final class MoveRecord {
         private final Piece piece;
         private final Position from;
         private final Position to;
+        private CastlingSide castling;
         private PieceType promotion;
         private Piece captured;
 
@@ -89,6 +92,11 @@ public final class MoveRecord {
                 throw new IllegalArgumentException("Promotion must be queen, rook, bishop or knight");
             }
             this.promotion = promotion;
+            return this;
+        }
+
+        public Builder castling(CastlingSide castling) {
+            this.castling = Objects.requireNonNull(castling, "castling");
             return this;
         }
 

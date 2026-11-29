@@ -30,7 +30,7 @@ The private record constructor has no independent public input path.
 | MR06 | captured(null) | NullPointerException | yes |
 | MR07 | promotion: QUEEN, ROOK, BISHOP, KNIGHT | matching Optional; fluent setter | yes |
 | MR08 | promotion: KING, PAWN, null | IllegalArgumentException for K/P; NPE for null | yes |
-| MR09 | castling: KING_SIDE, QUEEN_SIDE, null | matching Optional for both; fluent setter; NPE for null | no |
+| MR09 | castling: KING_SIDE, QUEEN_SIDE, null | matching Optional for both; fluent setter; NPE for null | yes |
 | MR10 | enPassant false and true | exact boolean retained; fluent setter | no |
 | MR11 | check/checkmate false/false, false/true, true/false, true/true | both facts retained independently; fluent setters | no |
 | MR12 | otherOrigins: empty, one, multiple; change input after setter; mutate returned list | snapshot/order retained; returned list unmodifiable | no |
