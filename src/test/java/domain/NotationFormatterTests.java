@@ -175,4 +175,12 @@ public class NotationFormatterTests {
         assertNotation("O-O-O#", move(PieceType.KING, "e1", "c1")
                 .castling(CastlingSide.QUEEN_SIDE).check(true).checkmate(true));
     }
+
+    @Test
+    public void NF10DifferentFilesUseTheMovingPiecesFile() {
+        assertNotation("Nbd2", move(PieceType.KNIGHT, "b1", "d2")
+                .otherOrigins(List.of(square("f1"))));
+        assertNotation("Nbd2", move(PieceType.KNIGHT, "b1", "d2")
+                .otherOrigins(List.of(square("f1"), square("f3"))));
+    }
 }
