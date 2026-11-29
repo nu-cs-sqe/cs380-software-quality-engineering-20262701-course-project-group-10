@@ -158,6 +158,11 @@ public class Game {
 
     private void commit(Position from, Position to, TrialMove trial) {
         Piece moving = board.getPiece(from);
+        MoveRecord.Builder record = MoveRecord.builder(moving, from, to);
+        Piece captured = board.getPiece(to);
+        if (captured != null) {
+            record.captured(captured);
+        }
 
         board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
@@ -168,7 +173,7 @@ public class Game {
 
         passTurn();
         updateStatus();
-        moveHistory.add(MoveRecord.builder(moving, from, to).build());
+        moveHistory.add(record.build());
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {

@@ -538,7 +538,7 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | MH03 | retain snapshot, then make another move; attempt list edits | old snapshot stable; add/remove/clear rejected | yes |
 | MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | yes |
 | MH05 | New Game after moves | history empty; old snapshots remain intact | yes |
-| MH06 | normal capture | captured piece is the original target; mover facts retained | no |
+| MH06 | normal capture | captured piece is the original target; mover facts retained | yes |
 | MH07 | real white and black en passant sequences | captured adjacent pawn recorded; enPassant true; target was empty | no |
 | MH08 | all promotion choices, both colors; promotion capture | original pawn recorded; explicit choice and original captured target retained | no |
 | MH09 | both castling sides and colors | one king record with correct CastlingSide; no captured piece | no |
