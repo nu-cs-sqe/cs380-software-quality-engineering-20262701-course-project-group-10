@@ -534,7 +534,7 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | ID | Methods / state | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | MH01 | new Game; getMoveHistory | empty unmodifiable snapshot | yes |
-| MH02 | opening e2-e4, e7-e5 | one record per accepted move, ordered, original piece and coordinates | no |
+| MH02 | opening e2-e4, e7-e5 | one record per accepted move, ordered, original piece and coordinates | yes |
 | MH03 | retain snapshot, then make another move; attempt list edits | old snapshot stable; add/remove/clear rejected | no |
 | MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | no |
 | MH05 | New Game after moves | history empty; old snapshots remain intact | no |

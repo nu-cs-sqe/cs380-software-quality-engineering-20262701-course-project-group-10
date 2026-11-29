@@ -167,6 +167,7 @@ public class Game {
 
         passTurn();
         updateStatus();
+        moveHistory.add(MoveRecord.builder(moving, from, to).build());
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
