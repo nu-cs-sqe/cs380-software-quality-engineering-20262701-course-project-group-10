@@ -1,0 +1,79 @@
+package domain;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Immutable facts about one accepted move, independent of notation and the board. */
+public final class MoveRecord {
+    private final Piece piece;
+    private final Position from;
+    private final Position to;
+
+    private MoveRecord(Builder builder) {
+        piece = builder.piece;
+        from = builder.from;
+        to = builder.to;
+    }
+
+    public static Builder builder(Piece piece, Position from, Position to) {
+        return new Builder(piece, from, to);
+    }
+
+    public Piece getPiece() {
+        return piece;
+    }
+
+    public Position getFrom() {
+        return from;
+    }
+
+    public Position getTo() {
+        return to;
+    }
+
+    public Optional<Piece> getCaptured() {
+        return Optional.empty();
+    }
+
+    public Optional<PieceType> getPromotion() {
+        return Optional.empty();
+    }
+
+    public Optional<CastlingSide> getCastling() {
+        return Optional.empty();
+    }
+
+    public boolean isEnPassant() {
+        return false;
+    }
+
+    public boolean isCheck() {
+        return false;
+    }
+
+    public boolean isCheckmate() {
+        return false;
+    }
+
+    public List<Position> getOtherOrigins() {
+        return List.of();
+    }
+
+    /** Collects a move's facts and builds independent immutable snapshots. */
+    public static final class Builder {
+        private final Piece piece;
+        private final Position from;
+        private final Position to;
+
+        private Builder(Piece piece, Position from, Position to) {
+            this.piece = Objects.requireNonNull(piece, "piece");
+            this.from = Objects.requireNonNull(from, "from");
+            this.to = Objects.requireNonNull(to, "to");
+        }
+
+        public MoveRecord build() {
+            return new MoveRecord(this);
+        }
+    }
+}

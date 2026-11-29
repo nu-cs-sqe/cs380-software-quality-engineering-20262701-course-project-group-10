@@ -22,7 +22,7 @@ The private record constructor has no independent public input path.
 
 | ID | Public methods / state | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| MR01 | builder(piece,from,to), build(), all getters: white pawn e2-e4 | same immutable references; optionals/list empty; flags false | no |
+| MR01 | builder(piece,from,to), build(), all getters: white pawn e2-e4 | same immutable references; optionals/list empty; flags false | yes |
 | MR02 | builder: null piece, otherwise valid | NullPointerException | no |
 | MR03 | builder: null from, otherwise valid | NullPointerException | no |
 | MR04 | builder: null to, otherwise valid | NullPointerException | no |
