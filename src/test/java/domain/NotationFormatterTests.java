@@ -43,4 +43,44 @@ public class NotationFormatterTests {
     public void NF02KnightUsesNInsteadOfK() {
         assertNotation("Nf3", move(PieceType.KNIGHT, "g1", "f3"));
     }
+
+    @Test
+    public void NF03KingUsesTheSameLetterInBothColors() {
+        for (Color color : Color.values()) {
+            assertEquals("Ke2", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.KING, color), square("e1"), square("e2")).build()));
+        }
+    }
+
+    @Test
+    public void NF03QueenUsesTheSameLetterInBothColors() {
+        for (Color color : Color.values()) {
+            assertEquals("Qd4", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.QUEEN, color), square("d1"), square("d4")).build()));
+        }
+    }
+
+    @Test
+    public void NF03RookUsesTheSameLetterInBothColors() {
+        for (Color color : Color.values()) {
+            assertEquals("Ra4", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.ROOK, color), square("a1"), square("a4")).build()));
+        }
+    }
+
+    @Test
+    public void NF03BishopUsesTheSameLetterInBothColors() {
+        for (Color color : Color.values()) {
+            assertEquals("Bf4", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.BISHOP, color), square("c1"), square("f4")).build()));
+        }
+    }
+
+    @Test
+    public void NF03KnightUsesTheSameLetterInBothColors() {
+        for (Color color : Color.values()) {
+            assertEquals("Nf3", new NotationFormatter().format(MoveRecord.builder(
+                    new Piece(PieceType.KNIGHT, color), square("g1"), square("f3")).build()));
+        }
+    }
 }
