@@ -30,4 +30,19 @@ public class MoveRecordTests {
         assertFalse(record.isCheckmate());
         assertEquals(List.of(), record.getOtherOrigins());
     }
+
+    @Test
+    public void MR02NullPieceIsRejected() {
+        assertThrows(NullPointerException.class, () -> MoveRecord.builder(null, from, to));
+    }
+
+    @Test
+    public void MR03NullSourceIsRejected() {
+        assertThrows(NullPointerException.class, () -> MoveRecord.builder(pawn, null, to));
+    }
+
+    @Test
+    public void MR04NullDestinationIsRejected() {
+        assertThrows(NullPointerException.class, () -> MoveRecord.builder(pawn, from, null));
+    }
 }

@@ -23,9 +23,9 @@ The private record constructor has no independent public input path.
 | ID | Public methods / state | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | MR01 | builder(piece,from,to), build(), all getters: white pawn e2-e4 | same immutable references; optionals/list empty; flags false | yes |
-| MR02 | builder: null piece, otherwise valid | NullPointerException | no |
-| MR03 | builder: null from, otherwise valid | NullPointerException | no |
-| MR04 | builder: null to, otherwise valid | NullPointerException | no |
+| MR02 | builder: null piece, otherwise valid | NullPointerException | yes |
+| MR03 | builder: null from, otherwise valid | NullPointerException | yes |
+| MR04 | builder: null to, otherwise valid | NullPointerException | yes |
 | MR05 | captured(black pawn), build, getCaptured twice; setter returns builder | same captured reference, required facts unchanged | no |
 | MR06 | captured(null) | NullPointerException | no |
 | MR07 | promotion: QUEEN, ROOK, BISHOP, KNIGHT | matching Optional; fluent setter | no |
