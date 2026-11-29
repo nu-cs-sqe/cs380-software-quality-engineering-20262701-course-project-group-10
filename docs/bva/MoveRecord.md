@@ -28,8 +28,8 @@ The private record constructor has no independent public input path.
 | MR04 | builder: null to, otherwise valid | NullPointerException | yes |
 | MR05 | captured(black pawn), build, getCaptured twice; setter returns builder | same captured reference, required facts unchanged | yes |
 | MR06 | captured(null) | NullPointerException | yes |
-| MR07 | promotion: QUEEN, ROOK, BISHOP, KNIGHT | matching Optional; fluent setter | no |
-| MR08 | promotion: KING, PAWN, null | IllegalArgumentException for K/P; NPE for null | no |
+| MR07 | promotion: QUEEN, ROOK, BISHOP, KNIGHT | matching Optional; fluent setter | yes |
+| MR08 | promotion: KING, PAWN, null | IllegalArgumentException for K/P; NPE for null | yes |
 | MR09 | castling: KING_SIDE, QUEEN_SIDE, null | matching Optional for both; fluent setter; NPE for null | no |
 | MR10 | enPassant false and true | exact boolean retained; fluent setter | no |
 | MR11 | check/checkmate false/false, false/true, true/false, true/true | both facts retained independently; fluent setters | no |

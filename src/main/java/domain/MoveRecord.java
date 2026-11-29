@@ -9,12 +9,14 @@ public final class MoveRecord {
     private final Piece piece;
     private final Position from;
     private final Position to;
+    private final PieceType promotion;
     private final Piece captured;
 
     private MoveRecord(Builder builder) {
         piece = builder.piece;
         from = builder.from;
         to = builder.to;
+        promotion = builder.promotion;
         captured = builder.captured;
     }
 
@@ -39,7 +41,7 @@ public final class MoveRecord {
     }
 
     public Optional<PieceType> getPromotion() {
-        return Optional.empty();
+        return Optional.ofNullable(promotion);
     }
 
     public Optional<CastlingSide> getCastling() {
@@ -67,6 +69,7 @@ public final class MoveRecord {
         private final Piece piece;
         private final Position from;
         private final Position to;
+        private PieceType promotion;
         private Piece captured;
 
         private Builder(Piece piece, Position from, Position to) {
@@ -77,6 +80,15 @@ public final class MoveRecord {
 
         public Builder captured(Piece captured) {
             this.captured = Objects.requireNonNull(captured, "captured");
+            return this;
+        }
+
+        public Builder promotion(PieceType promotion) {
+            Objects.requireNonNull(promotion, "promotion");
+            if (promotion == PieceType.KING || promotion == PieceType.PAWN) {
+                throw new IllegalArgumentException("Promotion must be queen, rook, bishop or knight");
+            }
+            this.promotion = promotion;
             return this;
         }
 
