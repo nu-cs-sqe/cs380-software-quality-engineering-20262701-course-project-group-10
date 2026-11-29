@@ -93,4 +93,26 @@ public class MoveRecordTests {
         assertThrows(NullPointerException.class,
                 () -> MoveRecord.builder(pawn, from, to).castling(null));
     }
+
+    @Test
+    public void MR10EnPassantFlagRetainsBothValues() {
+        for (boolean flag : new boolean[] {false, true}) {
+            MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+            assertSame(builder, builder.enPassant(flag));
+            assertEquals(flag, builder.build().isEnPassant());
+        }
+    }
+
+    @Test
+    public void MR11CheckAndMateFactsAreIndependent() {
+        for (boolean check : new boolean[] {false, true}) {
+            for (boolean mate : new boolean[] {false, true}) {
+                MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+                assertSame(builder, builder.check(check));
+                assertSame(builder, builder.checkmate(mate));
+                assertEquals(check, builder.build().isCheck());
+                assertEquals(mate, builder.build().isCheckmate());
+            }
+        }
+    }
 }
