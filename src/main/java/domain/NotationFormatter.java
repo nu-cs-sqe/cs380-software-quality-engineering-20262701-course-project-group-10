@@ -66,9 +66,15 @@ public class NotationFormatter {
             return "";
         }
         boolean sameFile = false;
+        boolean sameRank = false;
         for (Position other : move.getOtherOrigins()) {
             sameFile |= other.getFile() == move.getFrom().getFile();
+            sameRank |= other.getRank() == move.getFrom().getRank();
         }
-        return sameFile ? String.valueOf(move.getFrom().getRank() + 1) : file(move.getFrom());
+        if (!sameFile) {
+            return file(move.getFrom());
+        }
+        String rank = String.valueOf(move.getFrom().getRank() + 1);
+        return sameRank ? file(move.getFrom()) + rank : rank;
     }
 }
