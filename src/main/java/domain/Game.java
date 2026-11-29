@@ -164,6 +164,10 @@ public class Game {
         if (captured != null) {
             record.captured(captured);
         }
+        if (trial.castling) {
+            record.castling(isKingSideCastle(from, to)
+                    ? CastlingSide.KING_SIDE : CastlingSide.QUEEN_SIDE);
+        }
         if (promotion != null) {
             record.promotion(promotion);
         }

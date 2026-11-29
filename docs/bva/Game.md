@@ -541,7 +541,7 @@ notation or immutable record facts. Existing rejected-move BVA remains in effect
 | MH06 | normal capture | captured piece is the original target; mover facts retained | yes |
 | MH07 | real white and black en passant sequences | captured adjacent pawn recorded; enPassant true; target was empty | yes |
 | MH08 | all promotion choices, both colors; promotion capture | original pawn recorded; explicit choice and original captured target retained | yes |
-| MH09 | both castling sides and colors | one king record with correct CastlingSide; no captured piece | no |
+| MH09 | both castling sides and colors | one king record with correct CastlingSide; no captured piece | yes |
 | MH10 | ordinary check and Fools Mate | check facts after turn switch; checkmate facts from final status; SAN suffix correct | no |
 | MH11 | two legal knights b1/f1 to d2 | other origin f1; Nbd2 | no |
 | MH12 | rooks a1/a3 to a2 | other origin a3; R1a2 | no |
