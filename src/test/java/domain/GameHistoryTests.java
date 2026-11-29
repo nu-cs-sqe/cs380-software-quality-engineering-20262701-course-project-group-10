@@ -372,4 +372,22 @@ public class GameHistoryTests {
         assertEquals(List.of(square("e4"), square("h1")), last().getOtherOrigins());
         assertNotation("Qh4e1");
     }
+
+    @Test
+    public void MH14PinnedKnightDoesNotCauseDisambiguation() {
+        setUp("WHITE KING e1", "WHITE KNIGHT c2", "WHITE KNIGHT e2",
+                "BLACK ROOK e8", "BLACK KING h8");
+        play("c2", "d4");
+        assertTrue(last().getOtherOrigins().isEmpty());
+        assertNotation("Nd4");
+    }
+
+    @Test
+    public void MH15OtherColorsTypesAndUnreachablePiecesDoNotCauseDisambiguation() {
+        setUp("WHITE KING a1", "WHITE KNIGHT b1", "WHITE KNIGHT h1",
+                "WHITE BISHOP f1", "BLACK KNIGHT f3", "BLACK KING h8");
+        play("b1", "d2");
+        assertTrue(last().getOtherOrigins().isEmpty());
+        assertNotation("Nd2");
+    }
 }
