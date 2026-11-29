@@ -71,7 +71,7 @@ public class Game {
         }
 
         TrialMove trial = trialMove(from, to);
-        commit(from, to, trial);
+        commit(from, to, trial, null);
     }
 
     public void makeMove(Position from, Position to, PieceType promotion) {
@@ -102,7 +102,7 @@ public class Game {
         Piece promotedPiece = new Piece(promotion, moving.getColor());
         trial.board.placePiece(promotedPiece, to);
 
-        commit(from, to, trial);
+        commit(from, to, trial, promotion);
     }
 
     public boolean requiresPromotion(Position from, Position to) {
@@ -156,13 +156,16 @@ public class Game {
         return new TrialMove(trial, castling, enPassant);
     }
 
-    private void commit(Position from, Position to, TrialMove trial) {
+    private void commit(Position from, Position to, TrialMove trial, PieceType promotion) {
         Piece moving = board.getPiece(from);
         MoveRecord.Builder record = MoveRecord.builder(moving, from, to)
                 .enPassant(trial.enPassant);
         Piece captured = trial.enPassant ? board.getPiece(lastMoveTo) : board.getPiece(to);
         if (captured != null) {
             record.captured(captured);
+        }
+        if (promotion != null) {
+            record.promotion(promotion);
         }
 
         board.copyFrom(trial.board);
