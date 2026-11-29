@@ -459,4 +459,20 @@ public class GameHistoryTests {
         MoveRuleAssertions.assertSameSquares(boardBefore, board);
         assertSame(Color.BLACK, game.getCurrentPlayer());
     }
+
+    @Test
+    public void MH16HistoryAndNotationQueriesPreserveEnPassantEligibility() {
+        opening();
+        play("e2", "e4");
+        play("a7", "a6");
+        play("e4", "e5");
+        play("d7", "d5");
+        List<MoveRecord> before = game.getMoveHistory();
+        assertNotation("e4", "a6", "e5", "d5");
+        assertTrue(game.hasAnyLegalMove());
+        assertEquals(before, game.getMoveHistory());
+        play("e5", "d6");
+        assertTrue(last().isEnPassant());
+        assertEquals("exd6", new NotationFormatter().format(last()));
+    }
 }
