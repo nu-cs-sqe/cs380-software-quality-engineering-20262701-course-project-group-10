@@ -115,4 +115,26 @@ public class MoveRecordTests {
             }
         }
     }
+
+    @Test
+    public void MR12OriginListsAreCopiedOrderedAndUnmodifiable() {
+        for (List<Position> values : List.of(List.<Position>of(), List.of(from), List.of(from, to))) {
+            List<Position> input = new ArrayList<>(values);
+            MoveRecord.Builder builder = MoveRecord.builder(pawn, from, to);
+            assertSame(builder, builder.otherOrigins(input));
+            input.clear();
+            MoveRecord record = builder.build();
+            assertEquals(values, record.getOtherOrigins());
+            assertThrows(UnsupportedOperationException.class,
+                    () -> record.getOtherOrigins().add(from));
+        }
+    }
+
+    @Test
+    public void MR13NullOriginListsAndElementsAreRejected() {
+        assertThrows(NullPointerException.class,
+                () -> MoveRecord.builder(pawn, from, to).otherOrigins(null));
+        assertThrows(NullPointerException.class,
+                () -> MoveRecord.builder(pawn, from, to).otherOrigins(Arrays.asList(from, null)));
+    }
 }
