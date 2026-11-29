@@ -1,6 +1,8 @@
 package domain;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -27,6 +29,7 @@ public class Game {
     private static final int PAWN_SINGLE_STEP = 1;
 
     private final Board board;
+    private final List<MoveRecord> moveHistory = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
     private Color currentPlayer;
     private Piece lastMovedPiece;
@@ -441,5 +444,9 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    public List<MoveRecord> getMoveHistory() {
+        return List.copyOf(moveHistory);
     }
 }
