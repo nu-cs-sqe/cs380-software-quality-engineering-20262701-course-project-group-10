@@ -99,4 +99,11 @@ public class NotationFormatterTests {
         assertNotation("Nxf3", move(PieceType.KNIGHT, "g1", "f3")
                 .captured(new Piece(PieceType.PAWN, Color.BLACK)));
     }
+
+    @Test
+    public void NF06EnPassantIsANormalPawnCaptureWithNoExtraSuffix() {
+        assertNotation("exd6", move(PieceType.PAWN, "e5", "d6").enPassant(true));
+        assertNotation("exd6", move(PieceType.PAWN, "e5", "d6").enPassant(true)
+                .captured(new Piece(PieceType.PAWN, Color.BLACK)));
+    }
 }
