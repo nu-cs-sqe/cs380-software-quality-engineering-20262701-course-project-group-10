@@ -8,7 +8,7 @@ public class NotationFormatter {
 
     public String format(MoveRecord move) {
         Objects.requireNonNull(move, "move");
-        return square(move.getTo());
+        return pieceLetter(move.getPiece().getType()) + square(move.getTo());
     }
 
     private String file(Position position) {
@@ -17,5 +17,22 @@ public class NotationFormatter {
 
     private String square(Position position) {
         return file(position) + (position.getRank() + 1);
+    }
+
+    private String pieceLetter(PieceType type) {
+        switch (type) {
+            case KING:
+                return "K";
+            case QUEEN:
+                return "Q";
+            case ROOK:
+                return "R";
+            case BISHOP:
+                return "B";
+            case KNIGHT:
+                return "N";
+            default:
+                return "";
+        }
     }
 }

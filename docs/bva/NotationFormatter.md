@@ -22,7 +22,7 @@ constructor has no parameters; every formatter test also covers construction.
 | ID | Public methods / state | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | NF01 | white/black quiet pawns; a1, h8 and middle destinations | destination only; a1/h8 bounds supported | yes |
-| NF02 | knight g1-f3 | Nf3 | no |
+| NF02 | knight g1-f3 | Nf3 | yes |
 | NF03 | K, Q, R, B, N quiet moves in both colors | English piece letter and destination | no |
 | NF04 | pawn captures from a/h files and both colors | source file + x + destination | no |
 | NF05 | other-piece captures | piece letter + x + destination | no |
