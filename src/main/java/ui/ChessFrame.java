@@ -137,15 +137,15 @@ public class ChessFrame extends JFrame {
         started = true;
         boardPanel.clearSelection();
         ((CardLayout) screens.getLayout()).show(screens, "board");
-        refreshTexts();
+        refreshGameState();
     }
 
     private void refreshGameState() {
         refreshTexts();
-        if (game.isGameOver()) {
+        if (gameStatusDisplay.gameJustEnded()) {
             // Resign and draws end the game without a click, so drop any highlight now.
             boardPanel.clearSelection();
-            showMessage(messages.resultText(game.getStatus(), game.getWinner()),
+            showMessage(turnLabel.getText(),
                     messages.get("result.title"), JOptionPane.INFORMATION_MESSAGE);
         }
     }
