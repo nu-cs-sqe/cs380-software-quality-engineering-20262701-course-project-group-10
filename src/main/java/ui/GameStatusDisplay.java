@@ -11,6 +11,9 @@ class GameStatusDisplay {
     }
 
     String labelText(Messages messages, boolean started) {
+        if (game.isGameOver()) {
+            return messages.resultText(game.getStatus(), game.getWinner());
+        }
         return messages.turnText(game.getCurrentPlayer(),
                 started && game.isCurrentPlayerInCheck());
     }

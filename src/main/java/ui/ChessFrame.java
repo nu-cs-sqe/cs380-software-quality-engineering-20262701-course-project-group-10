@@ -34,6 +34,7 @@ public class ChessFrame extends JFrame {
     };
 
     private final Game game;
+    private final GameStatusDisplay gameStatusDisplay;
     private final BoardPanel boardPanel;
     private final Map<Locale, String> languages = Messages.languageOptions();
     private final List<Locale> locales = new ArrayList<>(languages.keySet());
@@ -53,6 +54,7 @@ public class ChessFrame extends JFrame {
 
     public ChessFrame(Game game) {
         this.game = game;
+        gameStatusDisplay = new GameStatusDisplay(game);
         languageChoice.setSelectedItem(languages.get(Locale.ENGLISH));
         boardPanel = new BoardPanel(game, this::refreshGameState,
                 this::showIllegalMove, this::choosePromotion);
@@ -124,8 +126,7 @@ public class ChessFrame extends JFrame {
         languageMenu.setText(messages.get("menu.language"));
         languagePrompt.setText(messages.get("start.language"));
         startButton.setText(messages.get("start.button"));
-        turnLabel.setText(messages.turnText(game.getCurrentPlayer(),
-                started && game.isCurrentPlayerInCheck()));
+        turnLabel.setText(gameStatusDisplay.labelText(messages, started));
         for (int index = 0; index < languageMenu.getItemCount(); index++) {
             languageMenu.getItem(index).setSelected(index == languageChoice.getSelectedIndex());
         }
