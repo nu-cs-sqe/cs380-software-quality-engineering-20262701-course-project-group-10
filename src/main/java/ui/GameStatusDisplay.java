@@ -17,4 +17,8 @@ class GameStatusDisplay {
         return messages.turnText(game.getCurrentPlayer(),
                 started && game.isCurrentPlayerInCheck());
     }
+
+    boolean gameJustEnded() {
+        return game.isGameOver();
+    }
 }

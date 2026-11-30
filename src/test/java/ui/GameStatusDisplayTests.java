@@ -1,6 +1,8 @@
 package ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Color;
 import domain.Game;
@@ -63,6 +65,33 @@ public class GameStatusDisplayTests {
 
         assertEquals(messages.turnText(Color.WHITE, false),
                 new GameStatusDisplay(game).labelText(messages, false));
+        EasyMock.verify(game);
+    }
+
+    @Test
+    public void GS04ResultIsShownOnlyWhenTheGameEnds() {
+        Game game = EasyMock.createMock(Game.class);
+        EasyMock.expect(game.isGameOver()).andReturn(false).once().andReturn(true).times(2);
+        EasyMock.replay(game);
+        GameStatusDisplay display = new GameStatusDisplay(game);
+
+        assertFalse(display.gameJustEnded());
+        assertTrue(display.gameJustEnded());
+        assertFalse(display.gameJustEnded());
+        EasyMock.verify(game);
+    }
+
+    @Test
+    public void GS05NewGameCanShowItsOwnResult() {
+        Game game = EasyMock.createMock(Game.class);
+        EasyMock.expect(game.isGameOver()).andReturn(true).once()
+                .andReturn(false).once().andReturn(true).once();
+        EasyMock.replay(game);
+        GameStatusDisplay display = new GameStatusDisplay(game);
+
+        assertTrue(display.gameJustEnded());
+        assertFalse(display.gameJustEnded());
+        assertTrue(display.gameJustEnded());
         EasyMock.verify(game);
     }
 }
