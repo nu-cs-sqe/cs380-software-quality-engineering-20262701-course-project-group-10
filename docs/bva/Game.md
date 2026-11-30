@@ -509,3 +509,59 @@ fields, because a resignation sets a status and a winner.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | GR04 | New game; `resign(WHITE)`; then `startNewGame()` | Status `IN_PROGRESS`; no winner; `isGameOver()` false; White to move | :white_check_mark: |
+
+## Move history (issue #67)
+
+Source: [design PR #75](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/75), issue #67. Clock/GUI work remains with its assigned tasks.
+
+`getMoveHistory()` returns an unmodifiable copy in accepted-move order.
+`startNewGame()` clears the live list without changing prior snapshots. A rejected
+move, a legality query, resignation or draw agreement adds nothing. Capture and
+ambiguity facts are taken before changing the board; check/checkmate facts after
+passing the turn and updating status. Both makeMove overloads commit exactly once.
+Trial moves carry castling/en-passant facts to commit; history recording does not
+re-run or mutate move legality. Clock integration will follow recording in commit.
+
+Game finds only same-type/same-color legal alternative origins before committing;
+source itself, pinned alternatives, other colors/types and unreachable pieces are
+excluded. Pawn/king origins are omitted. Catalog clues: Counts/Collections
+(zero/one/many, append, clear, snapshots), Cases (special moves, colors, types),
+Boolean (capture/check/mate), Pointers and reference equality (original pieces),
+and Searching (no/one/multiple legal alternatives; failed candidates skipped).
+Tests use real boards and actual moves where supported; mocks are not needed for
+notation or immutable record facts. Existing rejected-move BVA remains in effect.
+
+| ID | Methods / state | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| MH01 | new Game; getMoveHistory | empty unmodifiable snapshot | yes |
+| MH02 | opening e2-e4, e7-e5 | one record per accepted move, ordered, original piece and coordinates | yes |
+| MH03 | retain snapshot, then make another move; attempt list edits | old snapshot stable; add/remove/clear rejected | yes |
+| MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | yes |
+| MH05 | New Game after moves | history empty; old snapshots remain intact | yes |
+| MH06 | normal capture | captured piece is the original target; mover facts retained | yes |
+| MH07 | real white and black en passant sequences | captured adjacent pawn recorded; enPassant true; target was empty | yes |
+| MH08 | all promotion choices, both colors; promotion capture | original pawn recorded; explicit choice and original captured target retained | yes |
+| MH09 | both castling sides and colors | one king record with correct CastlingSide; no captured piece | yes |
+| MH10 | ordinary check and Fools Mate | check facts after turn switch; checkmate facts from final status; SAN suffix correct | yes |
+| MH11 | two legal knights b1/f1 to d2 | other origin f1; Nbd2 | yes |
+| MH12 | rooks a1/a3 to a2 | other origin a3; R1a2 | yes |
+| MH13 | queens h4/h1/e4 to e1 | other origins e4/h1; Qh4e1 | yes |
+| MH14 | knights c2/e2 to d4, e2 pinned to Ke1 by Re8 | pinned alternative excluded; Nd4 | yes |
+| MH15 | opposing same-type piece, friendly other type, unreachable friendly same type | none included as alternatives | yes |
+| MH16 | notation query and history reads | board, player, castling rights and last-move behavior unchanged | yes |
+| MH17 | invalid promotion choice | history unchanged | yes |
+| MH18 | requiresPromotion query / cancelled choice without makeMove | history unchanged | yes |
+| MH19 | hasAnyLegalMove repeated | history unchanged | yes |
+| MH20 | resignation/agreed draw | no move record added | yes |
+
+
+Implementation notes for the shared commit flow: a private `TrialMove` carries the
+trial Board plus the validated castling/en-passant decisions. Both makeMove
+overloads pass it to commit; the promotion overload also passes its selected
+PieceType. Move facts and alternative origins are collected before the board is
+changed; the record is appended after turn/status updates. The clock task can add
+its start/stop step immediately after this append, as required by design PR #75.
+
+Validation: every MH case is mapped to GameHistoryTests. All record/formatter/history
+cases use actual domain objects, including special moves; the existing result
+mocks explicitly account for the extra check read needed to record the move.

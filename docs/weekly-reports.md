@@ -60,6 +60,8 @@
 **Planning and Progress Tracking**:
 1. [done] Mengpang Xing: Chess clock and move history requirements and design docs ([PR #75](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/75))
 
+- [done] Mengpang Xing: Move history and standard chess notation with BVA and tests ([PR #76](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/76)).
+
 
 # One section per week until the last week of class (the week before the Finals week)
 

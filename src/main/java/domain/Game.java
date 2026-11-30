@@ -1,10 +1,12 @@
 package domain;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Manages turns, legal moves, king safety, and castling rights. */
+/** Manages turns, legal moves, game results, and immutable move history. */
 public class Game {
     private static final int BOARD_SIZE = 8;
     private static final int QUEEN_SIDE_ROOK_FILE = 0;
@@ -27,6 +29,7 @@ public class Game {
     private static final int PAWN_SINGLE_STEP = 1;
 
     private final Board board;
+    private final List<MoveRecord> moveHistory = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
     private Color currentPlayer;
     private Piece lastMovedPiece;
@@ -47,6 +50,7 @@ public class Game {
 
     public void startNewGame() {
         board.setUpStartingPosition();
+        moveHistory.clear();
         currentPlayer = Color.WHITE;
         status = GameStatus.IN_PROGRESS;
         winner = null;
@@ -66,15 +70,15 @@ public class Game {
             throw new IllegalMoveException(MoveError.PROMOTION_REQUIRED);
         }
 
-        Board trial = trialMove(from, to);
-        commit(from, to, trial);
+        TrialMove trial = trialMove(from, to);
+        commit(from, to, trial, null);
     }
 
     public void makeMove(Position from, Position to, PieceType promotion) {
         requireGameInProgress();
         Objects.requireNonNull(promotion, "promotion");
 
-        final Board trial = trialMove(from, to);
+        final TrialMove trial = trialMove(from, to);
         Piece moving = board.getPiece(from);
 
         if (moving.getType() != PieceType.PAWN) {
@@ -96,9 +100,9 @@ public class Game {
         }
 
         Piece promotedPiece = new Piece(promotion, moving.getColor());
-        trial.placePiece(promotedPiece, to);
+        trial.board.placePiece(promotedPiece, to);
 
-        commit(from, to, trial);
+        commit(from, to, trial, promotion);
     }
 
     public boolean requiresPromotion(Position from, Position to) {
@@ -116,7 +120,7 @@ public class Game {
         return to.getRank() == lastRank;
     }
 
-    private Board trialMove(Position from, Position to) {
+    private TrialMove trialMove(Position from, Position to) {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
 
@@ -149,13 +153,26 @@ public class Game {
 
         requireKingSafe(trial);
 
-        return trial;
+        return new TrialMove(trial, castling, enPassant);
     }
 
-    private void commit(Position from, Position to, Board trial) {
+    private void commit(Position from, Position to, TrialMove trial, PieceType promotion) {
         Piece moving = board.getPiece(from);
+        MoveRecord.Builder record = MoveRecord.builder(moving, from, to)
+                .enPassant(trial.enPassant).otherOrigins(otherOrigins(moving, from, to));
+        Piece captured = trial.enPassant ? board.getPiece(lastMoveTo) : board.getPiece(to);
+        if (captured != null) {
+            record.captured(captured);
+        }
+        if (trial.castling) {
+            record.castling(isKingSideCastle(from, to)
+                    ? CastlingSide.KING_SIDE : CastlingSide.QUEEN_SIDE);
+        }
+        if (promotion != null) {
+            record.promotion(promotion);
+        }
 
-        board.copyFrom(trial);
+        board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
 
         lastMovedPiece = moving;
@@ -164,6 +181,8 @@ public class Game {
 
         passTurn();
         updateStatus();
+        moveHistory.add(record.check(isCurrentPlayerInCheck())
+                .checkmate(status == GameStatus.CHECKMATE).build());
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
@@ -441,5 +460,46 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    public List<MoveRecord> getMoveHistory() {
+        return List.copyOf(moveHistory);
+    }
+
+    /** Carries the trial board and validated special-move decisions into commit. */
+    private static final class TrialMove {
+        private final Board board;
+        private final boolean castling;
+        private final boolean enPassant;
+
+        private TrialMove(Board board, boolean castling, boolean enPassant) {
+            this.board = board;
+            this.castling = castling;
+            this.enPassant = enPassant;
+        }
+    }
+
+    private List<Position> otherOrigins(Piece moving, Position from, Position to) {
+        if (moving.getType() == PieceType.PAWN || moving.getType() == PieceType.KING) {
+            return List.of();
+        }
+        List<Position> origins = new ArrayList<>();
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position origin = new Position(file, rank);
+                Piece other = board.getPiece(origin);
+                if (!origin.equals(from) && other != null
+                        && other.getType() == moving.getType()
+                        && other.getColor() == moving.getColor()) {
+                    try {
+                        trialMove(origin, to);
+                        origins.add(origin);
+                    } catch (IllegalMoveException expected) {
+                        // Only legal alternatives affect SAN disambiguation.
+                    }
+                }
+            }
+        }
+        return origins;
     }
 }
