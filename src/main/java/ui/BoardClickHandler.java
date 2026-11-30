@@ -56,10 +56,10 @@ public class BoardClickHandler {
         }
         if (position.equals(selected)) {
             clearSelection();
+        } else if (isCurrentPlayersPiece(position)) {
+            selected = position;
         } else if (selected != null) {
             moveSelectedTo(position);
-        } else {
-            selectIfOwnPiece(position);
         }
     }
 
@@ -79,12 +79,6 @@ public class BoardClickHandler {
             game.makeMove(from, to, choice);
         } else {
             game.makeMove(from, to);
-        }
-    }
-
-    private void selectIfOwnPiece(Position position) {
-        if (isCurrentPlayersPiece(position)) {
-            selected = position;
         }
     }
 
