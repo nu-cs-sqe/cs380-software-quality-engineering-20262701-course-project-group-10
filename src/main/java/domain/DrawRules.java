@@ -54,7 +54,8 @@ public class DrawRules {
             }
         }
         if (material.size() == 1) {
-            return board.getPiece(material.get(0)).getType() == PieceType.BISHOP;
+            PieceType type = board.getPiece(material.get(0)).getType();
+            return type == PieceType.BISHOP || type == PieceType.KNIGHT;
         }
         return material.isEmpty();
     }
