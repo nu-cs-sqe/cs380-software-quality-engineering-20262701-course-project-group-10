@@ -19,6 +19,10 @@ public class DrawRules {
         return quietMoves >= FIFTY_MOVE_LIMIT;
     }
 
+    public boolean isThreefoldRepetition(List<PositionKey> positions) {
+        return false;
+    }
+
     // En passant and promotion are pawn moves, so they reset the count too.
     private boolean resetsCount(MoveRecord move) {
         return move.getPiece().getType() == PieceType.PAWN || move.getCaptured().isPresent();

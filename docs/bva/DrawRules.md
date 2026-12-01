@@ -98,7 +98,7 @@ All cases build keys directly with `PositionKey.builder` on hand-placed boards.
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| TR01 | Empty list | `false` | :x: |
+| TR01 | Empty list | `false` | :white_check_mark: |
 | TR02 | [A] (the starting position only) | `false` | :x: |
 | TR03 | [A, B, A] (newest seen twice) | `false` (one short) | :x: |
 | TR04 | [A, B, A, B, A] (newest seen 3 times) | `true` (exact boundary) | :x: |
