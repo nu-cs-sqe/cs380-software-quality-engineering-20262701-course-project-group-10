@@ -14,10 +14,12 @@ public class GameDrawRuleTests {
     private static final int FILE_F = 5;
     private static final int FILE_G = 6;
     private static final int FILE_H = 7;
+    private static final int RANK_1 = 0;
     private static final int RANK_2 = 1;
     private static final int RANK_3 = 2;
     private static final int RANK_4 = 3;
     private static final int RANK_5 = 4;
+    private static final int RANK_6 = 5;
     private static final int RANK_7 = 6;
     private static final int RANK_8 = 7;
     // Fool's Mate has three moves before the mating one.
@@ -32,6 +34,9 @@ public class GameDrawRuleTests {
     private static final Position G4 = new Position(FILE_G, RANK_4);
     private static final Position D8 = new Position(FILE_D, RANK_8);
     private static final Position H4 = new Position(FILE_H, RANK_4);
+    private static final Position G1 = new Position(FILE_G, RANK_1);
+    private static final Position F6 = new Position(FILE_F, RANK_6);
+    private static final Position G8 = new Position(FILE_G, RANK_8);
 
     // DR01: when the rules report a fifty-move draw, the game ends as one.
     @Test
@@ -83,6 +88,42 @@ public class GameDrawRuleTests {
 
         assertSame(GameStatus.CHECKMATE, game.getStatus());
         assertEquals(Optional.of(Color.BLACK), game.getWinner());
+    }
+
+    // DR05: one knight shuffle brings the starting position back a second time only.
+    @Test
+    public void DR05StartingPositionSeenTwiceIsNotADraw() {
+        Game game = startedGame();
+
+        playKnightShuffle(game);
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    // DR06: a second shuffle is the third time, counting the starting position as the first.
+    @Test
+    public void DR06StartingPositionSeenThreeTimesIsADraw() {
+        Game game = startedGame();
+
+        playKnightShuffle(game);
+        playKnightShuffle(game);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
+    // A started game with the real draw rules.
+    private Game startedGame() {
+        Game game = new Game(new Board());
+        game.startNewGame();
+        return game;
+    }
+
+    // Four half-moves that return to the starting position.
+    private void playKnightShuffle(Game game) {
+        game.makeMove(G1, F3);
+        game.makeMove(G8, F6);
+        game.makeMove(F3, G1);
+        game.makeMove(F6, G8);
     }
 
     // A started game whose DrawRules always give these answers.
