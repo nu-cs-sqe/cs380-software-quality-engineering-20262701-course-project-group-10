@@ -128,7 +128,7 @@ public class GameInsufficientMaterialTests {
     @Test
     public void IG07BishopCaptureCanDrawWhileStillGivingCheck() {
         setUp("WHITE KING a1", "WHITE BISHOP b2", "BLACK ROOK c3", "BLACK KING h8");
-        Piece victim = board.getPiece(square("c3"));
+        final Piece victim = board.getPiece(square("c3"));
         play("b2", "c3");
         assertMaterialDraw();
         assertTrue(game.isCurrentPlayerInCheck());
@@ -157,7 +157,7 @@ public class GameInsufficientMaterialTests {
         setUp("WHITE KING a1", "BLACK KING h8");
         play("a1", "a2");
         final Board before = board.copy();
-        List<MoveRecord> history = game.getMoveHistory();
+        final List<MoveRecord> history = game.getMoveHistory();
         assertSame(MoveError.GAME_OVER, assertThrows(IllegalMoveException.class,
                 () -> play("h8", "h7")).getError());
         assertSame(MoveError.GAME_OVER, assertThrows(IllegalMoveException.class,
@@ -225,7 +225,7 @@ public class GameInsufficientMaterialTests {
     public void IG14MaterialRuleSeesTheFinalBoardAndAcceptedHistory() {
         setUp("WHITE KING a1", "WHITE BISHOP b2", "BLACK ROOK c3", "BLACK KING h8");
         Piece moving = board.getPiece(square("b2"));
-        Piece victim = board.getPiece(square("c3"));
+        final Piece victim = board.getPiece(square("c3"));
         DrawRules rules = EasyMock.createStrictMock(DrawRules.class);
         EasyMock.expect(rules.isInsufficientMaterial(board)).andAnswer(() -> {
             assertTrue(board.isEmpty(square("b2")));
