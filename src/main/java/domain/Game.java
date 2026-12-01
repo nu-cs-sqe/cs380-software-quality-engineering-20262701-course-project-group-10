@@ -495,9 +495,36 @@ public class Game {
                 && Math.abs(lastMoveTo.getRank() - lastMoveFrom.getRank()) == PAWN_DOUBLE_STEP) {
             // The target is the square the pawn passed over.
             int passedRank = (lastMoveFrom.getRank() + lastMoveTo.getRank()) / 2;
-            key.enPassantTarget(new Position(lastMoveTo.getFile(), passedRank));
+            Position target = new Position(lastMoveTo.getFile(), passedRank);
+            // Strict rule: the target only counts when a capture onto it is really legal.
+            if (hasLegalEnPassantCapture(target)) {
+                key.enPassantTarget(target);
+            }
         }
         return key.build();
+    }
+
+    private boolean hasLegalEnPassantCapture(Position target) {
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position from = new Position(file, rank);
+                Piece piece = board.getPiece(from);
+                if (piece != null && piece.getColor() == currentPlayer
+                        && isLegalEnPassant(from, target)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Uses the same checks as a real move, so a capture that exposes the king does not count.
+    private boolean isLegalEnPassant(Position from, Position target) {
+        try {
+            return trialMove(from, target).enPassant;
+        } catch (IllegalMoveException rejected) {
+            return false;
+        }
     }
 
     private GameStatus drawRuleStatus() {
