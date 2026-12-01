@@ -1,6 +1,9 @@
 package domain;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 /** An immutable snapshot of what makes two positions the same for repetition. */
 public final class PositionKey {
@@ -9,10 +12,12 @@ public final class PositionKey {
 
     private final Color sideToMove;
     private final String[] squares;
+    private final Set<String> castlingRights;
 
     private PositionKey(Builder builder) {
         sideToMove = builder.sideToMove;
         squares = builder.squares.clone();
+        castlingRights = Set.copyOf(builder.castlingRights);
     }
 
     public static Builder builder(Board board, Color sideToMove) {
@@ -25,12 +30,13 @@ public final class PositionKey {
             return false;
         }
         PositionKey key = (PositionKey) other;
-        return sideToMove == key.sideToMove && Arrays.equals(squares, key.squares);
+        return sideToMove == key.sideToMove && Arrays.equals(squares, key.squares)
+                && castlingRights.equals(key.castlingRights);
     }
 
     @Override
     public int hashCode() {
-        return sideToMove.hashCode() + Arrays.hashCode(squares);
+        return Objects.hash(sideToMove, Arrays.hashCode(squares), castlingRights);
     }
 
     /** Collects the parts of a position before building its key. */
@@ -38,6 +44,7 @@ public final class PositionKey {
         private final Color sideToMove;
         // Copied now, so moving pieces on the board later cannot change the key.
         private final String[] squares = new String[BOARD_SIZE * BOARD_SIZE];
+        private final Set<String> castlingRights = new HashSet<>();
 
         private Builder(Board board, Color sideToMove) {
             this.sideToMove = sideToMove;
@@ -55,6 +62,12 @@ public final class PositionKey {
                 return EMPTY;
             }
             return piece.getColor().name() + piece.getType().name();
+        }
+
+        // Each right is stored by name, e.g. WHITE plus KING_SIDE.
+        public Builder castlingRight(Color color, CastlingSide side) {
+            castlingRights.add(color.name() + side.name());
+            return this;
         }
 
         public PositionKey build() {

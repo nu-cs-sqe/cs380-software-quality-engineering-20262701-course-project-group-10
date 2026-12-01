@@ -61,3 +61,4 @@ another type. **Aliasing**: changing the board after the key is built.
 | PK13 | Build a key, then move a piece on the board | Key still equals one built from the original contents | :x: |
 | PK14 | `equals(null)`, `equals` a non-key object, `equals` itself | `false`, `false`, `true` | :x: |
 | PK15 | Null board; null side to move; `castlingRight(null, KING_SIDE)`; `castlingRight(WHITE, null)`; `enPassantTarget(null)` | `NullPointerException` for each | :x: |
+| PK16 | Same, except one key has White king-side castling and the other White queen-side | Not equal (which right, not just whether there is one) | :x: |
