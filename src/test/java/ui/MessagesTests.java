@@ -318,7 +318,8 @@ public class MessagesTests {
         Messages messages = new Messages(Locale.ENGLISH);
         for (domain.GameStatus status : new domain.GameStatus[] {
                 domain.GameStatus.IN_PROGRESS, domain.GameStatus.STALEMATE,
-                domain.GameStatus.DRAW_AGREED}) {
+                domain.GameStatus.DRAW_AGREED, domain.GameStatus.THREEFOLD_REPETITION,
+                domain.GameStatus.FIFTY_MOVE_RULE}) {
             assertEquals(messages.resultText(status, java.util.Optional.empty()),
                     messages.resultText(status, java.util.Optional.of(domain.Color.WHITE)));
         }
