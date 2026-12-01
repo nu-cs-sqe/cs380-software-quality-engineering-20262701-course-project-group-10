@@ -144,6 +144,19 @@ public class GameDrawRuleTests {
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
     }
 
+    // DR09: the position after Ke8-e7 is reached a third time with the same rights each time.
+    @Test
+    public void DR09SameRightsRepeatedThreeTimesIsADraw() {
+        Game game = rookAndKingsGame();
+        playRookCycle(game);
+        playRookCycle(game);
+
+        game.makeMove(H1, H2);
+        game.makeMove(E8, E7);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
     // DR13: New Game forgets the positions of the game before it.
     @Test
     public void DR13NewGameClearsThePositions() {
