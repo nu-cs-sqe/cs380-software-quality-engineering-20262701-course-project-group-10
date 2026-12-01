@@ -186,4 +186,20 @@ public class InsufficientMaterialTests {
         assertThrows(NullPointerException.class, () -> rules.hasOnlyKing(null, Color.WHITE));
         assertThrows(NullPointerException.class, () -> rules.hasOnlyKing(new Board(), null));
     }
+
+    @Test
+    public void IM14MatchingLightSquaresCanHaveDifferentFileRankOrdering() {
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP a2", "BLACK BISHOP h7");
+    }
+
+    @Test
+    public void IM18ClockQueriesRetainAllBoardReferences() {
+        Board ending = board("WHITE KING a1", "BLACK KING h8", "BLACK QUEEN c5");
+        final Board before = ending.copy();
+        assertTrue(rules.hasOnlyKing(ending, Color.WHITE));
+        assertFalse(rules.hasOnlyKing(ending, Color.BLACK));
+        assertTrue(rules.hasOnlyKing(ending, Color.WHITE));
+        MoveRuleAssertions.assertSameSquares(before, ending);
+    }
 }
