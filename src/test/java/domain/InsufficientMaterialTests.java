@@ -202,4 +202,12 @@ public class InsufficientMaterialTests {
         assertTrue(rules.hasOnlyKing(ending, Color.WHITE));
         MoveRuleAssertions.assertSameSquares(before, ending);
     }
+
+    @Test
+    public void IM15TheOpponentsPawnDoesNotGiveTheLoneKingMatingMaterial() {
+        Board ending = board("WHITE KING a1", "BLACK KING h8", "BLACK PAWN d4");
+        assertFalse(rules.isInsufficientMaterial(ending));
+        assertTrue(rules.hasOnlyKing(ending, Color.WHITE));
+        assertFalse(rules.hasOnlyKing(ending, Color.BLACK));
+    }
 }
