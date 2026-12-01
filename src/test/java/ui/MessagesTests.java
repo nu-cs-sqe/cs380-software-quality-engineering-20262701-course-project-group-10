@@ -290,6 +290,16 @@ public class MessagesTests {
     }
 
     @Test
+    public void M12ResultFiftyMoveRuleIsTranslated() {
+        assertEquals("Draw by the fifty-move rule.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+        assertEquals("Tablas por la regla de los cincuenta movimientos.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+    }
+
+    @Test
     public void M13InvalidResultInputsAreRejected() {
         Messages messages = new Messages(Locale.ENGLISH);
         assertThrows(NullPointerException.class,
