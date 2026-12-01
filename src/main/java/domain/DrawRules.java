@@ -53,6 +53,9 @@ public class DrawRules {
                 material.add(square);
             }
         }
+        if (material.size() == 1) {
+            return board.getPiece(material.get(0)).getType() == PieceType.BISHOP;
+        }
         return material.isEmpty();
     }
 
