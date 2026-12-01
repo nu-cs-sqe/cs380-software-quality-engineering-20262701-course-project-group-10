@@ -610,7 +610,7 @@ four half-moves that return to the starting position.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | DR01 | Mocked `DrawRules`: threefold false, fifty-move true; White plays e2-e4 | Status `FIFTY_MOVE_RULE`; no winner; game over | :white_check_mark: |
-| DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :x: |
+| DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :white_check_mark: |
 | DR03 | Mocked `DrawRules`: both false; White plays e2-e4 | Status `IN_PROGRESS` | :x: |
 | DR04 | Mocked `DrawRules` answering true for both; Fool's Mate (f2-f3, e7-e5, g2-g4, d8-h4) | Status `CHECKMATE`, Black wins (checkmate decided first) | :x: |
 | DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :x: |

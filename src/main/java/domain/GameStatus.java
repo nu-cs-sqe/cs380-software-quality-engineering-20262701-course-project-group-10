@@ -7,5 +7,6 @@ public enum GameStatus {
     STALEMATE,
     RESIGNED,
     DRAW_AGREED,
+    THREEFOLD_REPETITION,
     FIFTY_MOVE_RULE
 }

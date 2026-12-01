@@ -30,6 +30,7 @@ public class Game {
 
     private final Board board;
     private final List<MoveRecord> moveHistory = new ArrayList<>();
+    private final List<PositionKey> positions = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
     private final DrawRules drawRules;
     private Color currentPlayer;
@@ -459,8 +460,7 @@ public class Game {
     private void updateStatus() {
         if (hasAnyLegalMove()) {
             // Checkmate and stalemate come first; only a playable game can end in a draw rule.
-            status = drawRules.isFiftyMoveDraw(moveHistory)
-                    ? GameStatus.FIFTY_MOVE_RULE : GameStatus.IN_PROGRESS;
+            status = drawRuleStatus();
             winner = null;
         } else if (isCurrentPlayerInCheck()) {
             status = GameStatus.CHECKMATE;
@@ -469,6 +469,16 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    private GameStatus drawRuleStatus() {
+        if (drawRules.isThreefoldRepetition(positions)) {
+            return GameStatus.THREEFOLD_REPETITION;
+        }
+        if (drawRules.isFiftyMoveDraw(moveHistory)) {
+            return GameStatus.FIFTY_MOVE_RULE;
+        }
+        return GameStatus.IN_PROGRESS;
     }
 
     public List<MoveRecord> getMoveHistory() {
