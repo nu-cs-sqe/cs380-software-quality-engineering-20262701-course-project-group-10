@@ -197,6 +197,11 @@ public class Game {
         updateStatus();
         moveHistory.add(record.check(isCurrentPlayerInCheck())
                 .checkmate(status == GameStatus.CHECKMATE).build());
+        // Checkmate and stalemate come first; only a playable game can end in a draw rule.
+        // This runs after the record is added so the fifty-move rule counts this move.
+        if (status == GameStatus.IN_PROGRESS) {
+            status = drawRuleStatus();
+        }
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
@@ -465,8 +470,7 @@ public class Game {
 
     private void updateStatus() {
         if (hasAnyLegalMove()) {
-            // Checkmate and stalemate come first; only a playable game can end in a draw rule.
-            status = drawRuleStatus();
+            status = GameStatus.IN_PROGRESS;
             winner = null;
         } else if (isCurrentPlayerInCheck()) {
             status = GameStatus.CHECKMATE;

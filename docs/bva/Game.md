@@ -622,4 +622,4 @@ four half-moves that return to the starting position.
 | DR11 | Same as DR10, then Nb8-c6 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Nb8-c6 has now occurred 3 times) | :white_check_mark: |
 | DR12 | Same as DR10 but the Black pawn is on a4, so nothing can capture en passant; 9 half-moves | `THREEFOLD_REPETITION` (no target is recorded, so all three positions match) | :white_check_mark: |
 | DR13 | Real rules; a game drawn as in DR06; then `startNewGame()` and one knight shuffle | `IN_PROGRESS` (the position list was cleared) | :white_check_mark: |
-| DR14 | Mocked `DrawRules` recording what it is given; New Game; White plays e2-e4 | `isFiftyMoveDraw` receives a history of 1 move (e2-e4); `isThreefoldRepetition` receives 2 keys, the starting position then the position after e2-e4 | :x: |
+| DR14 | Mocked `DrawRules` recording what it is given; New Game; White plays e2-e4 | `isFiftyMoveDraw` receives a history of 1 move (e2-e4); `isThreefoldRepetition` receives 2 keys, the starting position then the position after e2-e4 | :white_check_mark: |
