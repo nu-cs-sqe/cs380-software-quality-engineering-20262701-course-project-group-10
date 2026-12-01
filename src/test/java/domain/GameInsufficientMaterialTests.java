@@ -49,4 +49,45 @@ public class GameInsufficientMaterialTests {
         assertEquals(1, game.getMoveHistory().size());
         assertEquals("Ka2", new NotationFormatter().format(game.getMoveHistory().get(0)));
     }
+
+    @Test
+    public void IG02LoneKingsDrawAfterBlackCapturesTheLastRook() {
+        setUp("WHITE KING a1", "WHITE ROOK g7", "BLACK KING h8");
+        play("a1", "a2");
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        play("h8", "g7");
+        assertMaterialDraw();
+        assertSame(Color.WHITE, game.getCurrentPlayer());
+        assertEquals(2, game.getMoveHistory().size());
+    }
+
+    @Test
+    public void IG03EitherPlayerMayOwnTheSingleBishop() {
+        setUp("WHITE KING a1", "WHITE BISHOP c1", "BLACK KING h8");
+        play("a1", "a2");
+        assertMaterialDraw();
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK BISHOP c8");
+        play("a1", "a2");
+        assertMaterialDraw();
+    }
+
+    @Test
+    public void IG04EitherPlayerMayOwnTheSingleKnight() {
+        setUp("WHITE KING a1", "WHITE KNIGHT b1", "BLACK KING h8");
+        play("a1", "a2");
+        assertMaterialDraw();
+        setUp("WHITE KING a1", "BLACK KING h8", "BLACK KNIGHT b8");
+        play("a1", "a2");
+        assertMaterialDraw();
+    }
+
+    @Test
+    public void IG05MatchingBishopSquareColorsDrawAfterTheMove() {
+        setUp("WHITE KING a1", "WHITE BISHOP c1", "BLACK KING h8", "BLACK BISHOP f8");
+        play("a1", "a2");
+        assertMaterialDraw();
+        setUp("WHITE KING a1", "WHITE BISHOP b1", "BLACK KING h8", "BLACK BISHOP c8");
+        play("a1", "a2");
+        assertMaterialDraw();
+    }
 }

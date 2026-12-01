@@ -643,9 +643,9 @@ Existing mocks focused on other draw rules explicitly report material false.
 | --- | --- | --- | --- |
 | IG01 | GameStatus.values includes INSUFFICIENT_MATERIAL | new status declared; existing statuses retained | yes |
 | IG02 | legal king move leaving K vs K; both player colors | INSUFFICIENT_MATERIAL; no winner; over; accepted move/history retained | yes |
-| IG03 | legal moves leaving K+B vs K, bishop owned by either side | automatic material draw | no |
-| IG04 | legal moves leaving K+N vs K, knight owned by either side | automatic material draw | no |
-| IG05 | legal move leaving one bishop per side on the same square color | automatic material draw | no |
+| IG03 | legal moves leaving K+B vs K, bishop owned by either side | automatic material draw | yes |
+| IG04 | legal moves leaving K+N vs K, knight owned by either side | automatic material draw | yes |
+| IG05 | legal move leaving one bishop per side on the same square color | automatic material draw | yes |
 | IG06 | rook/queen/pawn left, two knights, opposite-color bishops, bishop+knight | game continues if otherwise playable | no |
 | IG07 | capture removes last sufficient piece, leaving lone kings or one minor | draw based on the final board; captured piece retained in move history | no |
 | IG08 | promotion to bishop/knight vs king; queen/rook promotion near miss | B/N draw; Q/R continue, using the promoted piece on the board | no |
