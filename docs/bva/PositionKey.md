@@ -46,7 +46,7 @@ another type. **Aliasing**: changing the board after the key is built.
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| PK01 | Two keys from two boards with the same pieces, White to move, no rights, no target | Equal, same `hashCode` | :x: |
+| PK01 | Two keys from two boards with the same pieces, White to move, no rights, no target | Equal, same `hashCode` | :white_check_mark: |
 | PK02 | Same pieces; one key White to move, the other Black | Not equal | :x: |
 | PK03 | Same, except a1 holds a White rook in one and is empty in the other | Not equal (first square) | :x: |
 | PK04 | Same, except h8 holds a Black rook in one and is empty in the other | Not equal (last square) | :x: |
