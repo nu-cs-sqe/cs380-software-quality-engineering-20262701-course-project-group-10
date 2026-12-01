@@ -95,4 +95,20 @@ public class DrawRules {
                 && (first.getFile() + first.getRank()) % 2
                 == (second.getFile() + second.getRank()) % 2;
     }
+
+    public boolean hasOnlyKing(Board board, Color color) {
+        Objects.requireNonNull(board, "board");
+        Objects.requireNonNull(color, "color");
+        int kings = 0;
+        for (Position square : occupiedSquares(board)) {
+            Piece piece = board.getPiece(square);
+            if (piece.getColor() == color) {
+                if (piece.getType() != PieceType.KING) {
+                    return false;
+                }
+                kings++;
+            }
+        }
+        return kings == 1;
+    }
 }

@@ -155,7 +155,7 @@ integration tests remain with the clock task; predicate tests cover its inputs n
 | IM12 | isInsufficientMaterial: null Board | NullPointerException | yes |
 | IM13 | isInsufficientMaterial: empty board, missing either king, duplicate king on either side | false; malformed boards are not declared draws | yes |
 | IM14 | isInsufficientMaterial: same bishop color depends on both file and rank, both parity classes | true for matching parity; false otherwise | yes |
-| IM15 | hasOnlyKing: either color has one king and no own non-king pieces; opponent has rook/queen/pawn | true for the lone-king side; false for the armed side | no |
-| IM16 | hasOnlyKing: selected player has bishop, knight, pawn, rook or queen | false | no |
-| IM17 | hasOnlyKing: empty side, two own kings, null board, null color | false for empty/duplicate king; NPE for null input | no |
+| IM15 | hasOnlyKing: either color has one king and no own non-king pieces; opponent has rook/queen/pawn | true for the lone-king side; false for the armed side | yes |
+| IM16 | hasOnlyKing: selected player has bishop, knight, pawn, rook or queen | false | yes |
+| IM17 | hasOnlyKing: empty side, two own kings, null board, null color | false for empty/duplicate king; NPE for null input | yes |
 | IM18 | both predicates: repeated calls and square endpoints | same result; all 64 piece references unchanged | yes |
