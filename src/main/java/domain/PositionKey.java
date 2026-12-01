@@ -5,12 +5,10 @@ import java.util.Arrays;
 /** An immutable snapshot of what makes two positions the same for repetition. */
 public final class PositionKey {
     private static final int BOARD_SIZE = 8;
-    private static final int EMPTY = 0;
-    private static final int WHITE_PIECE = 1;
-    private static final int BLACK_PIECE = 2;
+    private static final String EMPTY = "";
 
     private final Color sideToMove;
-    private final int[] squares;
+    private final String[] squares;
 
     private PositionKey(Builder builder) {
         sideToMove = builder.sideToMove;
@@ -39,7 +37,7 @@ public final class PositionKey {
     public static final class Builder {
         private final Color sideToMove;
         // Copied now, so moving pieces on the board later cannot change the key.
-        private final int[] squares = new int[BOARD_SIZE * BOARD_SIZE];
+        private final String[] squares = new String[BOARD_SIZE * BOARD_SIZE];
 
         private Builder(Board board, Color sideToMove) {
             this.sideToMove = sideToMove;
@@ -51,11 +49,12 @@ public final class PositionKey {
             }
         }
 
-        private static int squareCode(Piece piece) {
+        // Piece has no equals, so each square is stored as its color and type names.
+        private static String squareCode(Piece piece) {
             if (piece == null) {
                 return EMPTY;
             }
-            return piece.getColor() == Color.WHITE ? WHITE_PIECE : BLACK_PIECE;
+            return piece.getColor().name() + piece.getType().name();
         }
 
         public PositionKey build() {
