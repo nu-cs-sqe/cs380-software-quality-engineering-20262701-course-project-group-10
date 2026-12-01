@@ -280,6 +280,16 @@ public class MessagesTests {
     }
 
     @Test
+    public void M12ResultThreefoldRepetitionIsTranslated() {
+        assertEquals("Draw by threefold repetition.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+        assertEquals("Tablas por triple repetición.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+    }
+
+    @Test
     public void M13InvalidResultInputsAreRejected() {
         Messages messages = new Messages(Locale.ENGLISH);
         assertThrows(NullPointerException.class,
