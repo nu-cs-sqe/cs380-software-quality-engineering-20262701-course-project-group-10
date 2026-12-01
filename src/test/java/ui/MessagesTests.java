@@ -3,7 +3,11 @@ package ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import domain.Color;
+import domain.GameStatus;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 public class MessagesTests {
@@ -442,6 +446,19 @@ public class MessagesTests {
             for (domain.MoveError error : domain.MoveError.values()) {
                 org.junit.jupiter.api.Assertions.assertFalse(messages.errorText(error).isBlank());
             }
+        }
+    }
+
+    @Test
+    public void IG15InsufficientMaterialTextIsADrawInBothLanguages() {
+        final Messages english = new Messages(Locale.ENGLISH);
+        final Messages spanish = new Messages(new Locale("es"));
+        for (Optional<Color> winner : List.of(Optional.<Color>empty(),
+                Optional.of(Color.WHITE), Optional.of(Color.BLACK))) {
+            assertEquals("Draw by insufficient material.",
+                    english.resultText(GameStatus.INSUFFICIENT_MATERIAL, winner));
+            assertEquals("Tablas por material insuficiente.",
+                    spanish.resultText(GameStatus.INSUFFICIENT_MATERIAL, winner));
         }
     }
 }
