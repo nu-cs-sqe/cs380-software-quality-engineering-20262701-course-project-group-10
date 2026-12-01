@@ -43,8 +43,7 @@ public class DrawRules {
     public boolean isInsufficientMaterial(Board board) {
         Objects.requireNonNull(board, "board");
         List<Position> occupied = occupiedSquares(board);
-        if (kingCount(board, occupied, Color.WHITE) != 1
-                || kingCount(board, occupied, Color.BLACK) != 1) {
+        if (!hasOneKingPerSide(board, occupied)) {
             return false;
         }
         List<Position> material = new ArrayList<>();
@@ -76,15 +75,16 @@ public class DrawRules {
         return occupied;
     }
 
-    private int kingCount(Board board, List<Position> occupied, Color color) {
-        int count = 0;
+    private boolean hasOneKingPerSide(Board board, List<Position> occupied) {
+        List<Color> kings = new ArrayList<>();
         for (Position square : occupied) {
             Piece piece = board.getPiece(square);
-            if (piece.getType() == PieceType.KING && piece.getColor() == color) {
-                count++;
+            if (piece.getType() == PieceType.KING) {
+                kings.add(piece.getColor());
             }
         }
-        return count;
+        return Collections.frequency(kings, Color.WHITE) == 1
+                && Collections.frequency(kings, Color.BLACK) == 1;
     }
 
     private boolean matchingBishops(Board board, Position first, Position second) {
