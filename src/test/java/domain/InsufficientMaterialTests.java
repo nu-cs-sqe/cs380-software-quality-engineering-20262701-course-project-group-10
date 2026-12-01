@@ -76,4 +76,32 @@ public class InsufficientMaterialTests {
         assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
                 "BLACK BISHOP b1", "WHITE BISHOP c8");
     }
+
+    @Test
+    public void IM06OppositeSquareColorsAreNotAnAutomaticDraw() {
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP c1", "BLACK BISHOP c8");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "BLACK BISHOP c1", "WHITE BISHOP c8");
+    }
+
+    @Test
+    public void IM07TwoBishopsOnTheSameSideDoNotMatchTheTicketPattern() {
+        for (Color color : Color.values()) {
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                    color + " BISHOP a2", color + " BISHOP c4");
+        }
+    }
+
+    @Test
+    public void IM14BothFileAndRankDetermineTheSquareColor() {
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b2", "BLACK BISHOP d4");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b2", "BLACK BISHOP e4");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b2", "BLACK BISHOP d5");
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b2", "BLACK BISHOP e5");
+    }
 }
