@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -136,6 +137,50 @@ public class DrawRulesTests {
     @Test
     public void TR01EmptyListIsNotARepetition() {
         assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR02: the starting position alone is its first occurrence only.
+    @Test
+    public void TR02StartingPositionAloneIsNotARepetition() {
+        addPositions(positionA());
+
+        assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR03: the newest position seen twice is one short.
+    @Test
+    public void TR03NewestSeenTwiceIsNotARepetition() {
+        addPositions(positionA(), positionB(), positionA());
+
+        assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR04: the newest position seen a third time is a draw.
+    @Test
+    public void TR04NewestSeenThreeTimesIsARepetition() {
+        addPositions(positionA(), positionB(), positionA(), positionB(), positionA());
+
+        assertTrue(rules.isThreefoldRepetition(positions));
+    }
+
+    private void addPositions(PositionKey... keys) {
+        positions.addAll(Arrays.asList(keys));
+    }
+
+    // "A": White knight on g1, White to move. A new key each call, equal by value.
+    private PositionKey positionA() {
+        return knightKey(G1, Color.WHITE);
+    }
+
+    // "B": the knight has moved to f3, Black to move.
+    private PositionKey positionB() {
+        return knightKey(F3, Color.BLACK);
+    }
+
+    private PositionKey knightKey(Position square, Color sideToMove) {
+        Board board = new Board();
+        board.placePiece(WHITE_KNIGHT, square);
+        return PositionKey.builder(board, sideToMove).build();
     }
 
     private void addKnightCapture() {
