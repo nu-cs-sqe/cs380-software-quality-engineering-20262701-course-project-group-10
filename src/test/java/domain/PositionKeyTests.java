@@ -1,6 +1,7 @@
 package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,15 @@ public class PositionKeyTests {
 
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    // PK02: the same pieces with a different side to move are a different position.
+    @Test
+    public void PK02DifferentSideToMoveGivesDifferentKeys() {
+        PositionKey whiteToMove = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+        PositionKey blackToMove = PositionKey.builder(boardWithKnightOnE4(), Color.BLACK).build();
+
+        assertNotEquals(whiteToMove, blackToMove);
     }
 
     // A fresh board each time, so equal keys cannot come from sharing one board.
