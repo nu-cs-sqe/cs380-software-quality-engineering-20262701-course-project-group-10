@@ -141,7 +141,7 @@ integration tests remain with the clock task; predicate tests cover its inputs n
 
 | ID | Public methods / state | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| IM01 | isInsufficientMaterial: white Ka1, black Kh8 | true; unchanged | no |
+| IM01 | isInsufficientMaterial: white Ka1, black Kh8 | true; unchanged | yes |
 | IM02 | isInsufficientMaterial: add exactly one bishop, either owner; corner/interior positions | true; unchanged | no |
 | IM03 | isInsufficientMaterial: add exactly one knight, either owner | true; unchanged | no |
 | IM04 | isInsufficientMaterial: one bishop per side, both on parity 0 squares | true; unchanged | no |
