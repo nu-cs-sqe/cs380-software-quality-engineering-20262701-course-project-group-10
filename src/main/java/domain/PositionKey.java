@@ -13,11 +13,14 @@ public final class PositionKey {
     private final Color sideToMove;
     private final String[] squares;
     private final Set<String> castlingRights;
+    // Null when no en passant capture is possible.
+    private final Position enPassantTarget;
 
     private PositionKey(Builder builder) {
         sideToMove = builder.sideToMove;
         squares = builder.squares.clone();
         castlingRights = Set.copyOf(builder.castlingRights);
+        enPassantTarget = builder.enPassantTarget;
     }
 
     public static Builder builder(Board board, Color sideToMove) {
@@ -31,12 +34,14 @@ public final class PositionKey {
         }
         PositionKey key = (PositionKey) other;
         return sideToMove == key.sideToMove && Arrays.equals(squares, key.squares)
-                && castlingRights.equals(key.castlingRights);
+                && castlingRights.equals(key.castlingRights)
+                && Objects.equals(enPassantTarget, key.enPassantTarget);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(sideToMove, Arrays.hashCode(squares), castlingRights);
+        return Objects.hash(sideToMove, Arrays.hashCode(squares), castlingRights,
+                enPassantTarget);
     }
 
     /** Collects the parts of a position before building its key. */
@@ -45,6 +50,7 @@ public final class PositionKey {
         // Copied now, so moving pieces on the board later cannot change the key.
         private final String[] squares = new String[BOARD_SIZE * BOARD_SIZE];
         private final Set<String> castlingRights = new HashSet<>();
+        private Position enPassantTarget;
 
         private Builder(Board board, Color sideToMove) {
             this.sideToMove = sideToMove;
@@ -67,6 +73,11 @@ public final class PositionKey {
         // Each right is stored by name, e.g. WHITE plus KING_SIDE.
         public Builder castlingRight(Color color, CastlingSide side) {
             castlingRights.add(color.name() + side.name());
+            return this;
+        }
+
+        public Builder enPassantTarget(Position target) {
+            enPassantTarget = target;
             return this;
         }
 
