@@ -24,6 +24,7 @@ public class DrawRulesTests {
     private static final Position E4 = new Position(FILE_E, RANK_4);
     private static final Piece WHITE_KNIGHT = new Piece(PieceType.KNIGHT, Color.WHITE);
     private static final Piece WHITE_PAWN = new Piece(PieceType.PAWN, Color.WHITE);
+    private static final Piece BLACK_BISHOP = new Piece(PieceType.BISHOP, Color.BLACK);
 
     private final DrawRules rules = new DrawRules();
     private final List<MoveRecord> history = new ArrayList<>();
@@ -65,6 +66,28 @@ public class DrawRulesTests {
         addQuietMoves(ONE_SHORT_OF_LIMIT);
 
         assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM06: 100 quiet moves after a pawn move is a draw.
+    @Test
+    public void FM06HundredQuietMovesAfterPawnMoveIsADraw() {
+        addPawnMove();
+        addQuietMoves(FIFTY_MOVE_LIMIT);
+
+        assertTrue(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM07: a capture by a non-pawn also restarts the count.
+    @Test
+    public void FM07CaptureRestartsTheCount() {
+        addKnightCapture();
+        addQuietMoves(ONE_SHORT_OF_LIMIT);
+
+        assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    private void addKnightCapture() {
+        history.add(MoveRecord.builder(WHITE_KNIGHT, G1, F3).captured(BLACK_BISHOP).build());
     }
 
     private void addPawnMove() {
