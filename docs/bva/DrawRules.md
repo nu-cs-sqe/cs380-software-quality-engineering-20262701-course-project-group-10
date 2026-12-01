@@ -148,14 +148,14 @@ integration tests remain with the clock task; predicate tests cover its inputs n
 | IM05 | isInsufficientMaterial: one bishop per side, both on parity 1 squares; swapped owners | true; unchanged | yes |
 | IM06 | isInsufficientMaterial: bishops on opposite square colors, either owner order | false; unchanged | yes |
 | IM07 | isInsufficientMaterial: same-color square bishops belonging to the same player | false; outside the four automatic patterns | yes |
-| IM08 | isInsufficientMaterial: a rook or queen for either player | false | no |
-| IM09 | isInsufficientMaterial: a pawn for either player, including edge ranks | false | no |
-| IM10 | isInsufficientMaterial: two knights on one side, one knight per side, bishop+knight in both scan orders | false | no |
-| IM11 | isInsufficientMaterial: more than two non-king pieces; full board | false | no |
+| IM08 | isInsufficientMaterial: a rook or queen for either player | false | yes |
+| IM09 | isInsufficientMaterial: a pawn for either player, including edge ranks | false | yes |
+| IM10 | isInsufficientMaterial: two knights on one side, one knight per side, bishop+knight in both scan orders | false | yes |
+| IM11 | isInsufficientMaterial: more than two non-king pieces; full board | false | yes |
 | IM12 | isInsufficientMaterial: null Board | NullPointerException | yes |
 | IM13 | isInsufficientMaterial: empty board, missing either king, duplicate king on either side | false; malformed boards are not declared draws | yes |
 | IM14 | isInsufficientMaterial: same bishop color depends on both file and rank, both parity classes | true for matching parity; false otherwise | yes |
 | IM15 | hasOnlyKing: either color has one king and no own non-king pieces; opponent has rook/queen/pawn | true for the lone-king side; false for the armed side | no |
 | IM16 | hasOnlyKing: selected player has bishop, knight, pawn, rook or queen | false | no |
 | IM17 | hasOnlyKing: empty side, two own kings, null board, null color | false for empty/duplicate king; NPE for null input | no |
-| IM18 | both predicates: repeated calls and square endpoints | same result; all 64 piece references unchanged | no |
+| IM18 | both predicates: repeated calls and square endpoints | same result; all 64 piece references unchanged | yes |

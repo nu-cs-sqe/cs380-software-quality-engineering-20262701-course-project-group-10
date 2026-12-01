@@ -104,4 +104,56 @@ public class InsufficientMaterialTests {
         assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
                 "WHITE BISHOP b2", "BLACK BISHOP e5");
     }
+
+    @Test
+    public void IM08RooksAndQueensKeepBothSidesOutOfTheAutomaticDraw() {
+        for (Color color : Color.values()) {
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8", color + " ROOK d4");
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8", color + " QUEEN d4");
+        }
+    }
+
+    @Test
+    public void IM09AnyPawnPreventsTheMaterialDrawEvenAtAnEdge() {
+        for (Color color : Color.values()) {
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8", color + " PAWN a8");
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8", color + " PAWN h1");
+        }
+    }
+
+    @Test
+    public void IM10TwoKnightsOrMixedMinorsAreNotAutomaticDraws() {
+        for (Color color : Color.values()) {
+            assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                    color + " KNIGHT b1", color + " KNIGHT g1");
+        }
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE KNIGHT b1", "BLACK KNIGHT g8");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b1", "BLACK KNIGHT g8");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE KNIGHT b1", "BLACK BISHOP g8");
+    }
+
+    @Test
+    public void IM11ManyPiecesAndAFullBoardAreNotAutomaticDraws() {
+        assertMaterial(false, "WHITE KING a1", "BLACK KING h8",
+                "WHITE KNIGHT b1", "BLACK KNIGHT g8", "WHITE BISHOP c1");
+        Board crowded = new Board();
+        for (int file = 0; file < 8; file++) {
+            for (int rank = 0; rank < 8; rank++) {
+                crowded.placePiece(new Piece(PieceType.PAWN, Color.WHITE), new Position(file, rank));
+            }
+        }
+        crowded.placePiece(new Piece(PieceType.KING, Color.WHITE), new Position(0, 0));
+        crowded.placePiece(new Piece(PieceType.KING, Color.BLACK), new Position(7, 7));
+        assertFalse(rules.isInsufficientMaterial(crowded));
+    }
+
+    @Test
+    public void IM18RepeatedQueriesPreservePiecesAtEveryBoardBoundary() {
+        assertMaterial(true, "WHITE KING a8", "BLACK KING h1");
+        assertMaterial(true, "WHITE KING h1", "BLACK KING a8",
+                "WHITE BISHOP a1", "BLACK BISHOP h8");
+    }
 }
