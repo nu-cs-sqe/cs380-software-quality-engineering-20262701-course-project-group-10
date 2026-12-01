@@ -30,6 +30,7 @@ public class DrawRulesTests {
 
     private final DrawRules rules = new DrawRules();
     private final List<MoveRecord> history = new ArrayList<>();
+    private final List<PositionKey> positions = new ArrayList<>();
 
     // FM01: a new game has no moves, so it cannot be a fifty-move draw.
     @Test
@@ -129,6 +130,12 @@ public class DrawRulesTests {
     @Test
     public void FM12NullHistoryIsRejected() {
         assertThrows(NullPointerException.class, () -> rules.isFiftyMoveDraw(null));
+    }
+
+    // TR01: an empty list holds no position, so nothing can repeat.
+    @Test
+    public void TR01EmptyListIsNotARepetition() {
+        assertFalse(rules.isThreefoldRepetition(positions));
     }
 
     private void addKnightCapture() {
