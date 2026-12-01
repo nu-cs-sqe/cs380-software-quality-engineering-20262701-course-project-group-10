@@ -1,7 +1,9 @@
 package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,13 +11,17 @@ public class PositionKeyTests {
     private static final int FILE_A = 0;
     private static final int FILE_D = 3;
     private static final int FILE_E = 4;
+    private static final int FILE_F = 5;
     private static final int FILE_H = 7;
     private static final int RANK_1 = 0;
     private static final int RANK_4 = 3;
+    private static final int RANK_5 = 4;
     private static final int RANK_6 = 5;
     private static final int RANK_8 = 7;
     private static final Position A1 = new Position(FILE_A, RANK_1);
     private static final Position D6 = new Position(FILE_D, RANK_6);
+    private static final Position E6 = new Position(FILE_E, RANK_6);
+    private static final Position F5 = new Position(FILE_F, RANK_5);
     private static final Position H8 = new Position(FILE_H, RANK_8);
     private static final Position E4 = new Position(FILE_E, RANK_4);
 
@@ -128,6 +134,38 @@ public class PositionKeyTests {
                 .enPassantTarget(D6).build();
 
         assertNotEquals(withTarget, keyWithNoRights());
+    }
+
+    // PK12: two different en passant targets make the keys differ.
+    @Test
+    public void PK12DifferentEnPassantTargetsGiveDifferentKeys() {
+        PositionKey onD6 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .enPassantTarget(D6).build();
+        PositionKey onE6 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .enPassantTarget(E6).build();
+
+        assertNotEquals(onD6, onE6);
+    }
+
+    // PK13: the key is a snapshot; moving a piece afterwards does not change it.
+    @Test
+    public void PK13KeyIsNotChangedByLaterBoardMoves() {
+        Board board = boardWithKnightOnE4();
+        PositionKey key = PositionKey.builder(board, Color.WHITE).build();
+
+        board.movePiece(E4, F5);
+
+        assertEquals(keyWithNoRights(), key);
+    }
+
+    // PK14: equals rejects null and other types, and accepts the same key.
+    @Test
+    public void PK14EqualsHandlesNullOtherTypesAndItself() {
+        PositionKey key = keyWithNoRights();
+
+        assertFalse(key.equals(null));
+        assertFalse(key.equals("e4"));
+        assertTrue(key.equals(key));
     }
 
     private PositionKey keyWithRight(Color color, CastlingSide side) {
