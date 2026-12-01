@@ -8,6 +8,14 @@ public class DrawRules {
     private static final int FIFTY_MOVE_LIMIT = 100;
 
     public boolean isFiftyMoveDraw(List<MoveRecord> history) {
-        return history.size() >= FIFTY_MOVE_LIMIT;
+        // Only the run since the latest pawn move counts, so walk back from the newest move.
+        int quietMoves = 0;
+        for (int index = history.size() - 1; index >= 0; index--) {
+            if (history.get(index).getPiece().getType() == PieceType.PAWN) {
+                break;
+            }
+            quietMoves++;
+        }
+        return quietMoves >= FIFTY_MOVE_LIMIT;
     }
 }
