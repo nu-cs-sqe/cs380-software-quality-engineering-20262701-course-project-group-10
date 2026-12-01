@@ -241,4 +241,22 @@ public class GameInsufficientMaterialTests {
         assertMaterialDraw();
         EasyMock.verify(rules);
     }
+
+    @Test
+    public void IG08BlackPromotionUsesTheSelectedPieceForTheMaterialResult() {
+        for (PieceType choice : List.of(PieceType.BISHOP, PieceType.KNIGHT,
+                PieceType.ROOK, PieceType.QUEEN)) {
+            setUp("WHITE KING a1", "BLACK KING h8", "BLACK PAWN e2");
+            play("a1", "a2");
+            assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+            game.makeMove(square("e2"), square("e1"), choice);
+            assertSame(choice, board.getPiece(square("e1")).getType());
+            assertSame(Color.WHITE, game.getCurrentPlayer());
+            if (choice == PieceType.BISHOP || choice == PieceType.KNIGHT) {
+                assertMaterialDraw();
+            } else {
+                assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+            }
+        }
+    }
 }
