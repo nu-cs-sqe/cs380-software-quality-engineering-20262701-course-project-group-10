@@ -609,7 +609,7 @@ four half-moves that return to the starting position.
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| DR01 | Mocked `DrawRules`: threefold false, fifty-move true; White plays e2-e4 | Status `FIFTY_MOVE_RULE`; no winner; game over | :x: |
+| DR01 | Mocked `DrawRules`: threefold false, fifty-move true; White plays e2-e4 | Status `FIFTY_MOVE_RULE`; no winner; game over | :white_check_mark: |
 | DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :x: |
 | DR03 | Mocked `DrawRules`: both false; White plays e2-e4 | Status `IN_PROGRESS` | :x: |
 | DR04 | Mocked `DrawRules` answering true for both; Fool's Mate (f2-f3, e7-e5, g2-g4, d8-h4) | Status `CHECKMATE`, Black wins (checkmate decided first) | :x: |
@@ -622,3 +622,4 @@ four half-moves that return to the starting position.
 | DR11 | Same as DR10, then Nb8-c6 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Nb8-c6 has now occurred 3 times) | :x: |
 | DR12 | Same as DR10 but the Black pawn is on a4, so nothing can capture en passant; 9 half-moves | `THREEFOLD_REPETITION` (no target is recorded, so all three positions match) | :x: |
 | DR13 | Real rules; a game drawn as in DR06; then `startNewGame()` and one knight shuffle | `IN_PROGRESS` (the position list was cleared) | :x: |
+| DR14 | Mocked `DrawRules` recording what it is given; New Game; White plays e2-e4 | `isFiftyMoveDraw` receives a history of 1 move (e2-e4); `isThreefoldRepetition` receives 2 keys, the starting position then the position after e2-e4 | :x: |

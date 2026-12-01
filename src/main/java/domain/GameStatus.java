@@ -6,5 +6,6 @@ public enum GameStatus {
     CHECKMATE,
     STALEMATE,
     RESIGNED,
-    DRAW_AGREED
+    DRAW_AGREED,
+    FIFTY_MOVE_RULE
 }

@@ -31,6 +31,7 @@ public class Game {
     private final Board board;
     private final List<MoveRecord> moveHistory = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
+    private final DrawRules drawRules;
     private Color currentPlayer;
     private Piece lastMovedPiece;
     private Position lastMoveFrom;
@@ -43,7 +44,13 @@ public class Game {
     private boolean blackQueenSide = true;
 
     public Game(Board board) {
+        this(board, new DrawRules());
+    }
+
+    // Package-private so tests can replace the draw rules with a mock.
+    Game(Board board, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
+        this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
 
@@ -451,7 +458,9 @@ public class Game {
 
     private void updateStatus() {
         if (hasAnyLegalMove()) {
-            status = GameStatus.IN_PROGRESS;
+            // Checkmate and stalemate come first; only a playable game can end in a draw rule.
+            status = drawRules.isFiftyMoveDraw(moveHistory)
+                    ? GameStatus.FIFTY_MOVE_RULE : GameStatus.IN_PROGRESS;
             winner = null;
         } else if (isCurrentPlayerInCheck()) {
             status = GameStatus.CHECKMATE;

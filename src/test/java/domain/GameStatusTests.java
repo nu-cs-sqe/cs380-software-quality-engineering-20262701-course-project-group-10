@@ -9,7 +9,7 @@ public class GameStatusTests {
     public void GE01StatusValuesMatchTheSharedDesign() {
         assertArrayEquals(new GameStatus[] {
                 GameStatus.IN_PROGRESS, GameStatus.CHECKMATE, GameStatus.STALEMATE,
-                GameStatus.RESIGNED, GameStatus.DRAW_AGREED
+                GameStatus.RESIGNED, GameStatus.DRAW_AGREED, GameStatus.FIFTY_MOVE_RULE
         }, GameStatus.values());
     }
 }
