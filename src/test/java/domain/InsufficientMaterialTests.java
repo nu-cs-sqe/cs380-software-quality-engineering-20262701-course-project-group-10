@@ -156,4 +156,34 @@ public class InsufficientMaterialTests {
         assertMaterial(true, "WHITE KING h1", "BLACK KING a8",
                 "WHITE BISHOP a1", "BLACK BISHOP h8");
     }
+
+    @Test
+    public void IM15LoneKingIsIndependentOfTheOpponentsMaterial() {
+        Board ending = board("WHITE KING a1", "BLACK KING h8", "BLACK ROOK h6");
+        assertTrue(rules.hasOnlyKing(ending, Color.WHITE));
+        assertFalse(rules.hasOnlyKing(ending, Color.BLACK));
+        Board mirror = board("WHITE KING a1", "WHITE QUEEN c3", "BLACK KING h8");
+        assertFalse(rules.hasOnlyKing(mirror, Color.WHITE));
+        assertTrue(rules.hasOnlyKing(mirror, Color.BLACK));
+    }
+
+    @Test
+    public void IM16EveryOwnNonKingPiecePreventsTheLoneKingResult() {
+        for (PieceType type : PieceType.values()) {
+            if (type != PieceType.KING) {
+                for (Color color : Color.values()) {
+                    Board ending = board("WHITE KING a1", "BLACK KING h8", color + " " + type + " d4");
+                    assertFalse(rules.hasOnlyKing(ending, color));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void IM17MissingDuplicateAndNullLoneKingInputsAreHandled() {
+        assertFalse(rules.hasOnlyKing(new Board(), Color.WHITE));
+        assertFalse(rules.hasOnlyKing(board("WHITE KING a1", "WHITE KING b1"), Color.WHITE));
+        assertThrows(NullPointerException.class, () -> rules.hasOnlyKing(null, Color.WHITE));
+        assertThrows(NullPointerException.class, () -> rules.hasOnlyKing(new Board(), null));
+    }
 }
