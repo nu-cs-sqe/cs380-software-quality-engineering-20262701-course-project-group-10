@@ -38,6 +38,10 @@ public class GameDrawRuleTests {
     private static final Position G1 = new Position(FILE_G, RANK_1);
     private static final Position F6 = new Position(FILE_F, RANK_6);
     private static final Position G8 = new Position(FILE_G, RANK_8);
+    private static final Position E1 = new Position(FILE_E, RANK_1);
+    private static final Position H1 = new Position(FILE_H, RANK_1);
+    private static final Position H2 = new Position(FILE_H, RANK_2);
+    private static final Position E8 = new Position(FILE_E, RANK_8);
 
     // DR01: when the rules report a fifty-move draw, the game ends as one.
     @Test
@@ -128,6 +132,18 @@ public class GameDrawRuleTests {
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
     }
 
+    // DR08: the pieces return to the start twice more, but the start still had castling
+    // rights, so it is a different position and nothing has occurred three times.
+    @Test
+    public void DR08LostCastlingRightMakesADifferentPosition() {
+        Game game = rookAndKingsGame();
+
+        playRookCycle(game);
+        playRookCycle(game);
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
     // DR13: New Game forgets the positions of the game before it.
     @Test
     public void DR13NewGameClearsThePositions() {
@@ -139,6 +155,24 @@ public class GameDrawRuleTests {
         playKnightShuffle(game);
 
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    // White Ke1 and Rh1 against Black Ke8, White to move, with the real draw rules.
+    private Game rookAndKingsGame() {
+        Board board = new Board();
+        board.placePiece(new Piece(PieceType.KING, Color.WHITE), E1);
+        board.placePiece(new Piece(PieceType.ROOK, Color.WHITE), H1);
+        board.placePiece(new Piece(PieceType.KING, Color.BLACK), E8);
+        return new Game(board);
+    }
+
+    // Four half-moves that return the pieces to their squares; the first one costs White
+    // the king-side castling right and the second costs Black both rights.
+    private void playRookCycle(Game game) {
+        game.makeMove(H1, H2);
+        game.makeMove(E8, E7);
+        game.makeMove(H2, H1);
+        game.makeMove(E7, E8);
     }
 
     // A started game with the real draw rules.
