@@ -59,3 +59,51 @@ All cases build `MoveRecord`s directly with `MoveRecord.builder`, so no board or
 | FM10 | 99 quiet moves, then a capture by a knight as the 100th | `false` (a reset on the newest record) | :white_check_mark: |
 | FM11 | 100 quiet moves, then a pawn move, then 5 quiet moves | `false` (only the current run counts) | :white_check_mark: |
 | FM12 | `null` history | `NullPointerException` | :white_check_mark: |
+
+## 2. Threefold repetition: `isThreefoldRepetition(List<PositionKey> positions)`
+
+### Contract
+
+`positions` holds one `PositionKey` per position reached in the game, oldest
+first, **starting with the position before any move** (the starting position
+counts as its first occurrence). `Game` adds one key after each accepted move.
+
+- It returns `true` when the **newest** position occurs 3 or more times in the
+  list, otherwise `false`. Occurrences do not need to be next to each other.
+- Only the newest position is checked: the game ends the moment any position
+  reaches 3, and that is always the position just reached.
+- "Same position" is `PositionKey.equals`: same pieces, side to move, castling
+  rights, and en passant target (see `PositionKey.md`).
+- A null list throws `NullPointerException`. An empty list returns `false`.
+- The draw is automatic. New Game clears the list and adds the new starting
+  position.
+
+### Inputs and outputs
+
+Inputs: how many times the newest position occurs (1, 2, 3, 4); whether the
+repeats are next to each other; whether a near-repeat differs only in castling
+rights or en passant. Output: `true` or `false`.
+
+### Catalog clues
+
+**Counts**: occurrences of the newest position on 1..2 (no draw) and 3 and up
+(draw), so the boundary is 2 vs 3. **Collections**: empty, one key, many keys.
+**Cases**: a near-repeat that differs only in castling rights or only in en passant.
+**Pointers**: null list.
+
+All cases build keys directly with `PositionKey.builder` on hand-placed boards.
+"A" and "B" are two different positions.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| TR01 | Empty list | `false` | :x: |
+| TR02 | [A] (the starting position only) | `false` | :x: |
+| TR03 | [A, B, A] (newest seen twice) | `false` (one short) | :x: |
+| TR04 | [A, B, A, B, A] (newest seen 3 times) | `true` (exact boundary) | :x: |
+| TR05 | [A, A, A, A] (newest seen 4 times) | `true` (past the boundary) | :x: |
+| TR06 | [A, A, A, B] (an older position seen 3 times, newest once) | `false` (only the newest counts) | :x: |
+| TR07 | [A, B, A, B, A'] where A' is A with one castling right lost | `false` (A' is a different position; A' seen once) | :x: |
+| TR08 | [A, B, A, B, A''] where A'' is A with an en passant target | `false` (A'' is a different position) | :x: |
+| TR09 | `null` list | `NullPointerException` | :x: |
