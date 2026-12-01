@@ -6,7 +6,8 @@ import java.util.Arrays;
 public final class PositionKey {
     private static final int BOARD_SIZE = 8;
     private static final int EMPTY = 0;
-    private static final int OCCUPIED = 1;
+    private static final int WHITE_PIECE = 1;
+    private static final int BLACK_PIECE = 2;
 
     private final Color sideToMove;
     private final int[] squares;
@@ -44,10 +45,17 @@ public final class PositionKey {
             this.sideToMove = sideToMove;
             for (int file = 0; file < BOARD_SIZE; file++) {
                 for (int rank = 0; rank < BOARD_SIZE; rank++) {
-                    boolean empty = board.isEmpty(new Position(file, rank));
-                    squares[file * BOARD_SIZE + rank] = empty ? EMPTY : OCCUPIED;
+                    squares[file * BOARD_SIZE + rank] =
+                            squareCode(board.getPiece(new Position(file, rank)));
                 }
             }
+        }
+
+        private static int squareCode(Piece piece) {
+            if (piece == null) {
+                return EMPTY;
+            }
+            return piece.getColor() == Color.WHITE ? WHITE_PIECE : BLACK_PIECE;
         }
 
         public PositionKey build() {
