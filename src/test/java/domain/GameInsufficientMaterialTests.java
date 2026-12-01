@@ -194,4 +194,51 @@ public class GameInsufficientMaterialTests {
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
         assertTrue(game.getMoveHistory().isEmpty());
     }
+
+    @Test
+    public void IG12MaterialDrawDoesNotAskHistoricalRules() {
+        board = new Board();
+        DrawRules rules = EasyMock.createStrictMock(DrawRules.class);
+        EasyMock.expect(rules.isInsufficientMaterial(board)).andReturn(true).once();
+        EasyMock.replay(rules);
+        game = new Game(board, rules);
+        game.startNewGame();
+        play("e2", "e4");
+        assertMaterialDraw();
+        EasyMock.verify(rules);
+    }
+
+    @Test
+    public void IG13CheckmateAndStalemateDoNotAskAnyMaterialRule() {
+        for (boolean mate : new boolean[] {false, true}) {
+            setUp("WHITE KING c6", "BLACK KING a8", mate ? "WHITE QUEEN b6" : "WHITE QUEEN b5");
+            DrawRules rules = EasyMock.createStrictMock(DrawRules.class);
+            EasyMock.replay(rules);
+            game = new Game(board, rules);
+            play(mate ? "b6" : "b5", mate ? "b7" : "b6");
+            assertSame(mate ? GameStatus.CHECKMATE : GameStatus.STALEMATE, game.getStatus());
+            EasyMock.verify(rules);
+        }
+    }
+
+    @Test
+    public void IG14MaterialRuleSeesTheFinalBoardAndAcceptedHistory() {
+        setUp("WHITE KING a1", "WHITE BISHOP b2", "BLACK ROOK c3", "BLACK KING h8");
+        Piece moving = board.getPiece(square("b2"));
+        Piece victim = board.getPiece(square("c3"));
+        DrawRules rules = EasyMock.createStrictMock(DrawRules.class);
+        EasyMock.expect(rules.isInsufficientMaterial(board)).andAnswer(() -> {
+            assertTrue(board.isEmpty(square("b2")));
+            assertSame(moving, board.getPiece(square("c3")));
+            assertEquals(1, game.getMoveHistory().size());
+            assertSame(victim, game.getMoveHistory().get(0).getCaptured().orElseThrow());
+            assertSame(Color.BLACK, game.getCurrentPlayer());
+            return true;
+        }).once();
+        EasyMock.replay(rules);
+        game = new Game(board, rules);
+        play("b2", "c3");
+        assertMaterialDraw();
+        EasyMock.verify(rules);
+    }
 }
