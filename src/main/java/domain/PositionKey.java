@@ -53,7 +53,8 @@ public final class PositionKey {
         private Position enPassantTarget;
 
         private Builder(Board board, Color sideToMove) {
-            this.sideToMove = sideToMove;
+            Objects.requireNonNull(board, "board");
+            this.sideToMove = Objects.requireNonNull(sideToMove, "sideToMove");
             for (int file = 0; file < BOARD_SIZE; file++) {
                 for (int rank = 0; rank < BOARD_SIZE; rank++) {
                     squares[file * BOARD_SIZE + rank] =
@@ -72,12 +73,14 @@ public final class PositionKey {
 
         // Each right is stored by name, e.g. WHITE plus KING_SIDE.
         public Builder castlingRight(Color color, CastlingSide side) {
+            Objects.requireNonNull(color, "color");
+            Objects.requireNonNull(side, "side");
             castlingRights.add(color.name() + side.name());
             return this;
         }
 
         public Builder enPassantTarget(Position target) {
-            enPassantTarget = target;
+            enPassantTarget = Objects.requireNonNull(target, "target");
             return this;
         }
 
