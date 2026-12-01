@@ -52,13 +52,13 @@ another type. **Aliasing**: changing the board after the key is built.
 | PK04 | Same, except h8 holds a Black rook in one and is empty in the other | Not equal (last square) | :white_check_mark: |
 | PK05 | Same, except e4 holds a White knight in one and a Black knight in the other | Not equal (piece color) | :white_check_mark: |
 | PK06 | Same, except e4 holds a White knight in one and a White bishop in the other | Not equal (piece type) | :white_check_mark: |
-| PK07 | Same, except only one key has White king-side castling | Not equal | :x: |
-| PK08 | Same, except only one key has White queen-side castling | Not equal | :x: |
-| PK09 | Same, except only one key has Black king-side castling | Not equal | :x: |
-| PK10 | Same, except only one key has Black queen-side castling | Not equal | :x: |
+| PK07 | Same, except only one key has White king-side castling | Not equal | :white_check_mark: |
+| PK08 | Same, except only one key has White queen-side castling | Not equal | :white_check_mark: |
+| PK09 | Same, except only one key has Black king-side castling | Not equal | :white_check_mark: |
+| PK10 | Same, except only one key has Black queen-side castling | Not equal | :white_check_mark: |
 | PK11 | Same, except only one key has en passant target d6 | Not equal | :x: |
 | PK12 | Same, except targets d6 and e6 | Not equal | :x: |
 | PK13 | Build a key, then move a piece on the board | Key still equals one built from the original contents | :x: |
 | PK14 | `equals(null)`, `equals` a non-key object, `equals` itself | `false`, `false`, `true` | :x: |
 | PK15 | Null board; null side to move; `castlingRight(null, KING_SIDE)`; `castlingRight(WHITE, null)`; `enPassantTarget(null)` | `NullPointerException` for each | :x: |
-| PK16 | Same, except one key has White king-side castling and the other White queen-side | Not equal (which right, not just whether there is one) | :x: |
+| PK16 | Same, except one key has White king-side castling and the other White queen-side | Not equal (which right, not just whether there is one) | :white_check_mark: |

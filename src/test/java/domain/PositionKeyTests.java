@@ -93,6 +93,40 @@ public class PositionKeyTests {
         assertNotEquals(withRight, without);
     }
 
+    // PK08: a White queen-side castling right in only one key makes them differ.
+    @Test
+    public void PK08WhiteQueenSideRightGivesDifferentKeys() {
+        assertNotEquals(keyWithRight(Color.WHITE, CastlingSide.QUEEN_SIDE), keyWithNoRights());
+    }
+
+    // PK09: a Black king-side castling right in only one key makes them differ.
+    @Test
+    public void PK09BlackKingSideRightGivesDifferentKeys() {
+        assertNotEquals(keyWithRight(Color.BLACK, CastlingSide.KING_SIDE), keyWithNoRights());
+    }
+
+    // PK10: a Black queen-side castling right in only one key makes them differ.
+    @Test
+    public void PK10BlackQueenSideRightGivesDifferentKeys() {
+        assertNotEquals(keyWithRight(Color.BLACK, CastlingSide.QUEEN_SIDE), keyWithNoRights());
+    }
+
+    // PK16: which right is held matters, not just whether one is held.
+    @Test
+    public void PK16DifferentRightsGiveDifferentKeys() {
+        assertNotEquals(keyWithRight(Color.WHITE, CastlingSide.KING_SIDE),
+                keyWithRight(Color.WHITE, CastlingSide.QUEEN_SIDE));
+    }
+
+    private PositionKey keyWithRight(Color color, CastlingSide side) {
+        return PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .castlingRight(color, side).build();
+    }
+
+    private PositionKey keyWithNoRights() {
+        return PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+    }
+
     // A fresh board each time, so equal keys cannot come from sharing one board.
     private Board boardWithKnightOnE4() {
         Board board = new Board();
