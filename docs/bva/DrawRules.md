@@ -99,9 +99,9 @@ All cases build keys directly with `PositionKey.builder` on hand-placed boards.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | TR01 | Empty list | `false` | :white_check_mark: |
-| TR02 | [A] (the starting position only) | `false` | :x: |
-| TR03 | [A, B, A] (newest seen twice) | `false` (one short) | :x: |
-| TR04 | [A, B, A, B, A] (newest seen 3 times) | `true` (exact boundary) | :x: |
+| TR02 | [A] (the starting position only) | `false` | :white_check_mark: |
+| TR03 | [A, B, A] (newest seen twice) | `false` (one short) | :white_check_mark: |
+| TR04 | [A, B, A, B, A] (newest seen 3 times) | `true` (exact boundary) | :white_check_mark: |
 | TR05 | [A, A, A, A] (newest seen 4 times) | `true` (past the boundary) | :x: |
 | TR06 | [A, A, A, B] (an older position seen 3 times, newest once) | `false` (only the newest counts) | :x: |
 | TR07 | [A, B, A, B, A'] where A' is A with one castling right lost | `false` (A' is a different position; A' seen once) | :x: |
