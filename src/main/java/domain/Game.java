@@ -491,6 +491,12 @@ public class Game {
         if (blackQueenSide) {
             key.castlingRight(Color.BLACK, CastlingSide.QUEEN_SIDE);
         }
+        if (lastMovedPiece != null && lastMovedPiece.getType() == PieceType.PAWN
+                && Math.abs(lastMoveTo.getRank() - lastMoveFrom.getRank()) == PAWN_DOUBLE_STEP) {
+            // The target is the square the pawn passed over.
+            int passedRank = (lastMoveFrom.getRank() + lastMoveTo.getRank()) / 2;
+            key.enPassantTarget(new Position(lastMoveTo.getFile(), passedRank));
+        }
         return key.build();
     }
 
