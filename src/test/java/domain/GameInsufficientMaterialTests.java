@@ -135,4 +135,20 @@ public class GameInsufficientMaterialTests {
         assertSame(victim, game.getMoveHistory().get(0).getCaptured().orElseThrow());
         assertEquals("Bxc3+", new NotationFormatter().format(game.getMoveHistory().get(0)));
     }
+
+    @Test
+    public void IG08MinorPromotionDrawsButRookAndQueenPromotionDoNot() {
+        for (PieceType choice : List.of(PieceType.BISHOP, PieceType.KNIGHT,
+                PieceType.ROOK, PieceType.QUEEN)) {
+            setUp("WHITE KING a1", "WHITE PAWN e7", "BLACK KING h6");
+            game.makeMove(square("e7"), square("e8"), choice);
+            assertSame(choice, board.getPiece(square("e8")).getType());
+            assertSame(choice, game.getMoveHistory().get(0).getPromotion().orElseThrow());
+            if (choice == PieceType.BISHOP || choice == PieceType.KNIGHT) {
+                assertMaterialDraw();
+            } else {
+                assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+            }
+        }
+    }
 }

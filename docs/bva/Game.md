@@ -648,7 +648,7 @@ Existing mocks focused on other draw rules explicitly report material false.
 | IG05 | legal move leaving one bishop per side on the same square color | automatic material draw | yes |
 | IG06 | rook/queen/pawn left, two knights, opposite-color bishops, bishop+knight | game continues if otherwise playable | yes |
 | IG07 | capture removes last sufficient piece, leaving lone kings or one minor | draw based on the final board; captured piece retained in move history | yes |
-| IG08 | promotion to bishop/knight vs king; queen/rook promotion near miss | B/N draw; Q/R continue, using the promoted piece on the board | no |
+| IG08 | promotion to bishop/knight vs king; queen/rook promotion near miss | B/N draw; Q/R continue, using the promoted piece on the board | yes |
 | IG09 | after material draw, makeMove/resign/agreeDraw attempts | GAME_OVER rejection; board/history/turn/result unchanged | no |
 | IG10 | New Game after material draw | IN_PROGRESS; winner empty; history cleared | no |
 | IG11 | rejected move, promotion query, repeated legal search | no material-result update or history changes | no |
