@@ -206,6 +206,21 @@ public class GameDrawRuleTests {
         assertDraw(game, GameStatus.THREEFOLD_REPETITION);
     }
 
+    // DR15: a Black knight can move to e3, but that is not an en passant capture, so no
+    // target is recorded and the position after e2-e4 still repeats.
+    @Test
+    public void DR15OtherMoveToTheTargetSquareRecordsNoTarget() {
+        Board board = pawnsAndKnightsBoard(A4);
+        board.placePiece(new Piece(PieceType.KNIGHT, Color.BLACK), G4);
+        Game game = new Game(board);
+
+        game.makeMove(E2, E4);
+        playKnightCycle(game);
+        playKnightCycle(game);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
     // DR13: New Game forgets the positions of the game before it.
     @Test
     public void DR13NewGameClearsThePositions() {
@@ -239,6 +254,10 @@ public class GameDrawRuleTests {
 
     // White Ke1, Pe2, Ng1 against Black Ke8, Nb8 and a pawn on the given square, White to move.
     private Game pawnsAndKnightsGame(Position blackPawn) {
+        return new Game(pawnsAndKnightsBoard(blackPawn));
+    }
+
+    private Board pawnsAndKnightsBoard(Position blackPawn) {
         Board board = new Board();
         board.placePiece(new Piece(PieceType.KING, Color.WHITE), E1);
         board.placePiece(new Piece(PieceType.PAWN, Color.WHITE), E2);
@@ -246,7 +265,7 @@ public class GameDrawRuleTests {
         board.placePiece(new Piece(PieceType.KING, Color.BLACK), E8);
         board.placePiece(new Piece(PieceType.KNIGHT, Color.BLACK), B8);
         board.placePiece(new Piece(PieceType.PAWN, Color.BLACK), blackPawn);
-        return new Game(board);
+        return board;
     }
 
     // Four half-moves, Black first, that return both knights to their squares.

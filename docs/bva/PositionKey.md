@@ -62,3 +62,4 @@ another type. **Aliasing**: changing the board after the key is built.
 | PK14 | `equals(null)`, `equals` a non-key object, `equals` itself | `false`, `false`, `true` | :white_check_mark: |
 | PK15 | Null board; null side to move; `castlingRight(null, KING_SIDE)`; `castlingRight(WHITE, null)`; `enPassantTarget(null)` | `NullPointerException` for each | :white_check_mark: |
 | PK16 | Same, except one key has White king-side castling and the other White queen-side | Not equal (which right, not just whether there is one) | :white_check_mark: |
+| PK17 | The two keys from PK12 (targets d6 and e6) | Different `hashCode` values (a constant hash would be legal but useless in hash-based collections) | :white_check_mark: |

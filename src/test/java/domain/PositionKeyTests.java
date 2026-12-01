@@ -148,6 +148,18 @@ public class PositionKeyTests {
         assertNotEquals(onD6, onE6);
     }
 
+    // PK17: keys that differ only in the en passant target also differ in hash code,
+    // so hash-based collections can tell them apart.
+    @Test
+    public void PK17DifferentKeysGiveDifferentHashCodes() {
+        PositionKey onD6 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .enPassantTarget(D6).build();
+        PositionKey onE6 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .enPassantTarget(E6).build();
+
+        assertNotEquals(onD6.hashCode(), onE6.hashCode());
+    }
+
     // PK13: the key is a snapshot; moving a piece afterwards does not change it.
     @Test
     public void PK13KeyIsNotChangedByLaterBoardMoves() {
