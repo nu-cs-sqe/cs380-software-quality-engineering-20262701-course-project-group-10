@@ -2,6 +2,7 @@ package domain;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /** Automatic draw rules that depend on the game's earlier moves. */
 public class DrawRules {
@@ -10,6 +11,7 @@ public class DrawRules {
     private static final int REPETITION_LIMIT = 3;
 
     public boolean isFiftyMoveDraw(List<MoveRecord> history) {
+        Objects.requireNonNull(history, "history");
         // Only the run since the latest reset counts, so walk back from the newest move.
         int quietMoves = 0;
         for (int index = history.size() - 1; index >= 0; index--) {
@@ -22,6 +24,7 @@ public class DrawRules {
     }
 
     public boolean isThreefoldRepetition(List<PositionKey> positions) {
+        Objects.requireNonNull(positions, "positions");
         if (positions.isEmpty()) {
             return false;
         }
