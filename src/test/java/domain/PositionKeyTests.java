@@ -8,9 +8,12 @@ import org.junit.jupiter.api.Test;
 public class PositionKeyTests {
     private static final int FILE_A = 0;
     private static final int FILE_E = 4;
+    private static final int FILE_H = 7;
     private static final int RANK_1 = 0;
     private static final int RANK_4 = 3;
+    private static final int RANK_8 = 7;
     private static final Position A1 = new Position(FILE_A, RANK_1);
+    private static final Position H8 = new Position(FILE_H, RANK_8);
     private static final Position E4 = new Position(FILE_E, RANK_4);
 
     // PK01: two boards with the same pieces give equal keys with equal hash codes.
@@ -42,6 +45,30 @@ public class PositionKeyTests {
         PositionKey emptyA1 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
 
         assertNotEquals(rookOnA1, emptyA1);
+    }
+
+    // PK04: a piece on the last square (h8) in only one board makes the keys differ.
+    @Test
+    public void PK04DifferentPieceOnLastSquareGivesDifferentKeys() {
+        Board withRook = boardWithKnightOnE4();
+        withRook.placePiece(new Piece(PieceType.ROOK, Color.BLACK), H8);
+
+        PositionKey rookOnH8 = PositionKey.builder(withRook, Color.WHITE).build();
+        PositionKey emptyH8 = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+
+        assertNotEquals(rookOnH8, emptyH8);
+    }
+
+    // PK05: the same square holding a knight of the other color is a different position.
+    @Test
+    public void PK05DifferentPieceColorGivesDifferentKeys() {
+        Board blackKnight = new Board();
+        blackKnight.placePiece(new Piece(PieceType.KNIGHT, Color.BLACK), E4);
+
+        PositionKey white = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+        PositionKey black = PositionKey.builder(blackKnight, Color.WHITE).build();
+
+        assertNotEquals(white, black);
     }
 
     // A fresh board each time, so equal keys cannot come from sharing one board.

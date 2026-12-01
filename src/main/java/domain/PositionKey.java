@@ -1,15 +1,23 @@
 package domain;
 
+import java.util.Arrays;
+
 /** An immutable snapshot of what makes two positions the same for repetition. */
 public final class PositionKey {
+    private static final int BOARD_SIZE = 8;
+    private static final int EMPTY = 0;
+    private static final int OCCUPIED = 1;
+
     private final Color sideToMove;
+    private final int[] squares;
 
     private PositionKey(Builder builder) {
         sideToMove = builder.sideToMove;
+        squares = builder.squares.clone();
     }
 
     public static Builder builder(Board board, Color sideToMove) {
-        return new Builder(sideToMove);
+        return new Builder(board, sideToMove);
     }
 
     @Override
@@ -17,20 +25,29 @@ public final class PositionKey {
         if (!(other instanceof PositionKey)) {
             return false;
         }
-        return sideToMove == ((PositionKey) other).sideToMove;
+        PositionKey key = (PositionKey) other;
+        return sideToMove == key.sideToMove && Arrays.equals(squares, key.squares);
     }
 
     @Override
     public int hashCode() {
-        return sideToMove.hashCode();
+        return sideToMove.hashCode() + Arrays.hashCode(squares);
     }
 
     /** Collects the parts of a position before building its key. */
     public static final class Builder {
         private final Color sideToMove;
+        // Copied now, so moving pieces on the board later cannot change the key.
+        private final int[] squares = new int[BOARD_SIZE * BOARD_SIZE];
 
-        private Builder(Color sideToMove) {
+        private Builder(Board board, Color sideToMove) {
             this.sideToMove = sideToMove;
+            for (int file = 0; file < BOARD_SIZE; file++) {
+                for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                    boolean empty = board.isEmpty(new Position(file, rank));
+                    squares[file * BOARD_SIZE + rank] = empty ? EMPTY : OCCUPIED;
+                }
+            }
         }
 
         public PositionKey build() {
