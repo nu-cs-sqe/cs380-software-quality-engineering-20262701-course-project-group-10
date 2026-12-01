@@ -48,7 +48,7 @@ All cases build `MoveRecord`s directly with `MoveRecord.builder`, so no board or
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | FM01 | Empty history | `false` | :white_check_mark: |
-| FM02 | 99 quiet moves | `false` (one short) | :x: |
+| FM02 | 99 quiet moves | `false` (one short) | :white_check_mark: |
 | FM03 | 100 quiet moves | `true` (exact boundary) | :x: |
 | FM04 | 101 quiet moves | `true` (past the boundary) | :x: |
 | FM05 | One pawn move, then 99 quiet moves | `false` (the run restarts after the pawn move) | :x: |
