@@ -1,6 +1,7 @@
 # DrawRules
 
-Source: issue #74 (threefold repetition and the fifty-move rule).
+Source: issue #74 (threefold repetition and the fifty-move rule) and issue #73
+(insufficient material).
 
 `DrawRules` keeps no state. Historical rules inspect move/position lists; material
 rules read the board. No rule changes its inputs. Game evaluates these rules after
