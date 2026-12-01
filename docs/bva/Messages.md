@@ -43,7 +43,7 @@ for composed text so translators can reorder names.
 | M12 | every GameStatus, both winners for decisive results, en/es | exact formatted result | yes |
 | M12a | THREEFOLD_REPETITION, en/es (issue #74) | Draw by threefold repetition. / Tablas por triple repetición. | yes |
 | M12b | FIFTY_MOVE_RULE, en/es (issue #74) | Draw by the fifty-move rule. / Tablas por la regla de los cincuenta movimientos. | yes |
-| M14a | THREEFOLD_REPETITION and FIFTY_MOVE_RULE with a present winner (issue #74) | winner ignored; same draw text | no |
+| M14a | THREEFOLD_REPETITION and FIFTY_MOVE_RULE with a present winner (issue #74) | winner ignored; same draw text | yes |
 | M13 | null status / null Optional / decisive status without winner | NPE / NPE / IllegalArgumentException | yes |
 | M14 | draw/in-progress with a present winner | winner ignored; same nondecisive text | yes |
 | M15 | raw base/en/es bundles | identical keys; no blank/duplicate entries; readable Unicode | yes |
