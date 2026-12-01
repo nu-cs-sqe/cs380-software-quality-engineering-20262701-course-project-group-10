@@ -10,6 +10,8 @@ import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 
 public class GameDrawRuleTests {
+    private static final int FILE_B = 1;
+    private static final int FILE_C = 2;
     private static final int FILE_D = 3;
     private static final int FILE_E = 4;
     private static final int FILE_F = 5;
@@ -42,6 +44,9 @@ public class GameDrawRuleTests {
     private static final Position H1 = new Position(FILE_H, RANK_1);
     private static final Position H2 = new Position(FILE_H, RANK_2);
     private static final Position E8 = new Position(FILE_E, RANK_8);
+    private static final Position D4 = new Position(FILE_D, RANK_4);
+    private static final Position B8 = new Position(FILE_B, RANK_8);
+    private static final Position C6 = new Position(FILE_C, RANK_6);
 
     // DR01: when the rules report a fifty-move draw, the game ends as one.
     @Test
@@ -157,6 +162,19 @@ public class GameDrawRuleTests {
         assertDraw(game, GameStatus.THREEFOLD_REPETITION);
     }
 
+    // DR10: right after e2-e4 the Black d4 pawn could capture en passant, so that position
+    // differs from the later ones with the same pieces, which have seen it only twice.
+    @Test
+    public void DR10EnPassantChanceMakesADifferentPosition() {
+        Game game = pawnsAndKnightsGame(D4);
+
+        game.makeMove(E2, E4);
+        playKnightCycle(game);
+        playKnightCycle(game);
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
     // DR13: New Game forgets the positions of the game before it.
     @Test
     public void DR13NewGameClearsThePositions() {
@@ -186,6 +204,26 @@ public class GameDrawRuleTests {
         game.makeMove(E8, E7);
         game.makeMove(H2, H1);
         game.makeMove(E7, E8);
+    }
+
+    // White Ke1, Pe2, Ng1 against Black Ke8, Nb8 and a pawn on the given square, White to move.
+    private Game pawnsAndKnightsGame(Position blackPawn) {
+        Board board = new Board();
+        board.placePiece(new Piece(PieceType.KING, Color.WHITE), E1);
+        board.placePiece(new Piece(PieceType.PAWN, Color.WHITE), E2);
+        board.placePiece(new Piece(PieceType.KNIGHT, Color.WHITE), G1);
+        board.placePiece(new Piece(PieceType.KING, Color.BLACK), E8);
+        board.placePiece(new Piece(PieceType.KNIGHT, Color.BLACK), B8);
+        board.placePiece(new Piece(PieceType.PAWN, Color.BLACK), blackPawn);
+        return new Game(board);
+    }
+
+    // Four half-moves, Black first, that return both knights to their squares.
+    private void playKnightCycle(Game game) {
+        game.makeMove(B8, C6);
+        game.makeMove(G1, F3);
+        game.makeMove(C6, B8);
+        game.makeMove(F3, G1);
     }
 
     // A started game with the real draw rules.
