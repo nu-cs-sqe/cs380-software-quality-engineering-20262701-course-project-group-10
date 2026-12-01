@@ -10,13 +10,20 @@ import org.junit.jupiter.api.Test;
 public class DrawRulesTests {
     private static final int FIFTY_MOVE_LIMIT = 100;
     private static final int ONE_SHORT_OF_LIMIT = FIFTY_MOVE_LIMIT - 1;
+    private static final int ONE_PAST_LIMIT = FIFTY_MOVE_LIMIT + 1;
+    private static final int FILE_E = 4;
     private static final int FILE_F = 5;
     private static final int FILE_G = 6;
     private static final int RANK_1 = 0;
+    private static final int RANK_2 = 1;
     private static final int RANK_3 = 2;
+    private static final int RANK_4 = 3;
     private static final Position G1 = new Position(FILE_G, RANK_1);
     private static final Position F3 = new Position(FILE_F, RANK_3);
+    private static final Position E2 = new Position(FILE_E, RANK_2);
+    private static final Position E4 = new Position(FILE_E, RANK_4);
     private static final Piece WHITE_KNIGHT = new Piece(PieceType.KNIGHT, Color.WHITE);
+    private static final Piece WHITE_PAWN = new Piece(PieceType.PAWN, Color.WHITE);
 
     private final DrawRules rules = new DrawRules();
     private final List<MoveRecord> history = new ArrayList<>();
@@ -41,6 +48,27 @@ public class DrawRulesTests {
         addQuietMoves(FIFTY_MOVE_LIMIT);
 
         assertTrue(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM04: past the limit is still a draw.
+    @Test
+    public void FM04HundredAndOneQuietMovesIsADraw() {
+        addQuietMoves(ONE_PAST_LIMIT);
+
+        assertTrue(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM05: a pawn move restarts the count, so 99 quiet moves after it are not enough.
+    @Test
+    public void FM05PawnMoveRestartsTheCount() {
+        addPawnMove();
+        addQuietMoves(ONE_SHORT_OF_LIMIT);
+
+        assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    private void addPawnMove() {
+        history.add(MoveRecord.builder(WHITE_PAWN, E2, E4).build());
     }
 
     // Quiet moves are knight moves with no capture; the squares do not matter here.
