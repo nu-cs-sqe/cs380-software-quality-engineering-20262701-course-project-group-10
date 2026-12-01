@@ -33,4 +33,18 @@ public class InsufficientMaterialTests {
     public void IM01LoneKingsCannotCheckmate() {
         assertMaterial(true, "WHITE KING a1", "BLACK KING h8");
     }
+
+    @Test
+    public void IM12NullBoardIsRejected() {
+        assertThrows(NullPointerException.class, () -> rules.isInsufficientMaterial(null));
+    }
+
+    @Test
+    public void IM13MissingAndDuplicateKingsAreNotDeclaredDraws() {
+        assertMaterial(false);
+        assertMaterial(false, "WHITE KING a1");
+        assertMaterial(false, "BLACK KING h8");
+        assertMaterial(false, "WHITE KING a1", "WHITE KING b1", "BLACK KING h8");
+        assertMaterial(false, "WHITE KING a1", "BLACK KING g8", "BLACK KING h8");
+    }
 }
