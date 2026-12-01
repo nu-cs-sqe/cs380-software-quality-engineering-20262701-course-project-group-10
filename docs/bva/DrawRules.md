@@ -2,10 +2,9 @@
 
 Source: issue #74 (threefold repetition and the fifty-move rule).
 
-`DrawRules` holds the automatic draw rules that depend on what happened earlier in
-the game. It keeps no state and never reads or changes the board, so each rule is
-tested on its own with hand-built inputs. `Game` calls it after each accepted move
-(wired in later in #74).
+`DrawRules` keeps no state. Historical rules inspect move/position lists; material
+rules read the board. No rule changes its inputs. Game evaluates these rules after
+each accepted move, preserving checkmate and stalemate precedence.
 
 ## 1. Fifty-move rule: `isFiftyMoveDraw(List<MoveRecord> history)`
 
@@ -107,3 +106,56 @@ All cases build keys directly with `PositionKey.builder` on hand-placed boards.
 | TR07 | [A, B, A, B, A'] where A' is A plus one castling right | `false` (A' is a different position; A' seen once) | :white_check_mark: |
 | TR08 | [A, B, A, B, A''] where A'' is A with an en passant target | `false` (A'' is a different position) | :white_check_mark: |
 | TR09 | `null` list | `NullPointerException` | :white_check_mark: |
+
+## Insufficient material (issue #73)
+
+### Contract and catalog analysis
+
+`isInsufficientMaterial(Board)` is read-only and returns true for exactly these
+supported patterns, with one king per side: K vs K, K+B vs K, K+N vs K, and K+B vs
+K+B with one bishop per side and both bishops on the same square color. Either
+side may own the single minor. Other arrangements conservatively return false;
+this is the ticket's finite rule set, not a general solver for all dead positions.
+Missing/duplicate kings return false; null board throws NullPointerException.
+
+`hasOnlyKing(Board, Color)` checks one side: exactly one own king and no other own
+piece. Opponent material does not change that answer. Null arguments throw NPE;
+empty sides or duplicate own kings return false. This narrowly named helper does
+not claim that every non-lone-king side can checkmate.
+
+Catalog clues: Cases (all six piece types, both owners), Counts (0/1/2/>2 material;
+0/1/>1 kings), Boolean (same-square-color true/false), Pointers (null/real Board and
+color), Intervals (file/rank 0 and 7), Collections (empty/small/full board), and
+object equality (queries retain all references). Bishops use (file+rank) modulo 2;
+piece color and square color are distinct. Board coordinates outside 0..7 are
+CAN'T SET here because Position rejects them first.
+
+### Clock integration
+
+The clock task is not merged. Its Game.checkTime implementation can use
+`drawRules.isInsufficientMaterial(board)` for the supported global patterns and
+`drawRules.hasOnlyKing(board, potentialWinner)` for the ticket's lone-king timeout
+draw. A side with a lone king cannot win on time merely because its opponent has
+material. No clock, TIMEOUT status, or fake timer is added in this task. Real clock
+integration tests remain with the clock task; predicate tests cover its inputs now.
+
+| ID | Public methods / state | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| IM01 | isInsufficientMaterial: white Ka1, black Kh8 | true; unchanged | no |
+| IM02 | isInsufficientMaterial: add exactly one bishop, either owner; corner/interior positions | true; unchanged | no |
+| IM03 | isInsufficientMaterial: add exactly one knight, either owner | true; unchanged | no |
+| IM04 | isInsufficientMaterial: one bishop per side, both on parity 0 squares | true; unchanged | no |
+| IM05 | isInsufficientMaterial: one bishop per side, both on parity 1 squares; swapped owners | true; unchanged | no |
+| IM06 | isInsufficientMaterial: bishops on opposite square colors, either owner order | false; unchanged | no |
+| IM07 | isInsufficientMaterial: same-color square bishops belonging to the same player | false; outside the four automatic patterns | no |
+| IM08 | isInsufficientMaterial: a rook or queen for either player | false | no |
+| IM09 | isInsufficientMaterial: a pawn for either player, including edge ranks | false | no |
+| IM10 | isInsufficientMaterial: two knights on one side, one knight per side, bishop+knight in both scan orders | false | no |
+| IM11 | isInsufficientMaterial: more than two non-king pieces; full board | false | no |
+| IM12 | isInsufficientMaterial: null Board | NullPointerException | no |
+| IM13 | isInsufficientMaterial: empty board, missing either king, duplicate king on either side | false; malformed boards are not declared draws | no |
+| IM14 | isInsufficientMaterial: same bishop color depends on both file and rank, both parity classes | true for matching parity; false otherwise | no |
+| IM15 | hasOnlyKing: either color has one king and no own non-king pieces; opponent has rook/queen/pawn | true for the lone-king side; false for the armed side | no |
+| IM16 | hasOnlyKing: selected player has bishop, knight, pawn, rook or queen | false | no |
+| IM17 | hasOnlyKing: empty side, two own kings, null board, null color | false for empty/duplicate king; NPE for null input | no |
+| IM18 | both predicates: repeated calls and square endpoints | same result; all 64 piece references unchanged | no |

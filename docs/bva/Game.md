@@ -624,3 +624,36 @@ four half-moves that return to the starting position.
 | DR13 | Real rules; a game drawn as in DR06; then `startNewGame()` and one knight shuffle | `IN_PROGRESS` (the position list was cleared) | :white_check_mark: |
 | DR14 | Mocked `DrawRules` recording what it is given; New Game; White plays e2-e4 | `isFiftyMoveDraw` receives a history of 1 move (e2-e4); `isThreefoldRepetition` receives 2 keys, the starting position then the position after e2-e4 | :white_check_mark: |
 | DR15 | Same as DR12 plus a Black knight on g4, which can move to e3 after e2-e4 (not an en passant capture); 9 half-moves | `THREEFOLD_REPETITION` (only an en passant capture creates a target) | :white_check_mark: |
+
+## Insufficient-material results (issue #73)
+
+After an accepted move, keep the existing checkmate/stalemate result if either
+applies. Otherwise test insufficient material before repetition/fifty-move draws.
+The material check sees the committed board, including captures and the selected
+promotion piece. The accepted move remains in history; no winner is assigned.
+New Game and existing game-over guards apply to the new terminal status.
+
+Catalog clues: Cases (four supported patterns, near misses, promotions, languages),
+Boolean (material rule true/false, terminal/not terminal), Counts (before/after a
+capture), and operations on state (accepted/rejected move, query, restart). Real
+boards exercise the rules; strict mocks isolate precedence and observation order.
+Existing mocks focused on other draw rules explicitly report material false.
+
+| ID | State / methods | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| IG01 | GameStatus.values includes INSUFFICIENT_MATERIAL | new status declared; existing statuses retained | no |
+| IG02 | legal king move leaving K vs K; both player colors | INSUFFICIENT_MATERIAL; no winner; over; accepted move/history retained | no |
+| IG03 | legal moves leaving K+B vs K, bishop owned by either side | automatic material draw | no |
+| IG04 | legal moves leaving K+N vs K, knight owned by either side | automatic material draw | no |
+| IG05 | legal move leaving one bishop per side on the same square color | automatic material draw | no |
+| IG06 | rook/queen/pawn left, two knights, opposite-color bishops, bishop+knight | game continues if otherwise playable | no |
+| IG07 | capture removes last sufficient piece, leaving lone kings or one minor | draw based on the final board; captured piece retained in move history | no |
+| IG08 | promotion to bishop/knight vs king; queen/rook promotion near miss | B/N draw; Q/R continue, using the promoted piece on the board | no |
+| IG09 | after material draw, makeMove/resign/agreeDraw attempts | GAME_OVER rejection; board/history/turn/result unchanged | no |
+| IG10 | New Game after material draw | IN_PROGRESS; winner empty; history cleared | no |
+| IG11 | rejected move, promotion query, repeated legal search | no material-result update or history changes | no |
+| IG12 | strict mock DrawRules: material draw true, other rules would draw too | material result chosen first; later rules not queried | no |
+| IG13 | checkmate/stalemate fixtures with strict DrawRules mock | existing result wins; no material query | no |
+| IG14 | mock rule inspects board at accepted-move boundary | same live board, move already committed, history already appended | no |
+| IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | no |
+| IG16 | real Game, Board, DrawRules, notation and Messages together | terminal draw, correct final SAN/history, both translations | no |
