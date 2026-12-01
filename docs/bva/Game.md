@@ -655,5 +655,5 @@ Existing mocks focused on other draw rules explicitly report material false.
 | IG12 | strict mock DrawRules: material draw true, other rules would draw too | material result chosen first; later rules not queried | yes |
 | IG13 | checkmate/stalemate fixtures with strict DrawRules mock | existing result wins; no material query | yes |
 | IG14 | mock rule inspects board at accepted-move boundary | same live board, move already committed, history already appended | yes |
-| IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | no |
+| IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | yes |
 | IG16 | real Game, Board, DrawRules, notation and Messages together | terminal draw, correct final SAN/history, both translations | no |
