@@ -47,7 +47,7 @@ All cases build `MoveRecord`s directly with `MoveRecord.builder`, so no board or
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| FM01 | Empty history | `false` | :x: |
+| FM01 | Empty history | `false` | :white_check_mark: |
 | FM02 | 99 quiet moves | `false` (one short) | :x: |
 | FM03 | 100 quiet moves | `true` (exact boundary) | :x: |
 | FM04 | 101 quiet moves | `true` (past the boundary) | :x: |
