@@ -10,6 +10,7 @@ import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 
 public class GameDrawRuleTests {
+    private static final int FILE_A = 0;
     private static final int FILE_B = 1;
     private static final int FILE_C = 2;
     private static final int FILE_D = 3;
@@ -45,6 +46,7 @@ public class GameDrawRuleTests {
     private static final Position H2 = new Position(FILE_H, RANK_2);
     private static final Position E8 = new Position(FILE_E, RANK_8);
     private static final Position D4 = new Position(FILE_D, RANK_4);
+    private static final Position A4 = new Position(FILE_A, RANK_4);
     private static final Position B8 = new Position(FILE_B, RANK_8);
     private static final Position C6 = new Position(FILE_C, RANK_6);
 
@@ -173,6 +175,32 @@ public class GameDrawRuleTests {
         playKnightCycle(game);
 
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    // DR11: the position after Nb8-c6 never had an en passant chance and now occurs 3 times.
+    @Test
+    public void DR11RepeatAfterTheEnPassantChanceIsADraw() {
+        Game game = pawnsAndKnightsGame(D4);
+        game.makeMove(E2, E4);
+        playKnightCycle(game);
+        playKnightCycle(game);
+
+        game.makeMove(B8, C6);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
+    // DR12: with the Black pawn on a4 nothing can capture en passant, so no target is
+    // recorded and the position after e2-e4 matches the two later ones.
+    @Test
+    public void DR12NoLegalEnPassantCaptureRecordsNoTarget() {
+        Game game = pawnsAndKnightsGame(A4);
+
+        game.makeMove(E2, E4);
+        playKnightCycle(game);
+        playKnightCycle(game);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
     }
 
     // DR13: New Game forgets the positions of the game before it.
