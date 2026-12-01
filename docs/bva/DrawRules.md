@@ -102,8 +102,8 @@ All cases build keys directly with `PositionKey.builder` on hand-placed boards.
 | TR02 | [A] (the starting position only) | `false` | :white_check_mark: |
 | TR03 | [A, B, A] (newest seen twice) | `false` (one short) | :white_check_mark: |
 | TR04 | [A, B, A, B, A] (newest seen 3 times) | `true` (exact boundary) | :white_check_mark: |
-| TR05 | [A, A, A, A] (newest seen 4 times) | `true` (past the boundary) | :x: |
-| TR06 | [A, A, A, B] (an older position seen 3 times, newest once) | `false` (only the newest counts) | :x: |
-| TR07 | [A, B, A, B, A'] where A' is A with one castling right lost | `false` (A' is a different position; A' seen once) | :x: |
-| TR08 | [A, B, A, B, A''] where A'' is A with an en passant target | `false` (A'' is a different position) | :x: |
-| TR09 | `null` list | `NullPointerException` | :x: |
+| TR05 | [A, A, A, A] (newest seen 4 times) | `true` (past the boundary) | :white_check_mark: |
+| TR06 | [A, A, A, B] (an older position seen 3 times, newest once) | `false` (only the newest counts) | :white_check_mark: |
+| TR07 | [A, B, A, B, A'] where A' is A plus one castling right | `false` (A' is a different position; A' seen once) | :white_check_mark: |
+| TR08 | [A, B, A, B, A''] where A'' is A with an en passant target | `false` (A'' is a different position) | :white_check_mark: |
+| TR09 | `null` list | `NullPointerException` | :white_check_mark: |

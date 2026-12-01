@@ -14,6 +14,7 @@ public class DrawRulesTests {
     private static final int ONE_SHORT_OF_LIMIT = FIFTY_MOVE_LIMIT - 1;
     private static final int ONE_PAST_LIMIT = FIFTY_MOVE_LIMIT + 1;
     private static final int SHORT_RUN = 5;
+    private static final int FILE_D = 3;
     private static final int FILE_E = 4;
     private static final int FILE_F = 5;
     private static final int FILE_G = 6;
@@ -21,10 +22,12 @@ public class DrawRulesTests {
     private static final int RANK_2 = 1;
     private static final int RANK_3 = 2;
     private static final int RANK_4 = 3;
+    private static final int RANK_6 = 5;
     private static final Position G1 = new Position(FILE_G, RANK_1);
     private static final Position F3 = new Position(FILE_F, RANK_3);
     private static final Position E2 = new Position(FILE_E, RANK_2);
     private static final Position E4 = new Position(FILE_E, RANK_4);
+    private static final Position D6 = new Position(FILE_D, RANK_6);
     private static final Piece WHITE_KNIGHT = new Piece(PieceType.KNIGHT, Color.WHITE);
     private static final Piece WHITE_PAWN = new Piece(PieceType.PAWN, Color.WHITE);
     private static final Piece BLACK_BISHOP = new Piece(PieceType.BISHOP, Color.BLACK);
@@ -163,6 +166,47 @@ public class DrawRulesTests {
         assertTrue(rules.isThreefoldRepetition(positions));
     }
 
+    // TR05: past the boundary is still a draw.
+    @Test
+    public void TR05NewestSeenFourTimesIsARepetition() {
+        addPositions(positionA(), positionA(), positionA(), positionA());
+
+        assertTrue(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR06: only the newest position is checked.
+    @Test
+    public void TR06OlderPositionSeenThreeTimesDoesNotCount() {
+        addPositions(positionA(), positionA(), positionA(), positionB());
+
+        assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR07: the same pieces with a different castling right are a different position.
+    @Test
+    public void TR07DifferentCastlingRightIsNotARepetition() {
+        PositionKey withRight = knightKeyBuilder(G1, Color.WHITE)
+                .castlingRight(Color.WHITE, CastlingSide.KING_SIDE).build();
+        addPositions(positionA(), positionB(), positionA(), positionB(), withRight);
+
+        assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR08: the same pieces with an en passant target are a different position.
+    @Test
+    public void TR08DifferentEnPassantTargetIsNotARepetition() {
+        PositionKey withTarget = knightKeyBuilder(G1, Color.WHITE).enPassantTarget(D6).build();
+        addPositions(positionA(), positionB(), positionA(), positionB(), withTarget);
+
+        assertFalse(rules.isThreefoldRepetition(positions));
+    }
+
+    // TR09: null pointer boundary for the list.
+    @Test
+    public void TR09NullListIsRejected() {
+        assertThrows(NullPointerException.class, () -> rules.isThreefoldRepetition(null));
+    }
+
     private void addPositions(PositionKey... keys) {
         positions.addAll(Arrays.asList(keys));
     }
@@ -178,9 +222,13 @@ public class DrawRulesTests {
     }
 
     private PositionKey knightKey(Position square, Color sideToMove) {
+        return knightKeyBuilder(square, sideToMove).build();
+    }
+
+    private PositionKey.Builder knightKeyBuilder(Position square, Color sideToMove) {
         Board board = new Board();
         board.placePiece(WHITE_KNIGHT, square);
-        return PositionKey.builder(board, sideToMove).build();
+        return PositionKey.builder(board, sideToMove);
     }
 
     private void addKnightCapture() {
