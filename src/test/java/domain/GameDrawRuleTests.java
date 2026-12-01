@@ -1,10 +1,13 @@
 package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
@@ -252,6 +255,35 @@ public class GameDrawRuleTests {
         game.makeMove(G1, F3);
         game.makeMove(C6, B8);
         game.makeMove(F3, G1);
+    }
+
+    // DR14: the rules see the move just made, and the starting position plus the new one.
+    @Test
+    public void DR14DrawRulesSeeTheMoveJustMade() {
+        // Game passes its own lists, so copy them at the moment each rule is asked.
+        List<MoveRecord> historySeen = new ArrayList<>();
+        List<PositionKey> positionsSeen = new ArrayList<>();
+        DrawRules rules = EasyMock.createMock(DrawRules.class);
+        EasyMock.expect(rules.isThreefoldRepetition(EasyMock.anyObject())).andAnswer(() -> {
+            positionsSeen.addAll(EasyMock.getCurrentArgument(0));
+            return false;
+        });
+        EasyMock.expect(rules.isFiftyMoveDraw(EasyMock.anyObject())).andAnswer(() -> {
+            historySeen.addAll(EasyMock.getCurrentArgument(0));
+            return false;
+        });
+        EasyMock.replay(rules);
+        Game game = new Game(new Board(), rules);
+        game.startNewGame();
+
+        game.makeMove(E2, E4);
+
+        EasyMock.verify(rules);
+        assertEquals(1, historySeen.size());
+        assertEquals(E2, historySeen.get(0).getFrom());
+        assertEquals(E4, historySeen.get(0).getTo());
+        assertEquals(2, positionsSeen.size());
+        assertNotEquals(positionsSeen.get(0), positionsSeen.get(1));
     }
 
     // A started game with the real draw rules.
