@@ -71,6 +71,18 @@ public class PositionKeyTests {
         assertNotEquals(white, black);
     }
 
+    // PK06: the same square holding another piece type of the same color is different.
+    @Test
+    public void PK06DifferentPieceTypeGivesDifferentKeys() {
+        Board whiteBishop = new Board();
+        whiteBishop.placePiece(new Piece(PieceType.BISHOP, Color.WHITE), E4);
+
+        PositionKey knight = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+        PositionKey bishop = PositionKey.builder(whiteBishop, Color.WHITE).build();
+
+        assertNotEquals(knight, bishop);
+    }
+
     // A fresh board each time, so equal keys cannot come from sharing one board.
     private Board boardWithKnightOnE4() {
         Board board = new Board();
