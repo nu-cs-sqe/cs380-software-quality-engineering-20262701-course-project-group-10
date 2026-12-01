@@ -2,6 +2,7 @@ package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -109,6 +110,35 @@ public class GameDrawRuleTests {
         playKnightShuffle(game);
 
         assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
+    // DR07: a rejected move adds no position. The position after g1-f3 is really seen twice;
+    // counting the rejected attempt as well would make it three.
+    @Test
+    public void DR07RejectedMoveAddsNoPosition() {
+        Game game = startedGame();
+        game.makeMove(G1, F3);
+
+        assertThrows(IllegalMoveException.class, () -> game.makeMove(E7, E4));
+        game.makeMove(G8, F6);
+        game.makeMove(F3, G1);
+        game.makeMove(F6, G8);
+        game.makeMove(G1, F3);
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    // DR13: New Game forgets the positions of the game before it.
+    @Test
+    public void DR13NewGameClearsThePositions() {
+        Game game = startedGame();
+        playKnightShuffle(game);
+        playKnightShuffle(game);
+
+        game.startNewGame();
+        playKnightShuffle(game);
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
     }
 
     // A started game with the real draw rules.
