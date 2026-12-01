@@ -180,6 +180,10 @@ public class Game {
             record.promotion(promotion);
         }
 
+        // The position before the first move is the first occurrence of the starting position.
+        if (positions.isEmpty()) {
+            positions.add(currentPositionKey());
+        }
         board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
 
@@ -188,6 +192,7 @@ public class Game {
         lastMoveTo = to;
 
         passTurn();
+        positions.add(currentPositionKey());
         updateStatus();
         moveHistory.add(record.check(isCurrentPlayerInCheck())
                 .checkmate(status == GameStatus.CHECKMATE).build());
@@ -469,6 +474,10 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    private PositionKey currentPositionKey() {
+        return PositionKey.builder(board, currentPlayer).build();
     }
 
     private GameStatus drawRuleStatus() {

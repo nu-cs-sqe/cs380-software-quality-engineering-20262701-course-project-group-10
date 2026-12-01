@@ -613,8 +613,8 @@ four half-moves that return to the starting position.
 | DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :white_check_mark: |
 | DR03 | Mocked `DrawRules`: both false; White plays e2-e4 | Status `IN_PROGRESS` | :white_check_mark: |
 | DR04 | Mocked `DrawRules` answering false for the first three moves and true for both after that; Fool's Mate (f2-f3, e7-e5, g2-g4, d8-h4) | Status `CHECKMATE`, Black wins (checkmate decided first) | :white_check_mark: |
-| DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :x: |
-| DR06 | Real rules; New Game; two knight shuffles | `THREEFOLD_REPETITION`; no winner (the starting position counts as the first occurrence) | :x: |
+| DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :white_check_mark: |
+| DR06 | Real rules; New Game; two knight shuffles | `THREEFOLD_REPETITION`; no winner (the starting position counts as the first occurrence) | :white_check_mark: |
 | DR07 | Real rules; New Game; one knight shuffle (starting position seen twice), then an illegal move e2-e5 is attempted | `IN_PROGRESS`; the rejected move adds no position (recording the unchanged position would make it a third occurrence) | :x: |
 | DR08 | Real rules; hand-built board: White Ke1, Rh1, Black Ke8; cycle Rh1-h2, Ke8-e7, Rh2-h1, Ke7-e8 played twice (8 half-moves) | `IN_PROGRESS` (the first occurrence had castling rights, so the pieces repeat only twice as the same key) | :x: |
 | DR09 | Same as DR08, then Rh1-h2, Ke8-e7 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Ke8-e7 has now occurred 3 times with the same rights) | :x: |
