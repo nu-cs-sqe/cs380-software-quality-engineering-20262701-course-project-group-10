@@ -114,4 +114,25 @@ public class GameInsufficientMaterialTests {
         play("a1", "a2");
         assertSame(GameStatus.IN_PROGRESS, game.getStatus());
     }
+
+    @Test
+    public void IG07KingCaptureLeavesLoneKingsAndRetainsTheVictimInHistory() {
+        setUp("WHITE KING a1", "BLACK ROOK b1", "BLACK KING h8");
+        Piece victim = board.getPiece(square("b1"));
+        play("a1", "b1");
+        assertMaterialDraw();
+        assertSame(victim, game.getMoveHistory().get(0).getCaptured().orElseThrow());
+        assertEquals("Kxb1", new NotationFormatter().format(game.getMoveHistory().get(0)));
+    }
+
+    @Test
+    public void IG07BishopCaptureCanDrawWhileStillGivingCheck() {
+        setUp("WHITE KING a1", "WHITE BISHOP b2", "BLACK ROOK c3", "BLACK KING h8");
+        Piece victim = board.getPiece(square("c3"));
+        play("b2", "c3");
+        assertMaterialDraw();
+        assertTrue(game.isCurrentPlayerInCheck());
+        assertSame(victim, game.getMoveHistory().get(0).getCaptured().orElseThrow());
+        assertEquals("Bxc3+", new NotationFormatter().format(game.getMoveHistory().get(0)));
+    }
 }
