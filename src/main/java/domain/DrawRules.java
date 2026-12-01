@@ -57,6 +57,9 @@ public class DrawRules {
             PieceType type = board.getPiece(material.get(0)).getType();
             return type == PieceType.BISHOP || type == PieceType.KNIGHT;
         }
+        if (material.size() == 2) {
+            return matchingBishops(board, material.get(0), material.get(1));
+        }
         return material.isEmpty();
     }
 
@@ -82,5 +85,14 @@ public class DrawRules {
             }
         }
         return count;
+    }
+
+    private boolean matchingBishops(Board board, Position first, Position second) {
+        Piece left = board.getPiece(first);
+        Piece right = board.getPiece(second);
+        return left.getType() == PieceType.BISHOP && right.getType() == PieceType.BISHOP
+                && left.getColor() != right.getColor()
+                && (first.getFile() + first.getRank()) % 2
+                == (second.getFile() + second.getRank()) % 2;
     }
 }

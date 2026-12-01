@@ -144,8 +144,8 @@ integration tests remain with the clock task; predicate tests cover its inputs n
 | IM01 | isInsufficientMaterial: white Ka1, black Kh8 | true; unchanged | yes |
 | IM02 | isInsufficientMaterial: add exactly one bishop, either owner; corner/interior positions | true; unchanged | yes |
 | IM03 | isInsufficientMaterial: add exactly one knight, either owner | true; unchanged | yes |
-| IM04 | isInsufficientMaterial: one bishop per side, both on parity 0 squares | true; unchanged | no |
-| IM05 | isInsufficientMaterial: one bishop per side, both on parity 1 squares; swapped owners | true; unchanged | no |
+| IM04 | isInsufficientMaterial: one bishop per side, both on parity 0 squares | true; unchanged | yes |
+| IM05 | isInsufficientMaterial: one bishop per side, both on parity 1 squares; swapped owners | true; unchanged | yes |
 | IM06 | isInsufficientMaterial: bishops on opposite square colors, either owner order | false; unchanged | no |
 | IM07 | isInsufficientMaterial: same-color square bishops belonging to the same player | false; outside the four automatic patterns | no |
 | IM08 | isInsufficientMaterial: a rook or queen for either player | false | no |
