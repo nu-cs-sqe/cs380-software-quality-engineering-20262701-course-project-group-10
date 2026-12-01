@@ -62,4 +62,18 @@ public class InsufficientMaterialTests {
             assertMaterial(true, "WHITE KING a1", "BLACK KING h8", color + " KNIGHT b1");
         }
     }
+
+    @Test
+    public void IM04OpposingBishopsOnDarkSquaresAreInsufficient() {
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP c1", "BLACK BISHOP f8");
+    }
+
+    @Test
+    public void IM05OpposingBishopsOnLightSquaresIgnoreOwnerOrder() {
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "WHITE BISHOP b1", "BLACK BISHOP c8");
+        assertMaterial(true, "WHITE KING a1", "BLACK KING h8",
+                "BLACK BISHOP b1", "WHITE BISHOP c8");
+    }
 }
