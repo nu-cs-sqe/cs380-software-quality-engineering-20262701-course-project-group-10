@@ -66,6 +66,7 @@
 # Week 10 (11/30/2026-12/06/2026)
 **Planning and Progress Tracking**:
 - [done] Naman Dua: Threefold repetition and fifty-move rule as automatic draws, with BVA, unit and integration tests ([PR #79](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/79)).
+- [done] Mengpang Xing: Insufficient-material draws, English/Spanish results, BVA and tests.
 
 
 # One section per week until the last week of class (the week before the Finals week)
