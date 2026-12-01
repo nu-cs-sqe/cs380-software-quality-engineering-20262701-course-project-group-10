@@ -151,4 +151,47 @@ public class GameInsufficientMaterialTests {
             }
         }
     }
+
+    @Test
+    public void IG09ActionsAfterAMaterialDrawAreRejectedWithoutChangingState() {
+        setUp("WHITE KING a1", "BLACK KING h8");
+        play("a1", "a2");
+        final Board before = board.copy();
+        List<MoveRecord> history = game.getMoveHistory();
+        assertSame(MoveError.GAME_OVER, assertThrows(IllegalMoveException.class,
+                () -> play("h8", "h7")).getError());
+        assertSame(MoveError.GAME_OVER, assertThrows(IllegalMoveException.class,
+                () -> game.resign(Color.BLACK)).getError());
+        assertSame(MoveError.GAME_OVER, assertThrows(IllegalMoveException.class,
+                game::agreeDraw).getError());
+        assertMaterialDraw();
+        MoveRuleAssertions.assertSameSquares(before, board);
+        assertEquals(history, game.getMoveHistory());
+        assertSame(Color.BLACK, game.getCurrentPlayer());
+    }
+
+    @Test
+    public void IG10NewGameClearsTheMaterialDraw() {
+        setUp("WHITE KING a1", "BLACK KING h8");
+        play("a1", "a2");
+        assertMaterialDraw();
+        game.startNewGame();
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        assertFalse(game.isGameOver());
+        assertTrue(game.getWinner().isEmpty());
+        assertTrue(game.getMoveHistory().isEmpty());
+        play("e2", "e4");
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    @Test
+    public void IG11OnlyAnAcceptedMoveUpdatesTheMaterialResult() {
+        setUp("WHITE KING a1", "BLACK KING h8");
+        assertTrue(game.hasAnyLegalMove());
+        assertTrue(game.hasAnyLegalMove());
+        assertFalse(game.requiresPromotion(square("a1"), square("a2")));
+        assertThrows(IllegalMoveException.class, () -> play("a1", "a3"));
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        assertTrue(game.getMoveHistory().isEmpty());
+    }
 }
