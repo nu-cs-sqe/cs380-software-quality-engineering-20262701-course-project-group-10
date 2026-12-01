@@ -7,12 +7,15 @@ import org.junit.jupiter.api.Test;
 
 public class PositionKeyTests {
     private static final int FILE_A = 0;
+    private static final int FILE_D = 3;
     private static final int FILE_E = 4;
     private static final int FILE_H = 7;
     private static final int RANK_1 = 0;
     private static final int RANK_4 = 3;
+    private static final int RANK_6 = 5;
     private static final int RANK_8 = 7;
     private static final Position A1 = new Position(FILE_A, RANK_1);
+    private static final Position D6 = new Position(FILE_D, RANK_6);
     private static final Position H8 = new Position(FILE_H, RANK_8);
     private static final Position E4 = new Position(FILE_E, RANK_4);
 
@@ -116,6 +119,15 @@ public class PositionKeyTests {
     public void PK16DifferentRightsGiveDifferentKeys() {
         assertNotEquals(keyWithRight(Color.WHITE, CastlingSide.KING_SIDE),
                 keyWithRight(Color.WHITE, CastlingSide.QUEEN_SIDE));
+    }
+
+    // PK11: an en passant target in only one key makes them differ.
+    @Test
+    public void PK11EnPassantTargetGivesDifferentKeys() {
+        PositionKey withTarget = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .enPassantTarget(D6).build();
+
+        assertNotEquals(withTarget, keyWithNoRights());
     }
 
     private PositionKey keyWithRight(Color color, CastlingSide side) {
