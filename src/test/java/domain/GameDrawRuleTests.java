@@ -25,6 +25,16 @@ public class GameDrawRuleTests {
         assertDraw(game, GameStatus.FIFTY_MOVE_RULE);
     }
 
+    // DR02: when the rules report a threefold repetition, the game ends as one.
+    @Test
+    public void DR02ThreefoldRepetitionEndsTheGame() {
+        Game game = gameWithRules(true, false);
+
+        game.makeMove(E2, E4);
+
+        assertDraw(game, GameStatus.THREEFOLD_REPETITION);
+    }
+
     // A started game whose DrawRules always give these answers.
     private Game gameWithRules(boolean threefold, boolean fiftyMove) {
         DrawRules rules = EasyMock.createMock(DrawRules.class);
