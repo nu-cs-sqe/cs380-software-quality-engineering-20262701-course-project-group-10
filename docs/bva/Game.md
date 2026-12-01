@@ -565,3 +565,60 @@ its start/stop step immediately after this append, as required by design PR #75.
 Validation: every MH case is mapped to GameHistoryTests. All record/formatter/history
 cases use actual domain objects, including special moves; the existing result
 mocks explicitly account for the extra check read needed to record the move.
+
+## Threefold repetition and the fifty-move rule (issue #74)
+
+### Contract
+
+`Game` uses `DrawRules` (see `DrawRules.md` and `PositionKey.md`) after every
+accepted move:
+- **Position record.** `Game` keeps a list of `PositionKey`s. The first accepted
+  move after construction or `startNewGame()` first adds the key of the position
+  before it (the starting position), then every accepted move adds the key of the
+  new position. A rejected move adds nothing. `startNewGame()` clears the list.
+- **Key contents.** Board, side to move, the four castling rights as they are
+  after the move, and the en passant target **only when an en passant capture is
+  legal** for the side to move (strict rule). `Game` finds that target by trying
+  the capture with the same trial-move check used for every move.
+- **Result order.** Checkmate and stalemate are decided first, exactly as before.
+  Only a game still in progress can then end as `THREEFOLD_REPETITION`, and
+  after that as `FIFTY_MOVE_RULE`. Both are draws with no winner, and
+  `isGameOver()` becomes true, so `makeMove` then rejects with `GAME_OVER`.
+- **Fifty-move input.** `isFiftyMoveDraw` is given the move history including the
+  move just made.
+- A package-private constructor `Game(Board, DrawRules)` lets tests replace the
+  rules with an EasyMock mock. `Game(Board)` uses a real `DrawRules`.
+
+### Inputs and outputs
+
+Inputs: the sequence of accepted and rejected moves; castling rights and en
+passant chances along the way; what `DrawRules` answers (mocked cases);
+`startNewGame()`. Outputs: `getStatus()`, `getWinner()`, `isGameOver()`.
+
+### Catalog clues
+
+**Boolean**: each rule answers true or false; checkmate or not on the same move.
+**Counts**: the starting position seen 2 vs 3 times. **Cases**: a repeat that
+differs only in castling rights; a pawn double step with and without an enemy
+pawn able to capture en passant; a rejected move; New Game after a draw.
+
+"Knight shuffle" means Ng1-f3, Ng8-f6, Nf3-g1, Nf6-g8 from the starting position:
+four half-moves that return to the starting position.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| DR01 | Mocked `DrawRules`: threefold false, fifty-move true; White plays e2-e4 | Status `FIFTY_MOVE_RULE`; no winner; game over | :x: |
+| DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :x: |
+| DR03 | Mocked `DrawRules`: both false; White plays e2-e4 | Status `IN_PROGRESS` | :x: |
+| DR04 | Mocked `DrawRules` answering true for both; Fool's Mate (f2-f3, e7-e5, g2-g4, d8-h4) | Status `CHECKMATE`, Black wins (checkmate decided first) | :x: |
+| DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :x: |
+| DR06 | Real rules; New Game; two knight shuffles | `THREEFOLD_REPETITION`; no winner (the starting position counts as the first occurrence) | :x: |
+| DR07 | Real rules; New Game; one knight shuffle (starting position seen twice), then an illegal move e2-e5 is attempted | `IN_PROGRESS`; the rejected move adds no position (recording the unchanged position would make it a third occurrence) | :x: |
+| DR08 | Real rules; hand-built board: White Ke1, Rh1, Black Ke8; cycle Rh1-h2, Ke8-e7, Rh2-h1, Ke7-e8 played twice (8 half-moves) | `IN_PROGRESS` (the first occurrence had castling rights, so the pieces repeat only twice as the same key) | :x: |
+| DR09 | Same as DR08, then Rh1-h2, Ke8-e7 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Ke8-e7 has now occurred 3 times with the same rights) | :x: |
+| DR10 | Real rules; hand-built board: White Ke1, Pe2, Ng1, Black Ke8, Pd4, Nb8; e2-e4 (Black can capture en passant on e3), then Nb8-c6, Ng1-f3, Nc6-b8, Nf3-g1 twice (9 half-moves in all) | `IN_PROGRESS` (the position after e2-e4 had an en passant target, so it is not the same key) | :x: |
+| DR11 | Same as DR10, then Nb8-c6 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Nb8-c6 has now occurred 3 times) | :x: |
+| DR12 | Same as DR10 but the Black pawn is on a4, so nothing can capture en passant; 9 half-moves | `THREEFOLD_REPETITION` (no target is recorded, so all three positions match) | :x: |
+| DR13 | Real rules; a game drawn as in DR06; then `startNewGame()` and one knight shuffle | `IN_PROGRESS` (the position list was cleared) | :x: |
