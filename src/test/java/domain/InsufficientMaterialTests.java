@@ -55,4 +55,11 @@ public class InsufficientMaterialTests {
             assertMaterial(true, "WHITE KING a1", "BLACK KING h8", color + " BISHOP a8");
         }
     }
+
+    @Test
+    public void IM03OneKnightForEitherPlayerIsInsufficient() {
+        for (Color color : Color.values()) {
+            assertMaterial(true, "WHITE KING a1", "BLACK KING h8", color + " KNIGHT b1");
+        }
+    }
 }
