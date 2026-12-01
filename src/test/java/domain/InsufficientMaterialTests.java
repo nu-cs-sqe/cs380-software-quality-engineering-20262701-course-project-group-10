@@ -142,7 +142,8 @@ public class InsufficientMaterialTests {
         Board crowded = new Board();
         for (int file = 0; file < 8; file++) {
             for (int rank = 0; rank < 8; rank++) {
-                crowded.placePiece(new Piece(PieceType.PAWN, Color.WHITE), new Position(file, rank));
+                crowded.placePiece(new Piece(PieceType.PAWN, Color.WHITE),
+                        new Position(file, rank));
             }
         }
         crowded.placePiece(new Piece(PieceType.KING, Color.WHITE), new Position(0, 0));
@@ -172,7 +173,8 @@ public class InsufficientMaterialTests {
         for (PieceType type : PieceType.values()) {
             if (type != PieceType.KING) {
                 for (Color color : Color.values()) {
-                    Board ending = board("WHITE KING a1", "BLACK KING h8", color + " " + type + " d4");
+                    Board ending = board("WHITE KING a1", "BLACK KING h8",
+                            color + " " + type + " d4");
                     assertFalse(rules.hasOnlyKing(ending, color));
                 }
             }
