@@ -10,7 +10,8 @@ public class GameStatusTests {
         assertArrayEquals(new GameStatus[] {
                 GameStatus.IN_PROGRESS, GameStatus.CHECKMATE, GameStatus.STALEMATE,
                 GameStatus.RESIGNED, GameStatus.DRAW_AGREED,
-                GameStatus.THREEFOLD_REPETITION, GameStatus.FIFTY_MOVE_RULE
+                GameStatus.THREEFOLD_REPETITION, GameStatus.FIFTY_MOVE_RULE,
+                GameStatus.INSUFFICIENT_MATERIAL
         }, GameStatus.values());
     }
 }
