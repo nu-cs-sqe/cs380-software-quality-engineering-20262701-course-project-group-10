@@ -158,8 +158,11 @@ readable.
   `IllegalArgumentException`, so callers and existing tests do not change.
 - **No pending draw offer in `Game`.** Both players share one screen, so the
   GUI can ask and answer in one step.
-- **Threefold repetition, the fifty-move rule, and insufficient material stay
-  out of scope.** They need move history that `Game` does not keep yet.
+- **Threefold repetition and the fifty-move rule are automatic draws (issue
+  #74).** `DrawRules` decides them from the move history and a list of
+  `PositionKey`s that `Game` keeps; see `docs/bva/DrawRules.md`,
+  `docs/bva/PositionKey.md`, and the issue #74 section of `docs/bva/Game.md`.
+  Insufficient material stays out of scope.
 
 ## Integration tests
 Integration tests use real `Game`, `Board`, and `MoveValidator` objects with no
@@ -170,6 +173,7 @@ through public `Game` methods, as the GUI does.
 | --- | --- |
 | `MultipleTurnsIntegrationTests` | Several normal moves and a capture; king-side and queen-side castling; en passant; promotion; a move rejected because it leaves the king in check, followed by a legal move that still passes the turn once. |
 | `GameEndIntegrationTests` | Fool's Mate (checkmate in two moves); a stalemate position reached by real moves; resignation; agreed draw; no move accepted after the game ends; New Game after a finished game. |
+| `DrawRulesIntegrationTests` (issue #74) | Threefold repetition by two knight shuffles from the starting position, with its result text and no move accepted afterwards; the fifty-move rule after 100 quiet half-moves (still in progress after 99), with its result text; New Game after a threefold draw starts with no remembered positions. |
 
 ## BVA files to write or update
 - `docs/bva/Game.md`: `getStatus`, `getWinner`, `isGameOver`,

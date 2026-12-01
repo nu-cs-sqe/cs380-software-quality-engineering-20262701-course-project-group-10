@@ -30,7 +30,9 @@ public class Game {
 
     private final Board board;
     private final List<MoveRecord> moveHistory = new ArrayList<>();
+    private final List<PositionKey> positions = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
+    private final DrawRules drawRules;
     private Color currentPlayer;
     private Piece lastMovedPiece;
     private Position lastMoveFrom;
@@ -43,7 +45,13 @@ public class Game {
     private boolean blackQueenSide = true;
 
     public Game(Board board) {
+        this(board, new DrawRules());
+    }
+
+    // Package-private so tests can replace the draw rules with a mock.
+    Game(Board board, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
+        this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
 
@@ -51,6 +59,7 @@ public class Game {
     public void startNewGame() {
         board.setUpStartingPosition();
         moveHistory.clear();
+        positions.clear();
         currentPlayer = Color.WHITE;
         status = GameStatus.IN_PROGRESS;
         winner = null;
@@ -172,6 +181,10 @@ public class Game {
             record.promotion(promotion);
         }
 
+        // The position before the first move is the first occurrence of the starting position.
+        if (positions.isEmpty()) {
+            positions.add(currentPositionKey());
+        }
         board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
 
@@ -180,9 +193,15 @@ public class Game {
         lastMoveTo = to;
 
         passTurn();
+        positions.add(currentPositionKey());
         updateStatus();
         moveHistory.add(record.check(isCurrentPlayerInCheck())
                 .checkmate(status == GameStatus.CHECKMATE).build());
+        // Checkmate and stalemate come first; only a playable game can end in a draw rule.
+        // This runs after the record is added so the fifty-move rule counts this move.
+        if (status == GameStatus.IN_PROGRESS) {
+            status = drawRuleStatus();
+        }
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
@@ -460,6 +479,66 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    private PositionKey currentPositionKey() {
+        PositionKey.Builder key = PositionKey.builder(board, currentPlayer);
+        if (whiteKingSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.KING_SIDE);
+        }
+        if (whiteQueenSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.QUEEN_SIDE);
+        }
+        if (blackKingSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.KING_SIDE);
+        }
+        if (blackQueenSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.QUEEN_SIDE);
+        }
+        if (lastMovedPiece != null && lastMovedPiece.getType() == PieceType.PAWN
+                && Math.abs(lastMoveTo.getRank() - lastMoveFrom.getRank()) == PAWN_DOUBLE_STEP) {
+            // The target is the square the pawn passed over.
+            int passedRank = (lastMoveFrom.getRank() + lastMoveTo.getRank()) / 2;
+            Position target = new Position(lastMoveTo.getFile(), passedRank);
+            // Strict rule: the target only counts when a capture onto it is really legal.
+            if (hasLegalEnPassantCapture(target)) {
+                key.enPassantTarget(target);
+            }
+        }
+        return key.build();
+    }
+
+    private boolean hasLegalEnPassantCapture(Position target) {
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position from = new Position(file, rank);
+                Piece piece = board.getPiece(from);
+                if (piece != null && piece.getColor() == currentPlayer
+                        && isLegalEnPassant(from, target)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Uses the same checks as a real move, so a capture that exposes the king does not count.
+    private boolean isLegalEnPassant(Position from, Position target) {
+        try {
+            return trialMove(from, target).enPassant;
+        } catch (IllegalMoveException rejected) {
+            return false;
+        }
+    }
+
+    private GameStatus drawRuleStatus() {
+        if (drawRules.isThreefoldRepetition(positions)) {
+            return GameStatus.THREEFOLD_REPETITION;
+        }
+        if (drawRules.isFiftyMoveDraw(moveHistory)) {
+            return GameStatus.FIFTY_MOVE_RULE;
+        }
+        return GameStatus.IN_PROGRESS;
     }
 
     public List<MoveRecord> getMoveHistory() {

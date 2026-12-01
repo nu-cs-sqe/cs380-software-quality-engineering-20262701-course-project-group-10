@@ -280,6 +280,26 @@ public class MessagesTests {
     }
 
     @Test
+    public void M12ResultThreefoldRepetitionIsTranslated() {
+        assertEquals("Draw by threefold repetition.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+        assertEquals("Tablas por triple repetición.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+    }
+
+    @Test
+    public void M12ResultFiftyMoveRuleIsTranslated() {
+        assertEquals("Draw by the fifty-move rule.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+        assertEquals("Tablas por la regla de los cincuenta movimientos.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+    }
+
+    @Test
     public void M13InvalidResultInputsAreRejected() {
         Messages messages = new Messages(Locale.ENGLISH);
         assertThrows(NullPointerException.class,
@@ -298,7 +318,8 @@ public class MessagesTests {
         Messages messages = new Messages(Locale.ENGLISH);
         for (domain.GameStatus status : new domain.GameStatus[] {
                 domain.GameStatus.IN_PROGRESS, domain.GameStatus.STALEMATE,
-                domain.GameStatus.DRAW_AGREED}) {
+                domain.GameStatus.DRAW_AGREED, domain.GameStatus.THREEFOLD_REPETITION,
+                domain.GameStatus.FIFTY_MOVE_RULE}) {
             assertEquals(messages.resultText(status, java.util.Optional.empty()),
                     messages.resultText(status, java.util.Optional.of(domain.Color.WHITE)));
         }
