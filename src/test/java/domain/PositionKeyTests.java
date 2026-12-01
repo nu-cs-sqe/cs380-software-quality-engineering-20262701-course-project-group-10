@@ -83,6 +83,16 @@ public class PositionKeyTests {
         assertNotEquals(knight, bishop);
     }
 
+    // PK07: a White king-side castling right in only one key makes them differ.
+    @Test
+    public void PK07WhiteKingSideRightGivesDifferentKeys() {
+        PositionKey withRight = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE)
+                .castlingRight(Color.WHITE, CastlingSide.KING_SIDE).build();
+        PositionKey without = PositionKey.builder(boardWithKnightOnE4(), Color.WHITE).build();
+
+        assertNotEquals(withRight, without);
+    }
+
     // A fresh board each time, so equal keys cannot come from sharing one board.
     private Board boardWithKnightOnE4() {
         Board board = new Board();
