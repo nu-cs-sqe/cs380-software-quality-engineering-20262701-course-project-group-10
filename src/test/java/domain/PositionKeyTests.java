@@ -3,6 +3,7 @@ package domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -166,6 +167,20 @@ public class PositionKeyTests {
         assertFalse(key.equals(null));
         assertFalse(key.equals("e4"));
         assertTrue(key.equals(key));
+    }
+
+    // PK15: null pointer boundary for every input.
+    @Test
+    public void PK15NullInputsAreRejected() {
+        Board board = boardWithKnightOnE4();
+        PositionKey.Builder builder = PositionKey.builder(board, Color.WHITE);
+
+        assertThrows(NullPointerException.class, () -> PositionKey.builder(null, Color.WHITE));
+        assertThrows(NullPointerException.class, () -> PositionKey.builder(board, null));
+        assertThrows(NullPointerException.class,
+                () -> builder.castlingRight(null, CastlingSide.KING_SIDE));
+        assertThrows(NullPointerException.class, () -> builder.castlingRight(Color.WHITE, null));
+        assertThrows(NullPointerException.class, () -> builder.enPassantTarget(null));
     }
 
     private PositionKey keyWithRight(Color color, CastlingSide side) {
