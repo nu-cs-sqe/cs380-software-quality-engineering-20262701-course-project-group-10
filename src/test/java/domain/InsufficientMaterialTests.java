@@ -47,4 +47,12 @@ public class InsufficientMaterialTests {
         assertMaterial(false, "WHITE KING a1", "WHITE KING b1", "BLACK KING h8");
         assertMaterial(false, "WHITE KING a1", "BLACK KING g8", "BLACK KING h8");
     }
+
+    @Test
+    public void IM02OneBishopForEitherPlayerIsInsufficient() {
+        for (Color color : Color.values()) {
+            assertMaterial(true, "WHITE KING a1", "BLACK KING h8", color + " BISHOP c1");
+            assertMaterial(true, "WHITE KING a1", "BLACK KING h8", color + " BISHOP a8");
+        }
+    }
 }
