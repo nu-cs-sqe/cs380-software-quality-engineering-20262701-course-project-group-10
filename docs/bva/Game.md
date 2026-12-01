@@ -616,7 +616,7 @@ four half-moves that return to the starting position.
 | DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :white_check_mark: |
 | DR06 | Real rules; New Game; two knight shuffles | `THREEFOLD_REPETITION`; no winner (the starting position counts as the first occurrence) | :white_check_mark: |
 | DR07 | Real rules; New Game; g1-f3; Black attempts the illegal e7-e4 (rejected); then g8-f6, f3-g1, f6-g8, g1-f3 | `IN_PROGRESS` (the position after g1-f3 is seen twice; also recording the rejected attempt would make it three) | :white_check_mark: |
-| DR08 | Real rules; hand-built board: White Ke1, Rh1, Black Ke8; cycle Rh1-h2, Ke8-e7, Rh2-h1, Ke7-e8 played twice (8 half-moves) | `IN_PROGRESS` (the first occurrence had castling rights, so the pieces repeat only twice as the same key) | :x: |
+| DR08 | Real rules; hand-built board: White Ke1, Rh1, Black Ke8; cycle Rh1-h2, Ke8-e7, Rh2-h1, Ke7-e8 played twice (8 half-moves) | `IN_PROGRESS` (the first occurrence had castling rights, so the pieces repeat only twice as the same key) | :white_check_mark: |
 | DR09 | Same as DR08, then Rh1-h2, Ke8-e7 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Ke8-e7 has now occurred 3 times with the same rights) | :x: |
 | DR10 | Real rules; hand-built board: White Ke1, Pe2, Ng1, Black Ke8, Pd4, Nb8; e2-e4 (Black can capture en passant on e3), then Nb8-c6, Ng1-f3, Nc6-b8, Nf3-g1 twice (9 half-moves in all) | `IN_PROGRESS` (the position after e2-e4 had an en passant target, so it is not the same key) | :x: |
 | DR11 | Same as DR10, then Nb8-c6 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Nb8-c6 has now occurred 3 times) | :x: |

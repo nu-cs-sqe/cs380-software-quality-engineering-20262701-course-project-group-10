@@ -478,7 +478,20 @@ public class Game {
     }
 
     private PositionKey currentPositionKey() {
-        return PositionKey.builder(board, currentPlayer).build();
+        PositionKey.Builder key = PositionKey.builder(board, currentPlayer);
+        if (whiteKingSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.KING_SIDE);
+        }
+        if (whiteQueenSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.QUEEN_SIDE);
+        }
+        if (blackKingSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.KING_SIDE);
+        }
+        if (blackQueenSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.QUEEN_SIDE);
+        }
+        return key.build();
     }
 
     private GameStatus drawRuleStatus() {
