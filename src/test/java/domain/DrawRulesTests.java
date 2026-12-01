@@ -1,6 +1,7 @@
 package domain;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ public class DrawRulesTests {
     private static final int FIFTY_MOVE_LIMIT = 100;
     private static final int ONE_SHORT_OF_LIMIT = FIFTY_MOVE_LIMIT - 1;
     private static final int ONE_PAST_LIMIT = FIFTY_MOVE_LIMIT + 1;
+    private static final int SHORT_RUN = 5;
     private static final int FILE_E = 4;
     private static final int FILE_F = 5;
     private static final int FILE_G = 6;
@@ -84,6 +86,49 @@ public class DrawRulesTests {
         addQuietMoves(ONE_SHORT_OF_LIMIT);
 
         assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM08: 100 quiet moves after a capture is a draw.
+    @Test
+    public void FM08HundredQuietMovesAfterCaptureIsADraw() {
+        addKnightCapture();
+        addQuietMoves(FIFTY_MOVE_LIMIT);
+
+        assertTrue(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM09: a pawn move as the 100th half-move resets the count instead of reaching it.
+    @Test
+    public void FM09PawnMoveAsHundredthIsNotADraw() {
+        addQuietMoves(ONE_SHORT_OF_LIMIT);
+        addPawnMove();
+
+        assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM10: a capture as the 100th half-move resets the count instead of reaching it.
+    @Test
+    public void FM10CaptureAsHundredthIsNotADraw() {
+        addQuietMoves(ONE_SHORT_OF_LIMIT);
+        addKnightCapture();
+
+        assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM11: an earlier run of 100 that was broken does not count; only the current run does.
+    @Test
+    public void FM11OnlyTheCurrentRunCounts() {
+        addQuietMoves(FIFTY_MOVE_LIMIT);
+        addPawnMove();
+        addQuietMoves(SHORT_RUN);
+
+        assertFalse(rules.isFiftyMoveDraw(history));
+    }
+
+    // FM12: null pointer boundary for the history.
+    @Test
+    public void FM12NullHistoryIsRejected() {
+        assertThrows(NullPointerException.class, () -> rules.isFiftyMoveDraw(null));
     }
 
     private void addKnightCapture() {

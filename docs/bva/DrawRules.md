@@ -52,10 +52,10 @@ All cases build `MoveRecord`s directly with `MoveRecord.builder`, so no board or
 | FM03 | 100 quiet moves | `true` (exact boundary) | :white_check_mark: |
 | FM04 | 101 quiet moves | `true` (past the boundary) | :white_check_mark: |
 | FM05 | One pawn move, then 99 quiet moves | `false` (the run restarts after the pawn move) | :white_check_mark: |
-| FM06 | One pawn move, then 100 quiet moves | `true` | :x: |
-| FM07 | One capture by a knight, then 99 quiet moves | `false` (a capture resets the run) | :x: |
-| FM08 | One capture by a knight, then 100 quiet moves | `true` | :x: |
-| FM09 | 99 quiet moves, then a pawn move as the 100th | `false` (a reset on the newest record) | :x: |
-| FM10 | 99 quiet moves, then a capture by a knight as the 100th | `false` (a reset on the newest record) | :x: |
-| FM11 | 100 quiet moves, then a pawn move, then 5 quiet moves | `false` (only the current run counts) | :x: |
-| FM12 | `null` history | `NullPointerException` | :x: |
+| FM06 | One pawn move, then 100 quiet moves | `true` | :white_check_mark: |
+| FM07 | One capture by a knight, then 99 quiet moves | `false` (a capture resets the run) | :white_check_mark: |
+| FM08 | One capture by a knight, then 100 quiet moves | `true` | :white_check_mark: |
+| FM09 | 99 quiet moves, then a pawn move as the 100th | `false` (a reset on the newest record) | :white_check_mark: |
+| FM10 | 99 quiet moves, then a capture by a knight as the 100th | `false` (a reset on the newest record) | :white_check_mark: |
+| FM11 | 100 quiet moves, then a pawn move, then 5 quiet moves | `false` (only the current run counts) | :white_check_mark: |
+| FM12 | `null` history | `NullPointerException` | :white_check_mark: |
