@@ -81,6 +81,7 @@ Spanish, so that I can begin when I am ready and read the game in my language.
   - The board, turn, and result are unchanged.
 
 ## Out of Scope
-- Threefold repetition, the fifty-move rule, and insufficient material.
+- Insufficient material. (Threefold repetition and the fifty-move rule are
+  automatic draws since issue #74; see `game-rules.md`.)
 - Remembering the language between runs.
 - Languages other than English and Spanish.

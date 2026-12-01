@@ -27,10 +27,10 @@
     <mutatedMethod>isKingSideCastle</mutatedMethod>
     <methodDescription>(Ldomain/Position;Ldomain/Position;)Z</methodDescription>
     <mutator>org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator</mutator>
-    <lineNumber>243</lineNumber>
+    <lineNumber>262</lineNumber>
     <description>changed conditional boundary</description>
     <indexes>7</indexes>
-    <sourceSha256>234c72215c7249984856259f40025078e17df9655236ff7fe7fb13f89f5ff64a</sourceSha256>
+    <sourceSha256>3f2163dfae758a6e32c1854e373d3c73cb36c0917be76459574bc02689dab54e</sourceSha256>
     <reason>Every caller is guarded by a validated two-file king displacement: requireCastlingAllowed runs only for a castling attempt, and history selects the side only when TrialMove.castling is true from that same validated path. Source and destination files cannot be equal, so &gt; and &gt;= remain identical.</reason>
   </mutant>
 </equivalentMutants>

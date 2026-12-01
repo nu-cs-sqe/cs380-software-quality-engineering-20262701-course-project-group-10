@@ -158,8 +158,11 @@ readable.
   `IllegalArgumentException`, so callers and existing tests do not change.
 - **No pending draw offer in `Game`.** Both players share one screen, so the
   GUI can ask and answer in one step.
-- **Threefold repetition, the fifty-move rule, and insufficient material stay
-  out of scope.** They need move history that `Game` does not keep yet.
+- **Threefold repetition and the fifty-move rule are automatic draws (issue
+  #74).** `DrawRules` decides them from the move history and a list of
+  `PositionKey`s that `Game` keeps; see `docs/bva/DrawRules.md`,
+  `docs/bva/PositionKey.md`, and the issue #74 section of `docs/bva/Game.md`.
+  Insufficient material stays out of scope.
 
 ## Integration tests
 Integration tests use real `Game`, `Board`, and `MoveValidator` objects with no
