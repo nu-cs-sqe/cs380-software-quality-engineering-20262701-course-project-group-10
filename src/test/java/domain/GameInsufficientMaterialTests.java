@@ -90,4 +90,28 @@ public class GameInsufficientMaterialTests {
         play("a1", "a2");
         assertMaterialDraw();
     }
+
+    @Test
+    public void IG06RooksQueensAndPawnsKeepTheGamePlayable() {
+        for (String piece : List.of("WHITE ROOK d4", "BLACK ROOK h6", "WHITE QUEEN d3",
+                "BLACK QUEEN f4", "WHITE PAWN h2", "BLACK PAWN h7")) {
+            setUp("WHITE KING a1", "BLACK KING h8", piece);
+            play("a1", "a2");
+            assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+            assertFalse(game.isGameOver());
+        }
+    }
+
+    @Test
+    public void IG06TwoKnightsAndOppositeColorBishopsAreNotAutomaticDraws() {
+        setUp("WHITE KING a1", "WHITE KNIGHT b1", "WHITE KNIGHT g1", "BLACK KING h8");
+        play("a1", "a2");
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        setUp("WHITE KING a1", "WHITE BISHOP c1", "BLACK KING h8", "BLACK BISHOP c8");
+        play("a1", "a2");
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        setUp("WHITE KING a1", "WHITE BISHOP c1", "WHITE KNIGHT g1", "BLACK KING h8");
+        play("a1", "a2");
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
 }
