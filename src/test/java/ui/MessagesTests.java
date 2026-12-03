@@ -451,4 +451,28 @@ public class MessagesTests {
         assertEquals("Historial de jugadas",
                 new Messages(new Locale("es")).get("history.title"));
     }
+
+    @Test
+    public void M20TimeControlPromptIsTranslated() {
+        assertEquals("Choose a time control:",
+                new Messages(Locale.ENGLISH).get("start.timeControl"));
+        assertEquals("Elige un control de tiempo:",
+                new Messages(new Locale("es")).get("start.timeControl"));
+    }
+
+    @Test
+    public void M21TimeControlNamesAreTranslated() {
+        assertEquals("Untimed", new Messages(Locale.ENGLISH).get("timeControl.UNTIMED"));
+        assertEquals("Sin límite de tiempo",
+                new Messages(new Locale("es")).get("timeControl.UNTIMED"));
+        assertEquals("5 minutes", new Messages(Locale.ENGLISH).get("timeControl.FIVE_MINUTES"));
+        assertEquals("5 minutos",
+                new Messages(new Locale("es")).get("timeControl.FIVE_MINUTES"));
+        assertEquals("10 minutes", new Messages(Locale.ENGLISH).get("timeControl.TEN_MINUTES"));
+        assertEquals("10 minutos",
+                new Messages(new Locale("es")).get("timeControl.TEN_MINUTES"));
+        assertEquals("15 minutes", new Messages(Locale.ENGLISH).get("timeControl.FIFTEEN_MINUTES"));
+        assertEquals("15 minutos",
+                new Messages(new Locale("es")).get("timeControl.FIFTEEN_MINUTES"));
+    }
 }

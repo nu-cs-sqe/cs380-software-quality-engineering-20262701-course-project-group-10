@@ -51,6 +51,8 @@ for composed text so translators can reorder names.
 | M17 | two Messages instances for en/es with real game | text changes, game state unchanged | yes |
 | M18 | all promotion piece names, en/es | localized choices; enum names never shown to players | yes |
 | M19 | get history.title, en/es (issue #68) | Move History / Historial de jugadas | yes |
+| M20 | get start.timeControl, en/es (issue #68) | Choose a time control: / Elige un control de tiempo: | no |
+| M21 | get timeControl.UNTIMED, FIVE_MINUTES, TEN_MINUTES, FIFTEEN_MINUTES, en/es (issue #68) | Untimed, 5 minutes, 10 minutes, 15 minutes / Sin límite de tiempo, 5 minutos, 10 minutos, 15 minutos | no |
 
 ## Domain error boundary
 
