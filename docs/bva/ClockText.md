@@ -36,7 +36,7 @@ no-argument constructor has no parameters and is covered by every test.
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| CT01 | 0 | `0:00` | :x: |
+| CT01 | 0 | `0:00` | :white_check_mark: |
 | CT02 | 1 | `0:01` (rounds up) | :x: |
 | CT03 | 999 | `0:01` (just below a whole second) | :x: |
 | CT04 | 1000 | `0:01` (exactly one second) | :x: |
