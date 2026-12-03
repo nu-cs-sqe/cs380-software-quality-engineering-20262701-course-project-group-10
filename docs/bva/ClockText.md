@@ -53,4 +53,4 @@ no-argument constructor has no parameters and is covered by every test.
 | CT15 | 3600000 | `60:00` (one hour, no hours field) | :white_check_mark: |
 | CT16 | -1 | `0:00` | :white_check_mark: |
 | CT17 | `Long.MIN_VALUE` | `0:00` | :white_check_mark: |
-| CT18 | `Long.MAX_VALUE` | `153722867280912:56` (no overflow) | :x: |
+| CT18 | `Long.MAX_VALUE` | `153722867280912:56` (no overflow) | :white_check_mark: |
