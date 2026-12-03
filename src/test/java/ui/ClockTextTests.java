@@ -11,6 +11,7 @@ public class ClockTextTests {
     private static final long ONE_SECOND = 1000;
     private static final long NINE_SECONDS = 9000;
     private static final long TEN_SECONDS = 10000;
+    private static final long ONE_MINUTE = 60000;
 
     private void assertText(String expected, long millis) {
         assertEquals(expected, new ClockText().format(millis));
@@ -49,5 +50,15 @@ public class ClockTextTests {
     @Test
     public void CT07TenSecondsHasTwoDigits() {
         assertText("0:10", TEN_SECONDS);
+    }
+
+    @Test
+    public void CT08LastWholeSecondBelowOneMinute() {
+        assertText("0:59", ONE_MINUTE - ONE_SECOND);
+    }
+
+    @Test
+    public void CT09RoundingUpCarriesIntoTheMinute() {
+        assertText("1:00", ONE_MINUTE - ONE_SECOND + ONE_MILLI);
     }
 }
