@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 /** Unit tests for the numbered move lines. */
 public class MoveListTextTests {
     private static final MoveRecord E4 = move(PieceType.PAWN, Color.WHITE, "e2", "e4").build();
+    private static final MoveRecord E5 = move(PieceType.PAWN, Color.BLACK, "e7", "e5").build();
 
     private static MoveRecord.Builder move(
             PieceType type, Color color, String from, String to) {
@@ -31,5 +32,10 @@ public class MoveListTextTests {
     @Test
     public void ML02SingleMoveHasNoReplyAndNoTrailingSpace() {
         assertEquals(List.of("1. e4"), new MoveListText().lines(List.of(E4)));
+    }
+
+    @Test
+    public void ML03ReplyJoinsTheSameLine() {
+        assertEquals(List.of("1. e4 e5"), new MoveListText().lines(List.of(E4, E5)));
     }
 }

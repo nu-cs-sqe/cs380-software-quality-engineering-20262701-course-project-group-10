@@ -41,7 +41,7 @@ All cases build `MoveRecord`s directly, so no board or `Game` is needed.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | ML01 | Empty history | empty list | :white_check_mark: |
-| ML02 | 1 record: e4 | `1. e4` (no trailing space) | :x: |
+| ML02 | 1 record: e4 | `1. e4` (no trailing space) | :white_check_mark: |
 | ML03 | 2 records: e4, e5 | `1. e4 e5` | :x: |
 | ML04 | 3 records: e4, e5, Nf3 | `1. e4 e5`, `2. Nf3` | :x: |
 | ML05 | 4 records: e4, e5, Nf3, Nc6 | `1. e4 e5`, `2. Nf3 Nc6` | :x: |
