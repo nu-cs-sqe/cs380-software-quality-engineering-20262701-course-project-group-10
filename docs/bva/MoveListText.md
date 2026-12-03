@@ -43,7 +43,7 @@ All cases build `MoveRecord`s directly, so no board or `Game` is needed.
 | ML01 | Empty history | empty list | :white_check_mark: |
 | ML02 | 1 record: e4 | `1. e4` (no trailing space) | :white_check_mark: |
 | ML03 | 2 records: e4, e5 | `1. e4 e5` | :white_check_mark: |
-| ML04 | 3 records: e4, e5, Nf3 | `1. e4 e5`, `2. Nf3` | :x: |
+| ML04 | 3 records: e4, e5, Nf3 | `1. e4 e5`, `2. Nf3` | :white_check_mark: |
 | ML05 | 4 records: e4, e5, Nf3, Nc6 | `1. e4 e5`, `2. Nf3 Nc6` | :x: |
 | ML06 | 18 records | 9 lines; the last starts with `9. ` and has two moves | :x: |
 | ML07 | 19 records | 10 lines; the last starts with `10. ` and has one move | :x: |

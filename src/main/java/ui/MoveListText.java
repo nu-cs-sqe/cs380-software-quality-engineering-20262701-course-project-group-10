@@ -14,7 +14,7 @@ public class MoveListText {
     public List<String> lines(List<MoveRecord> history) {
         List<String> lines = new ArrayList<>();
         for (int white = 0; white < history.size(); white += MOVES_PER_LINE) {
-            String line = "1. " + formatter.format(history.get(white));
+            String line = (lines.size() + 1) + ". " + formatter.format(history.get(white));
             int black = white + 1;
             if (black < history.size()) {
                 line += " " + formatter.format(history.get(black));
