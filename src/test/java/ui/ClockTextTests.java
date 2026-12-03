@@ -9,6 +9,8 @@ public class ClockTextTests {
     private static final long NO_TIME = 0;
     private static final long ONE_MILLI = 1;
     private static final long ONE_SECOND = 1000;
+    private static final long NINE_SECONDS = 9000;
+    private static final long TEN_SECONDS = 10000;
 
     private void assertText(String expected, long millis) {
         assertEquals(expected, new ClockText().format(millis));
@@ -37,5 +39,15 @@ public class ClockTextTests {
     @Test
     public void CT05JustPastOneSecondRoundsUpToTwo() {
         assertText("0:02", ONE_SECOND + ONE_MILLI);
+    }
+
+    @Test
+    public void CT06NineSecondsHasALeadingZero() {
+        assertText("0:09", NINE_SECONDS);
+    }
+
+    @Test
+    public void CT07TenSecondsHasTwoDigits() {
+        assertText("0:10", TEN_SECONDS);
     }
 }
