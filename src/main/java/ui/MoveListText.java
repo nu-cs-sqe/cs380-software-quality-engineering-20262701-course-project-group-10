@@ -7,12 +7,19 @@ import java.util.List;
 
 /** Builds the numbered lines of the move history panel. */
 public class MoveListText {
+    private static final int MOVES_PER_LINE = 2;
+
     private final NotationFormatter formatter = new NotationFormatter();
 
     public List<String> lines(List<MoveRecord> history) {
         List<String> lines = new ArrayList<>();
-        for (MoveRecord move : history) {
-            lines.add("1. " + formatter.format(move));
+        for (int white = 0; white < history.size(); white += MOVES_PER_LINE) {
+            String line = "1. " + formatter.format(history.get(white));
+            int black = white + 1;
+            if (black < history.size()) {
+                line += " " + formatter.format(history.get(black));
+            }
+            lines.add(line);
         }
         return lines;
     }
