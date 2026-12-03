@@ -41,8 +41,8 @@ no-argument constructor has no parameters and is covered by every test.
 | CT03 | 999 | `0:01` (just below a whole second) | :white_check_mark: |
 | CT04 | 1000 | `0:01` (exactly one second) | :white_check_mark: |
 | CT05 | 1001 | `0:02` (just past one second) | :white_check_mark: |
-| CT06 | 9000 | `0:09` (last one-digit second) | :x: |
-| CT07 | 10000 | `0:10` (first two-digit second) | :x: |
+| CT06 | 9000 | `0:09` (last one-digit second) | :white_check_mark: |
+| CT07 | 10000 | `0:10` (first two-digit second) | :white_check_mark: |
 | CT08 | 59000 | `0:59` (last whole second below a minute) | :x: |
 | CT09 | 59001 | `1:00` (rounding carries into the minute) | :x: |
 | CT10 | 60000 | `1:00` (exactly one minute) | :x: |
