@@ -50,6 +50,7 @@ for composed text so translators can reorder names.
 | M16 | languageOptions | en/English and es/Español; sorted and unmodifiable | yes |
 | M17 | two Messages instances for en/es with real game | text changes, game state unchanged | yes |
 | M18 | all promotion piece names, en/es | localized choices; enum names never shown to players | yes |
+| M19 | get history.title, en/es (issue #68) | Move History / Historial de jugadas | no |
 
 ## Domain error boundary
 

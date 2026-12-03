@@ -444,4 +444,11 @@ public class MessagesTests {
             }
         }
     }
+
+    @Test
+    public void M19HistoryTitleIsTranslated() {
+        assertEquals("Move History", new Messages(Locale.ENGLISH).get("history.title"));
+        assertEquals("Historial de jugadas",
+                new Messages(new Locale("es")).get("history.title"));
+    }
 }
