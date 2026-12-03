@@ -475,4 +475,11 @@ public class MessagesTests {
         assertEquals("15 minutos",
                 new Messages(new Locale("es")).get("timeControl.FIFTEEN_MINUTES"));
     }
+
+    @Test
+    public void M22TimeoutResultPatternIsTranslated() {
+        assertEquals("{0} wins on time.", new Messages(Locale.ENGLISH).get("result.TIMEOUT"));
+        assertEquals("{0} ganan por tiempo.",
+                new Messages(new Locale("es")).get("result.TIMEOUT"));
+    }
 }
