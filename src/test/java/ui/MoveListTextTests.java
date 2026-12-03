@@ -1,6 +1,7 @@
 package ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import domain.CastlingSide;
 import domain.Color;
@@ -9,6 +10,7 @@ import domain.Piece;
 import domain.PieceType;
 import domain.Position;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -95,5 +97,17 @@ public class MoveListTextTests {
 
         assertEquals(List.of("1. O-O Qh4#"),
                 new MoveListText().lines(List.of(castle, mate)));
+    }
+
+    @Test
+    public void ML09NullHistoryIsRejected() {
+        assertThrows(NullPointerException.class, () -> new MoveListText().lines(null));
+    }
+
+    @Test
+    public void ML10NullRecordIsRejected() {
+        List<MoveRecord> history = Collections.singletonList(null);
+
+        assertThrows(NullPointerException.class, () -> new MoveListText().lines(history));
     }
 }

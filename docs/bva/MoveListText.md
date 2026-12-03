@@ -48,5 +48,5 @@ All cases build `MoveRecord`s directly, so no board or `Game` is needed.
 | ML06 | 18 records | 9 lines; the last starts with `9. ` and has two moves | :white_check_mark: |
 | ML07 | 19 records | 10 lines; the last starts with `10. ` and has one move | :white_check_mark: |
 | ML08 | 2 records: king-side castling, then a queen move to h4 with checkmate | `1. O-O Qh4#` | :white_check_mark: |
-| ML09 | `null` history | `NullPointerException` | :x: |
-| ML10 | A list whose only record is `null` | `NullPointerException` | :x: |
+| ML09 | `null` history | `NullPointerException` | :white_check_mark: |
+| ML10 | A list whose only record is `null` | `NullPointerException` | :white_check_mark: |
