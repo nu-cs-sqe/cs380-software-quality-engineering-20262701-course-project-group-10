@@ -104,4 +104,9 @@ public class ClockTextTests {
     public void CT17SmallestValueShowsZero() {
         assertText("0:00", Long.MIN_VALUE);
     }
+
+    @Test
+    public void CT18LargestValueDoesNotOverflow() {
+        assertText("153722867280912:56", Long.MAX_VALUE);
+    }
 }
