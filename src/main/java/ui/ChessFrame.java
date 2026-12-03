@@ -5,6 +5,7 @@ import domain.MoveError;
 import domain.PieceType;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +17,14 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButtonMenuItem;
+import javax.swing.JScrollPane;
 
 /** Displays language selection, the chessboard, and localized game controls. */
 public class ChessFrame extends JFrame {
@@ -29,6 +32,7 @@ public class ChessFrame extends JFrame {
     private static final int START_PADDING = 60;
     private static final int START_GAP = 12;
     private static final int START_ROWS = 3;
+    private static final int HISTORY_WIDTH = 200;
     private static final PieceType[] PROMOTIONS = {
             PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT
     };
@@ -39,6 +43,9 @@ public class ChessFrame extends JFrame {
     private final List<Locale> locales = new ArrayList<>(languages.keySet());
     private final JPanel screens = new JPanel(new CardLayout());
     private final JLabel turnLabel = new JLabel();
+    private final JLabel historyTitle = new JLabel();
+    private final JList<String> historyList = new JList<>();
+    private final MoveListText moveListText = new MoveListText();
     private final JLabel languagePrompt = new JLabel();
     private final JButton startButton = new JButton();
     private final JComboBox<String> languageChoice =
@@ -49,6 +56,7 @@ public class ChessFrame extends JFrame {
     private final JMenuItem resignItem = new JMenuItem();
     private final JMenuItem offerDrawItem = new JMenuItem();
     private Messages messages = new Messages(Locale.ENGLISH);
+    private List<String> historyLines = List.of();
     private boolean started;
 
     public ChessFrame(Game game) {
@@ -61,6 +69,7 @@ public class ChessFrame extends JFrame {
         JPanel boardScreen = new JPanel(new BorderLayout());
         boardScreen.add(turnLabel, BorderLayout.NORTH);
         boardScreen.add(boardPanel, BorderLayout.CENTER);
+        boardScreen.add(createHistoryPanel(), BorderLayout.EAST);
         screens.add(createStartPanel(), "start");
         screens.add(boardScreen, "board");
         setJMenuBar(createMenuBar());
@@ -80,6 +89,16 @@ public class ChessFrame extends JFrame {
         panel.add(startButton);
         languageChoice.addActionListener(event -> changeLanguage());
         startButton.addActionListener(event -> startGame());
+        return panel;
+    }
+
+    private JPanel createHistoryPanel() {
+        historyTitle.setBorder(BorderFactory.createEmptyBorder(
+                LABEL_PADDING, LABEL_PADDING, LABEL_PADDING, LABEL_PADDING));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(HISTORY_WIDTH, 0));
+        panel.add(historyTitle, BorderLayout.NORTH);
+        panel.add(new JScrollPane(historyList), BorderLayout.CENTER);
         return panel;
     }
 
@@ -122,6 +141,7 @@ public class ChessFrame extends JFrame {
         offerDrawItem.setText(messages.get("menu.offerDraw"));
         offerDrawItem.setEnabled(playing);
         languageMenu.setText(messages.get("menu.language"));
+        historyTitle.setText(messages.get("history.title"));
         languagePrompt.setText(messages.get("start.language"));
         startButton.setText(messages.get("start.button"));
         turnLabel.setText(messages.turnText(game.getCurrentPlayer(),
@@ -137,15 +157,27 @@ public class ChessFrame extends JFrame {
         boardPanel.clearSelection();
         ((CardLayout) screens.getLayout()).show(screens, "board");
         refreshTexts();
+        refreshHistory();
     }
 
     private void refreshGameState() {
         refreshTexts();
+        refreshHistory();
         if (game.isGameOver()) {
             // Resign and draws end the game without a click, so drop any highlight now.
             boardPanel.clearSelection();
             showMessage(messages.resultText(game.getStatus(), game.getWinner()),
                     messages.get("result.title"), JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    // Clicks that make no move leave the list alone, so they never undo the player's scrolling.
+    private void refreshHistory() {
+        List<String> lines = moveListText.lines(game.getMoveHistory());
+        if (!lines.equals(historyLines)) {
+            historyLines = lines;
+            historyList.setListData(lines.toArray(new String[0]));
+            historyList.ensureIndexIsVisible(lines.size() - 1);
         }
     }
 
