@@ -12,6 +12,9 @@ public class ClockTextTests {
     private static final long NINE_SECONDS = 9000;
     private static final long TEN_SECONDS = 10000;
     private static final long ONE_MINUTE = 60000;
+    private static final long TEN_MINUTES = 600000;
+    private static final long FIFTEEN_MINUTES = 900000;
+    private static final long ONE_HOUR = 3600000;
 
     private void assertText(String expected, long millis) {
         assertEquals(expected, new ClockText().format(millis));
@@ -60,5 +63,45 @@ public class ClockTextTests {
     @Test
     public void CT09RoundingUpCarriesIntoTheMinute() {
         assertText("1:00", ONE_MINUTE - ONE_SECOND + ONE_MILLI);
+    }
+
+    @Test
+    public void CT10ExactlyOneMinute() {
+        assertText("1:00", ONE_MINUTE);
+    }
+
+    @Test
+    public void CT11JustPastOneMinuteRoundsUp() {
+        assertText("1:01", ONE_MINUTE + ONE_MILLI);
+    }
+
+    @Test
+    public void CT12LastWholeSecondBelowTenMinutes() {
+        assertText("9:59", TEN_MINUTES - ONE_SECOND);
+    }
+
+    @Test
+    public void CT13RoundingUpGivesTwoDigitMinutes() {
+        assertText("10:00", TEN_MINUTES - ONE_SECOND + ONE_MILLI);
+    }
+
+    @Test
+    public void CT14LongestTimeControl() {
+        assertText("15:00", FIFTEEN_MINUTES);
+    }
+
+    @Test
+    public void CT15OneHourHasNoHoursField() {
+        assertText("60:00", ONE_HOUR);
+    }
+
+    @Test
+    public void CT16JustBelowZeroShowsZero() {
+        assertText("0:00", -ONE_MILLI);
+    }
+
+    @Test
+    public void CT17SmallestValueShowsZero() {
+        assertText("0:00", Long.MIN_VALUE);
     }
 }

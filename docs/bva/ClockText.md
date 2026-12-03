@@ -45,12 +45,12 @@ no-argument constructor has no parameters and is covered by every test.
 | CT07 | 10000 | `0:10` (first two-digit second) | :white_check_mark: |
 | CT08 | 59000 | `0:59` (last whole second below a minute) | :white_check_mark: |
 | CT09 | 59001 | `1:00` (rounding carries into the minute) | :white_check_mark: |
-| CT10 | 60000 | `1:00` (exactly one minute) | :x: |
-| CT11 | 60001 | `1:01` | :x: |
-| CT12 | 599000 | `9:59` (last one-digit minute) | :x: |
-| CT13 | 599001 | `10:00` (first two-digit minute) | :x: |
-| CT14 | 900000 | `15:00` (longest time control) | :x: |
-| CT15 | 3600000 | `60:00` (one hour, no hours field) | :x: |
-| CT16 | -1 | `0:00` | :x: |
+| CT10 | 60000 | `1:00` (exactly one minute) | :white_check_mark: |
+| CT11 | 60001 | `1:01` | :white_check_mark: |
+| CT12 | 599000 | `9:59` (last one-digit minute) | :white_check_mark: |
+| CT13 | 599001 | `10:00` (first two-digit minute) | :white_check_mark: |
+| CT14 | 900000 | `15:00` (longest time control) | :white_check_mark: |
+| CT15 | 3600000 | `60:00` (one hour, no hours field) | :white_check_mark: |
+| CT16 | -1 | `0:00` | :white_check_mark: |
 | CT17 | `Long.MIN_VALUE` | `0:00` | :x: |
 | CT18 | `Long.MAX_VALUE` | `153722867280912:56` (no overflow) | :x: |
