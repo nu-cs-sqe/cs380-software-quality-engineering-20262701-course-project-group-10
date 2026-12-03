@@ -53,7 +53,7 @@ for composed text so translators can reorder names.
 | M19 | get history.title, en/es (issue #68) | Move History / Historial de jugadas | yes |
 | M20 | get start.timeControl, en/es (issue #68) | Choose a time control: / Elige un control de tiempo: | yes |
 | M21 | get timeControl.UNTIMED, FIVE_MINUTES, TEN_MINUTES, FIFTEEN_MINUTES, en/es (issue #68) | Untimed, 5 minutes, 10 minutes, 15 minutes / Sin límite de tiempo, 5 minutos, 10 minutos, 15 minutos | yes |
-| M22 | get result.TIMEOUT, en/es (issue #68) | {0} wins on time. / {0} ganan por tiempo. | no |
+| M22 | get result.TIMEOUT, en/es (issue #68) | {0} wins on time. / {0} ganan por tiempo. | yes |
 
 ## Domain error boundary
 

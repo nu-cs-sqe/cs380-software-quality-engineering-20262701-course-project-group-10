@@ -19,9 +19,10 @@ public class MoveListText {
             String line = (lines.size() + 1) + ". " + formatter.format(history.get(white));
             int black = white + 1;
             if (black < history.size()) {
-                line += " " + formatter.format(history.get(black));
+                lines.add(line + " " + formatter.format(history.get(black)));
+            } else {
+                lines.add(line);
             }
-            lines.add(line);
         }
         return lines;
     }
