@@ -8,7 +8,8 @@ public class ClockText {
     private static final long SECONDS_PER_MINUTE = 60;
 
     public String format(long millis) {
-        long seconds = (millis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND;
+        long left = Math.max(0, millis);
+        long seconds = (left + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND;
         return String.format(Locale.ROOT, "%d:%02d",
                 seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
     }
