@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 public class ChessClockTests {
     private static final long NO_TIME = 0;
+    private static final long FIVE_MINUTES = 300000;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
@@ -33,5 +34,19 @@ public class ChessClockTests {
     @Test
     public void CK02NullTimeSourceIsRejected() {
         assertThrows(NullPointerException.class, () -> new ChessClock(null));
+    }
+
+    @Test
+    public void CK03ResetGivesBothPlayersTheStartingTime() {
+        ChessClock clock = newClock();
+
+        clock.reset(TimeControl.FIVE_MINUTES);
+
+        assertSame(TimeControl.FIVE_MINUTES, clock.getTimeControl());
+        assertTrue(clock.getRunning().isEmpty());
+        for (Color player : Color.values()) {
+            assertEquals(FIVE_MINUTES, clock.getRemainingMillis(player));
+            assertFalse(clock.hasRunOut(player));
+        }
     }
 }
