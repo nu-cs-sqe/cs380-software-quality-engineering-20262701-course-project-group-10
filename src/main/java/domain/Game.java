@@ -66,7 +66,9 @@ public class Game {
     }
 
 
+    // New Game keeps the time control the players chose.
     public void startNewGame() {
+        clock.reset(clock.getTimeControl());
         board.setUpStartingPosition();
         moveHistory.clear();
         positions.clear();
@@ -84,8 +86,8 @@ public class Game {
     }
 
     public void startNewGame(TimeControl control) {
-        startNewGame();
         clock.reset(control);
+        startNewGame();
     }
 
     public void makeMove(Position from, Position to) {
