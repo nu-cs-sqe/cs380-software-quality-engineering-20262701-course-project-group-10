@@ -237,4 +237,13 @@ public class ChessClockTests {
 
         assertEquals(FIVE_MINUTES, clock.getRemainingMillis(Color.WHITE));
     }
+
+    @Test
+    public void CK18NullPlayerIsRejected() {
+        ChessClock clock = fiveMinuteClock();
+
+        assertThrows(NullPointerException.class, () -> clock.start(null));
+        assertThrows(NullPointerException.class, () -> clock.getRemainingMillis(null));
+        assertThrows(NullPointerException.class, () -> clock.hasRunOut(null));
+    }
 }
