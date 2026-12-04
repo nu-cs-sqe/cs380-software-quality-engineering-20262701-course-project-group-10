@@ -129,4 +129,23 @@ public class GameClockTests {
 
         assertClocksStopped();
     }
+
+    @Test
+    public void GK08StalemateStopsTheClocks() {
+        setUpTimedBoard("WHITE KING c6", "WHITE QUEEN b5", "BLACK KING a8");
+        move("b5", "b6");
+        assertSame(GameStatus.STALEMATE, game.getStatus());
+
+        assertClocksStopped();
+    }
+
+    @Test
+    public void GK09ResignationStopsTheClocks() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+
+        game.resign(Color.BLACK);
+
+        assertClocksStopped();
+    }
 }
