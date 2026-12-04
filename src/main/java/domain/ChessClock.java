@@ -25,11 +25,14 @@ public class ChessClock {
     }
 
     public void start(Color player) {
-        if (running != null) {
-            totals.put(running, getRemainingMillis(running));
-        }
+        saveRunningTime();
         running = player;
         runningSince = nowMillis.getAsLong();
+    }
+
+    public void stop() {
+        saveRunningTime();
+        running = null;
     }
 
     public TimeControl getTimeControl() {
@@ -50,6 +53,13 @@ public class ChessClock {
 
     public boolean hasRunOut(Color player) {
         return false;
+    }
+
+    // Takes the running player's time so far off their total, before the clock changes.
+    private void saveRunningTime() {
+        if (running != null) {
+            totals.put(running, getRemainingMillis(running));
+        }
     }
 
     private void fillTotals() {

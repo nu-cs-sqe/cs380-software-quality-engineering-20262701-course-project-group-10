@@ -50,7 +50,7 @@ test moves its fake time source forward.
 | CK05 | `reset(null)` | `NullPointerException` | :white_check_mark: |
 | CK06 | `start(WHITE)`, advance 1000 | White 299000, Black 300000; running White | :white_check_mark: |
 | CK07 | `start(WHITE)`, advance 1000, `start(BLACK)`, advance 2000 | White 299000, Black 298000; running Black | :white_check_mark: |
-| CK08 | `start(WHITE)`, advance 1000, `stop()`, advance 5000 | White 299000; nothing running | :x: |
+| CK08 | `start(WHITE)`, advance 1000, `stop()`, advance 5000 | White 299000; nothing running | :white_check_mark: |
 | CK09 | `stop()` with nothing running | both still 300000; nothing running | :x: |
 | CK10 | `start(WHITE)`, advance 1000, `start(WHITE)`, advance 1000 | White 298000 (restarting loses no time) | :x: |
 | CK11 | `start(WHITE)`, advance 299999 | White 1; White has not run out | :x: |
