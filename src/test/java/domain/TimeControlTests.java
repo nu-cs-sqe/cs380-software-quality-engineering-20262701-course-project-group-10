@@ -1,5 +1,6 @@
 package domain;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,5 +43,13 @@ public class TimeControlTests {
     @Test
     public void TC06UntimedHasNoStartingTime() {
         assertThrows(IllegalStateException.class, TimeControl.UNTIMED::getStartingMillis);
+    }
+
+    @Test
+    public void TC07UntimedComesFirstThenShortestToLongest() {
+        assertArrayEquals(new TimeControl[] {
+            TimeControl.UNTIMED, TimeControl.FIVE_MINUTES,
+            TimeControl.TEN_MINUTES, TimeControl.FIFTEEN_MINUTES
+        }, TimeControl.values());
     }
 }

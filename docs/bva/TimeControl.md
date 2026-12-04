@@ -34,10 +34,10 @@ the cases themselves.
 | TC03 | `FIVE_MINUTES` | 300000 | :white_check_mark: |
 | TC04 | `TEN_MINUTES` | 600000 | :white_check_mark: |
 | TC05 | `FIFTEEN_MINUTES` | 900000 | :white_check_mark: |
-| TC06 | `UNTIMED` | `IllegalStateException` | :x: |
+| TC06 | `UNTIMED` | `IllegalStateException` | :white_check_mark: |
 
 ## Method under test: `values()`
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| TC07 | all values | `UNTIMED`, `FIVE_MINUTES`, `TEN_MINUTES`, `FIFTEEN_MINUTES`, in that order | :x: |
+| TC07 | all values | `UNTIMED`, `FIVE_MINUTES`, `TEN_MINUTES`, `FIFTEEN_MINUTES`, in that order | :white_check_mark: |
