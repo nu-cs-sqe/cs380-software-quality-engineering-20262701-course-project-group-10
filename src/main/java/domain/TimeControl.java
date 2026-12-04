@@ -17,12 +17,14 @@ public enum TimeControl {
 
     public long getStartingMillis() {
         switch (this) {
+            case FIVE_MINUTES:
+                return FIVE_MINUTES_MILLIS;
             case TEN_MINUTES:
                 return TEN_MINUTES_MILLIS;
             case FIFTEEN_MINUTES:
                 return FIFTEEN_MINUTES_MILLIS;
             default:
-                return FIVE_MINUTES_MILLIS;
+                throw new IllegalStateException("An untimed game has no starting time");
         }
     }
 }
