@@ -33,6 +33,7 @@ public class Game {
     private final List<PositionKey> positions = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
     private final DrawRules drawRules;
+    private final ChessClock clock;
     private Color currentPlayer;
     private Piece lastMovedPiece;
     private Position lastMoveFrom;
@@ -48,9 +49,18 @@ public class Game {
         this(board, new DrawRules());
     }
 
+    public Game(Board board, ChessClock clock) {
+        this(board, clock, new DrawRules());
+    }
+
     // Package-private so tests can replace the draw rules with a mock.
     Game(Board board, DrawRules drawRules) {
+        this(board, new ChessClock(System::currentTimeMillis), drawRules);
+    }
+
+    private Game(Board board, ChessClock clock, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
+        this.clock = clock;
         this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
@@ -71,6 +81,11 @@ public class Game {
         lastMovedPiece = null;
         lastMoveFrom = null;
         lastMoveTo = null;
+    }
+
+    public void startNewGame(TimeControl control) {
+        startNewGame();
+        clock.reset(control);
     }
 
     public void makeMove(Position from, Position to) {
@@ -542,6 +557,14 @@ public class Game {
             return GameStatus.FIFTY_MOVE_RULE;
         }
         return GameStatus.IN_PROGRESS;
+    }
+
+    public TimeControl getTimeControl() {
+        return clock.getTimeControl();
+    }
+
+    public long getRemainingMillis(Color player) {
+        return clock.getRemainingMillis(player);
     }
 
     public List<MoveRecord> getMoveHistory() {
