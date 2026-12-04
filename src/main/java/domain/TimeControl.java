@@ -7,7 +7,13 @@ public enum TimeControl {
     TEN_MINUTES,
     FIFTEEN_MINUTES;
 
+    private static final long FIVE_MINUTES_MILLIS = 300000;
+
     public boolean isTimed() {
         return this != UNTIMED;
+    }
+
+    public long getStartingMillis() {
+        return FIVE_MINUTES_MILLIS;
     }
 }
