@@ -47,7 +47,9 @@ public class ChessClock {
     public long getRemainingMillis(Color player) {
         long total = totals.get(player);
         if (player == running) {
-            return Math.max(0, total - (nowMillis.getAsLong() - runningSince));
+            // A clock set back by the computer counts as no time passing.
+            long elapsed = Math.max(0, nowMillis.getAsLong() - runningSince);
+            return Math.max(0, total - elapsed);
         }
         return total;
     }
