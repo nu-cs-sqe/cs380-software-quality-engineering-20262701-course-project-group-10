@@ -173,4 +173,15 @@ public class ChessClockTests {
         assertTrue(clock.hasRunOut(Color.WHITE));
         assertFalse(clock.hasRunOut(Color.BLACK));
     }
+
+    @Test
+    public void CK13PastTheLimitNeverGoesBelowZero() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += FIVE_MINUTES + ONE_MILLI;
+
+        assertEquals(NO_TIME, clock.getRemainingMillis(Color.WHITE));
+        assertTrue(clock.hasRunOut(Color.WHITE));
+    }
 }
