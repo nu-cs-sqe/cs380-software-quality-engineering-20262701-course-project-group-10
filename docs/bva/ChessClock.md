@@ -51,9 +51,9 @@ test moves its fake time source forward.
 | CK06 | `start(WHITE)`, advance 1000 | White 299000, Black 300000; running White | :white_check_mark: |
 | CK07 | `start(WHITE)`, advance 1000, `start(BLACK)`, advance 2000 | White 299000, Black 298000; running Black | :white_check_mark: |
 | CK08 | `start(WHITE)`, advance 1000, `stop()`, advance 5000 | White 299000; nothing running | :white_check_mark: |
-| CK09 | `stop()` with nothing running | both still 300000; nothing running | :x: |
-| CK10 | `start(WHITE)`, advance 1000, `start(WHITE)`, advance 1000 | White 298000 (restarting loses no time) | :x: |
-| CK11 | `start(WHITE)`, advance 299999 | White 1; White has not run out | :x: |
+| CK09 | `stop()` with nothing running | both still 300000; nothing running | :white_check_mark: |
+| CK10 | `start(WHITE)`, advance 1000, `start(WHITE)`, advance 1000 | White 298000 (restarting loses no time) | :white_check_mark: |
+| CK11 | `start(WHITE)`, advance 299999 | White 1; White has not run out | :white_check_mark: |
 | CK12 | `start(WHITE)`, advance 300000 | White 0; White has run out; Black has not | :x: |
 | CK13 | `start(WHITE)`, advance 300001 | White 0 (never below 0); White has run out | :x: |
 | CK14 | `start(WHITE)`, advance 299999, `start(BLACK)`, advance 300000 | White stays 1 and has not run out; Black has run out | :x: |

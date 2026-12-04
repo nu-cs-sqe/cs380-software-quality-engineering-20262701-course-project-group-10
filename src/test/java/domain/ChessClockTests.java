@@ -17,6 +17,7 @@ public class ChessClockTests {
     private static final long ONE_SECOND = 1000;
     private static final long TWO_SECONDS = 2000;
     private static final long FIVE_SECONDS = 5000;
+    private static final long ONE_MILLI = 1;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
@@ -123,5 +124,53 @@ public class ChessClockTests {
 
         assertEquals(FIVE_MINUTES - ONE_SECOND, clock.getRemainingMillis(Color.WHITE));
         assertTrue(clock.getRunning().isEmpty());
+    }
+
+    @Test
+    public void CK09StopWithNothingRunningChangesNothing() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.stop();
+        now += ONE_SECOND;
+
+        for (Color player : Color.values()) {
+            assertEquals(FIVE_MINUTES, clock.getRemainingMillis(player));
+        }
+        assertTrue(clock.getRunning().isEmpty());
+    }
+
+    @Test
+    public void CK10RestartingTheRunningSideLosesNoTime() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += ONE_SECOND;
+        clock.start(Color.WHITE);
+        now += ONE_SECOND;
+
+        assertEquals(FIVE_MINUTES - TWO_SECONDS, clock.getRemainingMillis(Color.WHITE));
+    }
+
+    @Test
+    public void CK11OneMillisecondLeftHasNotRunOut() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += FIVE_MINUTES - ONE_MILLI;
+
+        assertEquals(ONE_MILLI, clock.getRemainingMillis(Color.WHITE));
+        assertFalse(clock.hasRunOut(Color.WHITE));
+    }
+
+    @Test
+    public void CK12ExactlyAtTheLimitHasRunOut() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += FIVE_MINUTES;
+
+        assertEquals(NO_TIME, clock.getRemainingMillis(Color.WHITE));
+        assertTrue(clock.hasRunOut(Color.WHITE));
+        assertFalse(clock.hasRunOut(Color.BLACK));
     }
 }
