@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 public class TimeControlTests {
     private static final long FIVE_MINUTES_MILLIS = 300000;
     private static final long TEN_MINUTES_MILLIS = 600000;
+    private static final long FIFTEEN_MINUTES_MILLIS = 900000;
 
     @Test
     public void TC01UntimedIsNotTimed() {
@@ -30,5 +31,10 @@ public class TimeControlTests {
     @Test
     public void TC04TenMinutesStartsAtSixHundredThousandMillis() {
         assertEquals(TEN_MINUTES_MILLIS, TimeControl.TEN_MINUTES.getStartingMillis());
+    }
+
+    @Test
+    public void TC05FifteenMinutesStartsAtNineHundredThousandMillis() {
+        assertEquals(FIFTEEN_MINUTES_MILLIS, TimeControl.FIFTEEN_MINUTES.getStartingMillis());
     }
 }
