@@ -13,7 +13,7 @@ import domain.PieceType;
 import domain.Position;
 import org.junit.jupiter.api.Test;
 
-/** Tests promotion choices in board click handling. */
+
 public class BoardPromotionTests {
 
     @Test
