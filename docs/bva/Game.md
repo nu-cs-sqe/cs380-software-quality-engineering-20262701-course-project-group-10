@@ -703,7 +703,7 @@ unless the row says otherwise.
 | GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :white_check_mark: |
 | GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :white_check_mark: |
 | GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
-| GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :x: |
+| GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :white_check_mark: |
 | GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :x: |
 | GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :x: |
 | GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :x: |

@@ -443,6 +443,7 @@ public class Game {
         }
         status = GameStatus.RESIGNED;
         winner = opponent();
+        clock.stop();
     }
 
     public void agreeDraw() {
