@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 
 public class GameClockTests {
     private static final long FIVE_MINUTES = 300000;
+    private static final long TEN_MINUTES = 600000;
+    private static final long NO_TIME = 0;
     private static final long ONE_SECOND = 1000;
     private static final long TWO_SECONDS = 2000;
 
@@ -186,5 +188,34 @@ public class GameClockTests {
         for (Color player : Color.values()) {
             assertEquals(FIVE_MINUTES, game.getRemainingMillis(player));
         }
+    }
+
+    @Test
+    public void GK13NewGameWithAnotherControlUsesIt() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+
+        game.startNewGame(TimeControl.TEN_MINUTES);
+
+        assertSame(TimeControl.TEN_MINUTES, game.getTimeControl());
+        for (Color player : Color.values()) {
+            assertEquals(TEN_MINUTES, game.getRemainingMillis(player));
+        }
+    }
+
+    @Test
+    public void GK14GameWithoutAClockIsUntimed() {
+        Game untimed = new Game(new Board());
+
+        assertSame(TimeControl.UNTIMED, untimed.getTimeControl());
+        for (Color player : Color.values()) {
+            assertEquals(NO_TIME, untimed.getRemainingMillis(player));
+        }
+    }
+
+    @Test
+    public void GK15NullInputsAreRejected() {
+        assertThrows(NullPointerException.class, () -> new Game(new Board(), (ChessClock) null));
+        assertThrows(NullPointerException.class, () -> game.startNewGame(null));
+        assertThrows(NullPointerException.class, () -> game.getRemainingMillis(null));
     }
 }
