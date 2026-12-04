@@ -158,4 +158,33 @@ public class GameClockTests {
 
         assertClocksStopped();
     }
+
+    @Test
+    public void GK11ThreefoldRepetitionStopsTheClocks() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        for (int shuffle = 0; shuffle < 2; shuffle++) {
+            move("g1", "f3");
+            move("g8", "f6");
+            move("f3", "g1");
+            move("f6", "g8");
+        }
+        assertSame(GameStatus.THREEFOLD_REPETITION, game.getStatus());
+
+        assertClocksStopped();
+    }
+
+    @Test
+    public void GK12NewGameKeepsTheTimeControlAndRefillsTheClocks() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += ONE_SECOND;
+
+        game.startNewGame();
+        now += ONE_SECOND;
+
+        assertSame(TimeControl.FIVE_MINUTES, game.getTimeControl());
+        for (Color player : Color.values()) {
+            assertEquals(FIVE_MINUTES, game.getRemainingMillis(player));
+        }
+    }
 }

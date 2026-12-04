@@ -705,7 +705,7 @@ unless the row says otherwise.
 | GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
 | GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :white_check_mark: |
 | GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :white_check_mark: |
-| GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :x: |
+| GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
 | GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :x: |
 | GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :x: |
 | GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :x: |
