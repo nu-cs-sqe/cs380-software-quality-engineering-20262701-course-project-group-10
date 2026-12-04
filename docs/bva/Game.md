@@ -709,4 +709,4 @@ unless the row says otherwise.
 | GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :white_check_mark: |
 | GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :white_check_mark: |
 | GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :white_check_mark: |
-| GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :x: |
+| GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :white_check_mark: |

@@ -60,7 +60,7 @@ public class Game {
 
     private Game(Board board, ChessClock clock, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
-        this.clock = clock;
+        this.clock = Objects.requireNonNull(clock, "clock");
         this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
