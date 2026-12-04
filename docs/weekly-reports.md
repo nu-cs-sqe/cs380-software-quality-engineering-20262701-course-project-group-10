@@ -67,6 +67,7 @@
 **Planning and Progress Tracking**:
 - [done] Naman Dua: Threefold repetition and fifty-move rule as automatic draws, with BVA, unit and integration tests ([PR #79](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/79)).
 - [done] Mengpang Xing: Insufficient-material draws, English/Spanish results, BVA and tests.
+- [done] Naman Dua: Timer and move history GUI in English and Spanish, with BVA and unit tests; real clock and time-out moved to [issue #82] ([PR #81](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/81)).
 
 
 # One section per week until the last week of class (the week before the Finals week)
