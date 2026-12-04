@@ -710,3 +710,57 @@ unless the row says otherwise.
 | GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :white_check_mark: |
 | GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :white_check_mark: |
 | GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :white_check_mark: |
+
+## Time-out (issue #66)
+
+### Contract
+
+- **`GameStatus.TIMEOUT`** is a new result: the player who ran out loses.
+- **`checkTime()`** ends the game when the player to move has run out of time
+  (`ChessClock.hasRunOut`). The other player wins with `TIMEOUT`, and both clocks
+  stop. It does nothing when time is left, when the game is untimed, or when the
+  game is already over. Only the player to move can run out, because only their
+  clock runs.
+- **Time-out can be a draw.** The player who would win on time is the potential
+  winner. If that player has only a king (`DrawRules.hasOnlyKing`), or the board
+  is insufficient material for both sides (`DrawRules.isInsufficientMaterial`),
+  the result is `INSUFFICIENT_MATERIAL` with no winner instead. The lone king that
+  matters is the potential winner's, not the loser's.
+- **Actions check the time first.** `makeMove` (both versions), `resign` and
+  `agreeDraw` call `checkTime()` before anything else. If time has run out, the
+  game ends on time and the action is rejected with `MoveError.GAME_OVER`, so a
+  move after 0:00 never counts and the board and history stay as they were.
+- A package-private constructor `Game(Board, ChessClock, DrawRules)` lets tests use
+  a fake time source and a mocked `DrawRules` together.
+
+### Catalog clues
+
+**Intervals**: time left for the player to move: 1 ms (playing), exactly 0, and
+past 0. **Cases**: White or Black runs out; before the first move; untimed; game
+already over; each action after time-out; potential winner with only a king,
+loser with only a king, insufficient material on the board. **Order**: a move just
+before the limit vs an action just after it.
+
+Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forward.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :x: |
+| TO02 | e2-e4, advance 299999, `checkTime()` | `IN_PROGRESS`; Black has 1 ms left; turn, board and history unchanged | :x: |
+| TO03 | e2-e4, advance 300000, `checkTime()` | `TIMEOUT`; winner White; game over | :x: |
+| TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :x: |
+| TO05 | e2-e4, e7-e5, advance 300000, `checkTime()` | `TIMEOUT`; winner Black | :x: |
+| TO06 | `startNewGame(FIVE_MINUTES)`, advance 300000 before any move, `checkTime()` | `IN_PROGRESS` (no clock runs yet) | :x: |
+| TO07 | Untimed game: e2-e4, advance 900000, `checkTime()` | `IN_PROGRESS` | :x: |
+| TO08 | e2-e4, Black resigns, advance 300000, `checkTime()` | still `RESIGNED`; winner White | :x: |
+| TO09 | e2-e4, advance 300000, `checkTime()`, then advance 1000 | Black shows 0; White's time unchanged by the advance (clocks stopped) | :x: |
+| TO10 | e2-e4, advance 299999, e7-e5 | move accepted; `IN_PROGRESS`; White's clock runs | :x: |
+| TO11 | e2-e4, advance 300000, Black tries e7-e5 without calling `checkTime()` | `GAME_OVER`; `TIMEOUT`, winner White; e7 pawn still on e7; history has one move | :x: |
+| TO12 | Hand-built board White Ke1, Pa7, Black Ke8, Rh8 (so Black is not a lone king): Ke1-d1, Ke8-f8, advance 300000, a7-a8=Q | `GAME_OVER`; `TIMEOUT`, winner Black; pawn still on a7 | :x: |
+| TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :x: |
+| TO14 | e2-e4, advance 300000, `agreeDraw()` | `GAME_OVER`; `TIMEOUT` (not `DRAW_AGREED`), winner White | :x: |
+| TO15 | Hand-built board White Ke1, Qd1, Black Ke8: Qd1-d2, Ke8-f8, advance 300000 (White runs out), `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner (Black has only a king) | :x: |
+| TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :x: |
+| TO17 | Mocked `DrawRules`: false for every move, then `isInsufficientMaterial` true at the time-out; e2-e4, advance 300000, `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner | :x: |
