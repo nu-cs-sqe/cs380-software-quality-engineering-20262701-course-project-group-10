@@ -15,6 +15,7 @@ public class ChessClockTests {
     private static final long TEN_MINUTES = 600000;
     private static final long FIFTEEN_MINUTES = 900000;
     private static final long ONE_SECOND = 1000;
+    private static final long TWO_SECONDS = 2000;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
@@ -94,5 +95,19 @@ public class ChessClockTests {
         assertEquals(FIVE_MINUTES - ONE_SECOND, clock.getRemainingMillis(Color.WHITE));
         assertEquals(FIVE_MINUTES, clock.getRemainingMillis(Color.BLACK));
         assertEquals(Optional.of(Color.WHITE), clock.getRunning());
+    }
+
+    @Test
+    public void CK07SwitchingSidesKeepsTheTimeAlreadyUsed() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += ONE_SECOND;
+        clock.start(Color.BLACK);
+        now += TWO_SECONDS;
+
+        assertEquals(FIVE_MINUTES - ONE_SECOND, clock.getRemainingMillis(Color.WHITE));
+        assertEquals(FIVE_MINUTES - TWO_SECONDS, clock.getRemainingMillis(Color.BLACK));
+        assertEquals(Optional.of(Color.BLACK), clock.getRunning());
     }
 }
