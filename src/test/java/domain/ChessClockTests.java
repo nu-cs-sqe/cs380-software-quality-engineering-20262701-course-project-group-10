@@ -3,6 +3,7 @@ package domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -27,5 +28,10 @@ public class ChessClockTests {
             assertEquals(NO_TIME, clock.getRemainingMillis(player));
             assertFalse(clock.hasRunOut(player));
         }
+    }
+
+    @Test
+    public void CK02NullTimeSourceIsRejected() {
+        assertThrows(NullPointerException.class, () -> new ChessClock(null));
     }
 }
