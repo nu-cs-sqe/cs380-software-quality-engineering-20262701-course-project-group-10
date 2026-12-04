@@ -1,11 +1,14 @@
 package domain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 public class TimeControlTests {
+    private static final long FIVE_MINUTES_MILLIS = 300000;
+
     @Test
     public void TC01UntimedIsNotTimed() {
         assertFalse(TimeControl.UNTIMED.isTimed());
@@ -16,5 +19,10 @@ public class TimeControlTests {
         assertTrue(TimeControl.FIVE_MINUTES.isTimed());
         assertTrue(TimeControl.TEN_MINUTES.isTimed());
         assertTrue(TimeControl.FIFTEEN_MINUTES.isTimed());
+    }
+
+    @Test
+    public void TC03FiveMinutesStartsAtThreeHundredThousandMillis() {
+        assertEquals(FIVE_MINUTES_MILLIS, TimeControl.FIVE_MINUTES.getStartingMillis());
     }
 }
