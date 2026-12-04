@@ -657,3 +657,56 @@ Existing mocks focused on other draw rules explicitly report material false.
 | IG14 | mock rule inspects board at accepted-move boundary | same live board, move already committed, history already appended | yes |
 | IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | yes |
 | IG16 | real Game, Board, DrawRules, notation and Messages together | terminal draw, correct final SAN/history, both translations | yes |
+
+## Chess clock (issue #66)
+
+### Contract
+
+`Game` owns a `ChessClock` (see `ChessClock.md`) and tells it when to run:
+- **Constructors.** `Game(Board, ChessClock)` uses the given clock and does not
+  reset it. `Game(Board)` uses a new untimed clock on the system time. A null
+  clock throws `NullPointerException`.
+- **`startNewGame(TimeControl)`** sets up a new game and resets the clock to that
+  control, so both players get full time and nothing runs. A null control throws
+  `NullPointerException`. **`startNewGame()`** does the same with the clock's
+  current control, so New Game keeps the chosen time.
+- **No clock runs before White's first move.** After each accepted move, the
+  mover's clock stops and the opponent's starts.
+- **A rejected move does not switch the clocks.** This includes a pawn move that
+  needs a promotion choice; asking `requiresPromotion` changes nothing either. A
+  declined draw offer never reaches `Game`.
+- **Game end stops both clocks**: checkmate, stalemate, resignation, agreed draw,
+  and the automatic draws (threefold repetition, fifty-move rule, insufficient
+  material). Time-out comes in the next section.
+- **`getRemainingMillis(Color)`** and **`getTimeControl()`** read the clock for the
+  GUI. A null player throws `NullPointerException`.
+
+### Catalog clues
+
+**Order**: before the first move, after White's move, after Black's reply, after a
+rejected move. **Cases**: each way a game can end; each time control; New Game with
+and without a new control. **Pointers**: null clock, control and player.
+
+Tests use a real `ChessClock` on a fake time source that they move forward by hand.
+"Advance" means moving that time source forward. Times are for 5 minutes (300000 ms)
+unless the row says otherwise.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| GK01 | `startNewGame(FIVE_MINUTES)` | `getTimeControl()` is `FIVE_MINUTES`; both players 300000 | :x: |
+| GK02 | `startNewGame(FIVE_MINUTES)`, advance 1000 before any move | both players still 300000 (no clock runs before White's first move) | :x: |
+| GK03 | e2-e4, advance 1000 | White 300000, Black 299000 (Black's clock runs) | :x: |
+| GK04 | e2-e4, advance 1000, e7-e5, advance 2000 | White 298000, Black 299000 (clocks switched) | :x: |
+| GK05 | e2-e4, Black tries the illegal e7-e4 (rejected), advance 1000 | Black 299000, White 300000 (Black's clock still runs) | :x: |
+| GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :x: |
+| GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :x: |
+| GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :x: |
+| GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :x: |
+| GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :x: |
+| GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :x: |
+| GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :x: |
+| GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :x: |
+| GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :x: |
+| GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :x: |
