@@ -24,7 +24,7 @@ the cases themselves.
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| TC01 | `UNTIMED` | `false` | :x: |
+| TC01 | `UNTIMED` | `false` | :white_check_mark: |
 | TC02 | `FIVE_MINUTES`, `TEN_MINUTES`, `FIFTEEN_MINUTES` | `true` for each | :x: |
 
 ## Method under test: `getStartingMillis()`
