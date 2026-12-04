@@ -1,5 +1,7 @@
 package domain;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.LongSupplier;
@@ -7,19 +9,25 @@ import java.util.function.LongSupplier;
 /** Each player's remaining time, read from a time source the caller supplies. */
 public class ChessClock {
     private final LongSupplier nowMillis;
+    private final Map<Color, Long> totals = new EnumMap<>(Color.class);
     private TimeControl control = TimeControl.UNTIMED;
     private Color running;
     private long runningSince;
 
     public ChessClock(LongSupplier nowMillis) {
         this.nowMillis = Objects.requireNonNull(nowMillis, "nowMillis");
+        fillTotals();
     }
 
     public void reset(TimeControl control) {
         this.control = Objects.requireNonNull(control, "control");
+        fillTotals();
     }
 
     public void start(Color player) {
+        if (running != null) {
+            totals.put(running, getRemainingMillis(running));
+        }
         running = player;
         runningSince = nowMillis.getAsLong();
     }
@@ -33,7 +41,7 @@ public class ChessClock {
     }
 
     public long getRemainingMillis(Color player) {
-        long total = control.isTimed() ? control.getStartingMillis() : 0;
+        long total = totals.get(player);
         if (player == running) {
             return total - (nowMillis.getAsLong() - runningSince);
         }
@@ -42,5 +50,12 @@ public class ChessClock {
 
     public boolean hasRunOut(Color player) {
         return false;
+    }
+
+    private void fillTotals() {
+        long starting = control.isTimed() ? control.getStartingMillis() : 0;
+        for (Color player : Color.values()) {
+            totals.put(player, starting);
+        }
     }
 }
