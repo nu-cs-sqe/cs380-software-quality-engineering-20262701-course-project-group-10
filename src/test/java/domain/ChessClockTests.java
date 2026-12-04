@@ -184,4 +184,32 @@ public class ChessClockTests {
         assertEquals(NO_TIME, clock.getRemainingMillis(Color.WHITE));
         assertTrue(clock.hasRunOut(Color.WHITE));
     }
+
+    @Test
+    public void CK14SwitchingAtTheLastMomentSavesTheMover() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += FIVE_MINUTES - ONE_MILLI;
+        clock.start(Color.BLACK);
+        now += FIVE_MINUTES;
+
+        assertEquals(ONE_MILLI, clock.getRemainingMillis(Color.WHITE));
+        assertFalse(clock.hasRunOut(Color.WHITE));
+        assertTrue(clock.hasRunOut(Color.BLACK));
+    }
+
+    @Test
+    public void CK15ResetWhileRunningStopsAndRefillsBothClocks() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += ONE_SECOND;
+        clock.reset(TimeControl.TEN_MINUTES);
+
+        for (Color player : Color.values()) {
+            assertEquals(TEN_MINUTES, clock.getRemainingMillis(player));
+        }
+        assertTrue(clock.getRunning().isEmpty());
+    }
 }
