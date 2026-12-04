@@ -46,7 +46,7 @@ public class ChessClock {
     public long getRemainingMillis(Color player) {
         long total = totals.get(player);
         if (player == running) {
-            return total - (nowMillis.getAsLong() - runningSince);
+            return Math.max(0, total - (nowMillis.getAsLong() - runningSince));
         }
         return total;
     }
