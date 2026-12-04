@@ -701,7 +701,7 @@ unless the row says otherwise.
 | GK04 | e2-e4, advance 1000, e7-e5, advance 2000 | White 298000, Black 299000 (clocks switched) | :white_check_mark: |
 | GK05 | e2-e4, Black tries the illegal e7-e4 (rejected), advance 1000 | Black 299000, White 300000 (Black's clock still runs) | :white_check_mark: |
 | GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :white_check_mark: |
-| GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :x: |
+| GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :white_check_mark: |
 | GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :x: |
 | GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :x: |
 | GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :x: |
