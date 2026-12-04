@@ -1,11 +1,13 @@
 package domain;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.LongSupplier;
 
 /** Each player's remaining time, read from a time source the caller supplies. */
 public class ChessClock {
     public ChessClock(LongSupplier nowMillis) {
+        Objects.requireNonNull(nowMillis, "nowMillis");
     }
 
     public TimeControl getTimeControl() {

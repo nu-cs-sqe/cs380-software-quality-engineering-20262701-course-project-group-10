@@ -44,7 +44,7 @@ test moves its fake time source forward.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | CK01 | New clock | `UNTIMED`; nothing running; both show 0; neither has run out | :white_check_mark: |
-| CK02 | `new ChessClock(null)` | `NullPointerException` | :x: |
+| CK02 | `new ChessClock(null)` | `NullPointerException` | :white_check_mark: |
 | CK03 | `reset(FIVE_MINUTES)` | both show 300000; nothing running; `getTimeControl()` is `FIVE_MINUTES` | :x: |
 | CK04 | `reset(TEN_MINUTES)`, then `reset(FIFTEEN_MINUTES)` | 600000 each, then 900000 each; control follows the last reset | :x: |
 | CK05 | `reset(null)` | `NullPointerException` | :x: |
