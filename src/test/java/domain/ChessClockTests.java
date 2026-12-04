@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 public class ChessClockTests {
@@ -13,12 +14,19 @@ public class ChessClockTests {
     private static final long FIVE_MINUTES = 300000;
     private static final long TEN_MINUTES = 600000;
     private static final long FIFTEEN_MINUTES = 900000;
+    private static final long ONE_SECOND = 1000;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
 
     private ChessClock newClock() {
         return new ChessClock(() -> now);
+    }
+
+    private ChessClock fiveMinuteClock() {
+        ChessClock clock = newClock();
+        clock.reset(TimeControl.FIVE_MINUTES);
+        return clock;
     }
 
     @Test
@@ -74,5 +82,17 @@ public class ChessClockTests {
         ChessClock clock = newClock();
 
         assertThrows(NullPointerException.class, () -> clock.reset(null));
+    }
+
+    @Test
+    public void CK06RunningClockCountsDown() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now += ONE_SECOND;
+
+        assertEquals(FIVE_MINUTES - ONE_SECOND, clock.getRemainingMillis(Color.WHITE));
+        assertEquals(FIVE_MINUTES, clock.getRemainingMillis(Color.BLACK));
+        assertEquals(Optional.of(Color.WHITE), clock.getRunning());
     }
 }
