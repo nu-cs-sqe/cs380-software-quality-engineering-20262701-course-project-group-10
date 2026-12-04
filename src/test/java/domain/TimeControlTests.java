@@ -2,6 +2,7 @@ package domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -36,5 +37,10 @@ public class TimeControlTests {
     @Test
     public void TC05FifteenMinutesStartsAtNineHundredThousandMillis() {
         assertEquals(FIFTEEN_MINUTES_MILLIS, TimeControl.FIFTEEN_MINUTES.getStartingMillis());
+    }
+
+    @Test
+    public void TC06UntimedHasNoStartingTime() {
+        assertThrows(IllegalStateException.class, TimeControl.UNTIMED::getStartingMillis);
     }
 }
