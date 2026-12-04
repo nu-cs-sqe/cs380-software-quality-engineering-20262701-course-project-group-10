@@ -212,4 +212,29 @@ public class ChessClockTests {
         }
         assertTrue(clock.getRunning().isEmpty());
     }
+
+    @Test
+    public void CK16UntimedClockRunsButNeverRunsOut() {
+        ChessClock clock = newClock();
+        clock.reset(TimeControl.UNTIMED);
+
+        clock.start(Color.WHITE);
+        now += FIFTEEN_MINUTES;
+
+        assertEquals(NO_TIME, clock.getRemainingMillis(Color.WHITE));
+        assertEquals(Optional.of(Color.WHITE), clock.getRunning());
+        for (Color player : Color.values()) {
+            assertFalse(clock.hasRunOut(player));
+        }
+    }
+
+    @Test
+    public void CK17TimeSourceGoingBackwardsGivesNoExtraTime() {
+        ChessClock clock = fiveMinuteClock();
+
+        clock.start(Color.WHITE);
+        now -= ONE_SECOND;
+
+        assertEquals(FIVE_MINUTES, clock.getRemainingMillis(Color.WHITE));
+    }
 }
