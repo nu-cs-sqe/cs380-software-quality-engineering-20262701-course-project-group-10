@@ -148,4 +148,14 @@ public class GameClockTests {
 
         assertClocksStopped();
     }
+
+    @Test
+    public void GK10AgreedDrawStopsTheClocks() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+
+        game.agreeDraw();
+
+        assertClocksStopped();
+    }
 }
