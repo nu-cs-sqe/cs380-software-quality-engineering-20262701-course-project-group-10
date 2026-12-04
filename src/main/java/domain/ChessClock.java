@@ -13,7 +13,7 @@ public class ChessClock {
     }
 
     public void reset(TimeControl control) {
-        this.control = control;
+        this.control = Objects.requireNonNull(control, "control");
     }
 
     public TimeControl getTimeControl() {
