@@ -60,4 +60,4 @@ test moves its fake time source forward.
 | CK15 | `start(WHITE)`, advance 1000, `reset(TEN_MINUTES)` | both 600000; nothing running | :white_check_mark: |
 | CK16 | `reset(UNTIMED)`, `start(WHITE)`, advance 900000 | White 0; running White; neither has run out | :white_check_mark: |
 | CK17 | `start(WHITE)`, time source goes back 1000 | White 300000 (no time gained) | :white_check_mark: |
-| CK18 | `start(null)`, `getRemainingMillis(null)`, `hasRunOut(null)` | `NullPointerException` for each | :x: |
+| CK18 | `start(null)`, `getRemainingMillis(null)`, `hasRunOut(null)` | `NullPointerException` for each | :white_check_mark: |

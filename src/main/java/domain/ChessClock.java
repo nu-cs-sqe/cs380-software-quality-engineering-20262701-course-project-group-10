@@ -26,6 +26,7 @@ public class ChessClock {
     }
 
     public void start(Color player) {
+        Objects.requireNonNull(player, "player");
         saveRunningTime();
         running = player;
         runningSince = nowMillis.getAsLong();
@@ -45,7 +46,7 @@ public class ChessClock {
     }
 
     public long getRemainingMillis(Color player) {
-        long total = totals.get(player);
+        long total = totals.get(Objects.requireNonNull(player, "player"));
         if (player == running) {
             // A clock set back by the computer counts as no time passing.
             long elapsed = Math.max(0, nowMillis.getAsLong() - runningSince);
@@ -55,6 +56,7 @@ public class ChessClock {
     }
 
     public boolean hasRunOut(Color player) {
+        Objects.requireNonNull(player, "player");
         return control.isTimed() && getRemainingMillis(player) == 0;
     }
 
