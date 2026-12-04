@@ -532,6 +532,9 @@ public class Game {
     }
 
     private GameStatus drawRuleStatus() {
+        if (drawRules.isInsufficientMaterial(board)) {
+            return GameStatus.INSUFFICIENT_MATERIAL;
+        }
         if (drawRules.isThreefoldRepetition(positions)) {
             return GameStatus.THREEFOLD_REPETITION;
         }

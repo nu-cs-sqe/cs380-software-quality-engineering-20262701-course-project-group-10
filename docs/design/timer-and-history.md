@@ -122,8 +122,14 @@ Time passes without any call into `Game`, so something has to look:
    rejected with `MoveError.GAME_OVER`. A move arriving after 0:00 never counts.
 
 `checkTime()` sets `TIMEOUT`, makes the other player the winner, and stops the
-clock. If the insufficient-material enhancement lands first, a time-out against
-a player who cannot checkmate becomes a draw instead.
+clock. The insufficient-material enhancement supplies two read-only `DrawRules`
+predicates for the clock task: `isInsufficientMaterial(board)` checks the supported
+global patterns, and `hasOnlyKing(board, potentialWinner)` checks whether the player
+who would win on time has only a king. Either result makes the time-out a draw
+with `GameStatus.INSUFFICIENT_MATERIAL` and no winner. Check the potential winner,
+not the player whose time expired. The lone-king helper is not a general solver
+for every position in which checkmate is impossible. The clock task must add the
+actual time-out integration and its tests.
 
 ## Move history
 
@@ -266,8 +272,9 @@ Separate bug and enhancement tasks run alongside this feature:
   first so local builds work for everyone.
 - **Bug: reselecting an own piece and the turn label after the game ends.**
   Touches `BoardClickHandler` and `ChessFrame`; coordinate with Task 3.
-- **Enhancement: draw by insufficient material.** Adds a `GameStatus` value
-  and is reused by the time-out rule.
+- **Enhancement: draw by insufficient material.** Adds
+  `GameStatus.INSUFFICIENT_MATERIAL`, `DrawRules.isInsufficientMaterial`, and
+  `DrawRules.hasOnlyKing` for reuse by the time-out rule above.
 - **Enhancement: threefold repetition and the fifty-move rule.** Starts after
   Task 2 merges.
 

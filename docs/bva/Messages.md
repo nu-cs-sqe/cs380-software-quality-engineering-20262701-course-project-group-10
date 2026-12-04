@@ -70,3 +70,12 @@ Manually review startup language selection; menus/title/turn/check refresh;
 localized error and confirmation buttons; promotion labels/cancellation; and
 result text. Switching languages must preserve the board, player, selection and
 result. View classes remain excluded under the existing project policy.
+
+
+## Insufficient-material result
+
+IG15 in [Game BVA](Game.md#insufficient-material-results-issue-73) covers
+`resultText(INSUFFICIENT_MATERIAL, winner)` in English and Spanish. Empty and
+present winners both produce the draw text, without a color prefix. The base,
+English and Spanish bundles retain equal keys. This uses the existing generic
+result formatter; no Swing or message-parsing special case is needed.

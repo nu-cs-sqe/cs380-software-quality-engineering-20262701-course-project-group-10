@@ -87,6 +87,7 @@ public class GameDrawRuleTests {
     @Test
     public void DR04CheckmateIsDecidedBeforeDrawRules() {
         DrawRules rules = EasyMock.createMock(DrawRules.class);
+        EasyMock.expect(rules.isInsufficientMaterial(EasyMock.anyObject())).andStubReturn(false);
         // No draw for the first three moves, then a draw from every rule if asked.
         EasyMock.expect(rules.isThreefoldRepetition(EasyMock.anyObject()))
                 .andReturn(false).times(MOVES_BEFORE_MATE).andReturn(true).anyTimes();
@@ -283,6 +284,7 @@ public class GameDrawRuleTests {
         List<MoveRecord> historySeen = new ArrayList<>();
         List<PositionKey> positionsSeen = new ArrayList<>();
         DrawRules rules = EasyMock.createMock(DrawRules.class);
+        EasyMock.expect(rules.isInsufficientMaterial(EasyMock.anyObject())).andStubReturn(false);
         EasyMock.expect(rules.isThreefoldRepetition(EasyMock.anyObject())).andAnswer(() -> {
             positionsSeen.addAll(EasyMock.getCurrentArgument(0));
             return false;
@@ -323,6 +325,7 @@ public class GameDrawRuleTests {
     // A started game whose DrawRules always give these answers.
     private Game gameWithRules(boolean threefold, boolean fiftyMove) {
         DrawRules rules = EasyMock.createMock(DrawRules.class);
+        EasyMock.expect(rules.isInsufficientMaterial(EasyMock.anyObject())).andStubReturn(false);
         EasyMock.expect(rules.isThreefoldRepetition(EasyMock.anyObject()))
                 .andReturn(threefold).anyTimes();
         EasyMock.expect(rules.isFiftyMoveDraw(EasyMock.anyObject()))
