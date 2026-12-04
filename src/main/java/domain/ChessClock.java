@@ -52,7 +52,7 @@ public class ChessClock {
     }
 
     public boolean hasRunOut(Color player) {
-        return false;
+        return control.isTimed() && getRemainingMillis(player) == 0;
     }
 
     // Takes the running player's time so far off their total, before the clock changes.
