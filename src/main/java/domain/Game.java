@@ -217,6 +217,7 @@ public class Game {
         if (status == GameStatus.IN_PROGRESS) {
             status = drawRuleStatus();
         }
+        clock.start(currentPlayer);
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {

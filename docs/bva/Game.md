@@ -697,7 +697,7 @@ unless the row says otherwise.
 | --- | --- | --- | --- |
 | GK01 | `startNewGame(FIVE_MINUTES)` | `getTimeControl()` is `FIVE_MINUTES`; both players 300000 | :white_check_mark: |
 | GK02 | `startNewGame(FIVE_MINUTES)`, advance 1000 before any move | both players still 300000 (no clock runs before White's first move) | :white_check_mark: |
-| GK03 | e2-e4, advance 1000 | White 300000, Black 299000 (Black's clock runs) | :x: |
+| GK03 | e2-e4, advance 1000 | White 300000, Black 299000 (Black's clock runs) | :white_check_mark: |
 | GK04 | e2-e4, advance 1000, e7-e5, advance 2000 | White 298000, Black 299000 (clocks switched) | :x: |
 | GK05 | e2-e4, Black tries the illegal e7-e4 (rejected), advance 1000 | Black 299000, White 300000 (Black's clock still runs) | :x: |
 | GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :x: |
