@@ -33,7 +33,7 @@ the cases themselves.
 | --- | --- | --- | --- |
 | TC03 | `FIVE_MINUTES` | 300000 | :white_check_mark: |
 | TC04 | `TEN_MINUTES` | 600000 | :white_check_mark: |
-| TC05 | `FIFTEEN_MINUTES` | 900000 | :x: |
+| TC05 | `FIFTEEN_MINUTES` | 900000 | :white_check_mark: |
 | TC06 | `UNTIMED` | `IllegalStateException` | :x: |
 
 ## Method under test: `values()`

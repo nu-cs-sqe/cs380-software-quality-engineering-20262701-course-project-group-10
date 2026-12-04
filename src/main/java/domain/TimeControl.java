@@ -9,12 +9,20 @@ public enum TimeControl {
 
     private static final long FIVE_MINUTES_MILLIS = 300000;
     private static final long TEN_MINUTES_MILLIS = 600000;
+    private static final long FIFTEEN_MINUTES_MILLIS = 900000;
 
     public boolean isTimed() {
         return this != UNTIMED;
     }
 
     public long getStartingMillis() {
-        return this == TEN_MINUTES ? TEN_MINUTES_MILLIS : FIVE_MINUTES_MILLIS;
+        switch (this) {
+            case TEN_MINUTES:
+                return TEN_MINUTES_MILLIS;
+            case FIFTEEN_MINUTES:
+                return FIFTEEN_MINUTES_MILLIS;
+            default:
+                return FIVE_MINUTES_MILLIS;
+        }
     }
 }
