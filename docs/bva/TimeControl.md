@@ -32,7 +32,7 @@ the cases themselves.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | TC03 | `FIVE_MINUTES` | 300000 | :white_check_mark: |
-| TC04 | `TEN_MINUTES` | 600000 | :x: |
+| TC04 | `TEN_MINUTES` | 600000 | :white_check_mark: |
 | TC05 | `FIFTEEN_MINUTES` | 900000 | :x: |
 | TC06 | `UNTIMED` | `IllegalStateException` | :x: |
 
