@@ -6,12 +6,18 @@ import java.util.function.LongSupplier;
 
 /** Each player's remaining time, read from a time source the caller supplies. */
 public class ChessClock {
+    private TimeControl control = TimeControl.UNTIMED;
+
     public ChessClock(LongSupplier nowMillis) {
         Objects.requireNonNull(nowMillis, "nowMillis");
     }
 
+    public void reset(TimeControl control) {
+        this.control = control;
+    }
+
     public TimeControl getTimeControl() {
-        return TimeControl.UNTIMED;
+        return control;
     }
 
     public Optional<Color> getRunning() {
@@ -19,7 +25,7 @@ public class ChessClock {
     }
 
     public long getRemainingMillis(Color player) {
-        return 0;
+        return control.isTimed() ? control.getStartingMillis() : 0;
     }
 
     public boolean hasRunOut(Color player) {
