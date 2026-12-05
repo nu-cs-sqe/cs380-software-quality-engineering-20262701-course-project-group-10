@@ -200,4 +200,18 @@ public class GameTimeoutTests {
         assertSame(GameStatus.TIMEOUT, game.getStatus());
         assertEquals(Optional.of(Color.WHITE), game.getWinner());
     }
+
+    @Test
+    public void TO14AgreeingADrawAfterRunningOutIsRejected() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES;
+
+        IllegalMoveException rejected = assertThrows(IllegalMoveException.class,
+                game::agreeDraw);
+
+        assertSame(MoveError.GAME_OVER, rejected.getError());
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+    }
 }
