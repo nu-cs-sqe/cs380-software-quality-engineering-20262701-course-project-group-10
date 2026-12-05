@@ -216,7 +216,7 @@ public class ChessFrame extends JFrame {
     }
 
     // Time passes without a click, so this keeps the clocks and the result up to date.
-    private void tick() {
+    void tick() {
         if (!started) {
             return;
         }
