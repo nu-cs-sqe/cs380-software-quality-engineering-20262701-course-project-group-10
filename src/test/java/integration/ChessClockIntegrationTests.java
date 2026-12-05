@@ -106,6 +106,106 @@ public class ChessClockIntegrationTests {
         assertSame(MoveError.GAME_OVER, rejected.getError());
     }
 
+    // CTI05: a checkmating move stops the clock without starting the next turn.
+    @Test
+    public void CTI05CheckmateStopsClocks() {
+        game.startNewGame(CONTROL);
+        move("f2", "f3");
+        move("e7", "e5");
+        move("g2", "g4");
+        now += SECOND;
+        move("d8", "h4");
+
+        assertTime(STARTING_TIME, STARTING_TIME - SECOND);
+        assertClocksStopped(GameStatus.CHECKMATE);
+    }
+
+    // CTI06: a stalemating move stops the clock without starting the next turn.
+    @Test
+    public void CTI06StalemateStopsClocks() {
+        startWithEmptyBoard();
+        place(Color.WHITE, PieceType.KING, "c6");
+        place(Color.WHITE, PieceType.QUEEN, "b4");
+        place(Color.BLACK, PieceType.KING, "a7");
+        move("b4", "b5");
+        move("a7", "a8");
+        now += SECOND;
+        move("b5", "b6");
+
+        assertTime(STARTING_TIME - SECOND, STARTING_TIME);
+        assertClocksStopped(GameStatus.STALEMATE);
+    }
+
+    // CTI07: resigning freezes the clock after charging the elapsed time.
+    @Test
+    public void CTI07ResignationStopsClocks() {
+        game.startNewGame(CONTROL);
+        move("e2", "e4");
+        now += SECOND;
+        game.resign(Color.BLACK);
+
+        assertTime(STARTING_TIME, STARTING_TIME - SECOND);
+        assertClocksStopped(GameStatus.RESIGNED);
+    }
+
+    // CTI08: an agreed draw freezes the clock after charging the elapsed time.
+    @Test
+    public void CTI08AgreedDrawStopsClocks() {
+        game.startNewGame(CONTROL);
+        move("e2", "e4");
+        now += SECOND;
+        game.agreeDraw();
+
+        assertTime(STARTING_TIME, STARTING_TIME - SECOND);
+        assertClocksStopped(GameStatus.DRAW_AGREED);
+    }
+
+    // CTI09: starting over refills both clocks and leaves them paused.
+    @Test
+    public void CTI09NewGameRestoresFullPausedClocks() {
+        game.startNewGame(CONTROL);
+        move("e2", "e4");
+        now += STARTING_TIME;
+        game.checkTime();
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+
+        game.startNewGame();
+        now += STARTING_TIME;
+        game.checkTime();
+
+        assertSame(CONTROL, game.getTimeControl());
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        assertTrue(game.getWinner().isEmpty());
+        assertTrue(clock.getRunning().isEmpty());
+        assertTime(STARTING_TIME, STARTING_TIME);
+    }
+
+    // CTI10: elapsed time cannot end an untimed game.
+    @Test
+    public void CTI10UntimedGamesKeepPlaying() {
+        game.startNewGame(TimeControl.UNTIMED);
+        move("e2", "e4");
+        now += STARTING_TIME;
+
+        game.checkTime();
+        move("e7", "e5");
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        assertSame(Color.WHITE, game.getCurrentPlayer());
+        assertTime(0, 0);
+    }
+
+    private void assertClocksStopped(GameStatus expected) {
+        final long white = game.getRemainingMillis(Color.WHITE);
+        final long black = game.getRemainingMillis(Color.BLACK);
+        assertTrue(clock.getRunning().isEmpty());
+        now += STARTING_TIME;
+        game.checkTime();
+
+        assertSame(expected, game.getStatus());
+        assertTime(white, black);
+    }
+
     private void assertTime(long white, long black) {
         assertEquals(white, game.getRemainingMillis(Color.WHITE));
         assertEquals(black, game.getRemainingMillis(Color.BLACK));
