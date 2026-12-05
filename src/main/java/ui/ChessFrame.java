@@ -206,7 +206,7 @@ public class ChessFrame extends JFrame {
         refreshTexts();
         refreshHistory();
         // Shown once per game: later clicks on the finished board must not repeat it.
-        if (game.isGameOver() && !resultShown) {
+        if (game.isGameOver() && !resultShown && !dialogOpen) {
             // Resign and draws end the game without a click, so drop any highlight now.
             boardPanel.clearSelection();
             resultShown = true;
@@ -261,11 +261,8 @@ public class ChessFrame extends JFrame {
         for (int index = 0; index < PROMOTIONS.length; index++) {
             choices[index] = messages.get("piece." + PROMOTIONS[index].name());
         }
-        dialogOpen = true;
-        int choice = JOptionPane.showOptionDialog(this, messages.get("promotion.prompt"),
-                messages.get("promotion.title"), JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
-        dialogOpen = false;
+        int choice = showDialog(messages.get("promotion.prompt"), messages.get("promotion.title"),
+                JOptionPane.QUESTION_MESSAGE, choices, choices[0]);
         return choice < 0 ? null : PROMOTIONS[choice];
     }
 
@@ -280,8 +277,8 @@ public class ChessFrame extends JFrame {
     }
 
     private void showMessage(String text, String title, int type) {
-        JOptionPane.showOptionDialog(this, text, title, JOptionPane.DEFAULT_OPTION, type,
-                null, new String[] {messages.get("button.ok")}, messages.get("button.ok"));
+        String ok = messages.get("button.ok");
+        showDialog(text, title, type, new String[] {ok}, ok);
     }
 
     private void confirmNewGame() {
@@ -319,11 +316,17 @@ public class ChessFrame extends JFrame {
     // "No" is the default button, so pressing Enter never ends or abandons a game.
     private boolean askYesNo(String text, String title) {
         String[] choices = {messages.get("button.yes"), messages.get("button.no")};
+        return showDialog(text, title, JOptionPane.QUESTION_MESSAGE, choices, choices[1]) == 0;
+    }
+
+    private int showDialog(String text, String title, int type, String[] choices,
+                           String defaultChoice) {
         dialogOpen = true;
-        int choice = JOptionPane.showOptionDialog(this, text, title,
-                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
-                null, choices, choices[1]);
-        dialogOpen = false;
-        return choice == 0;
+        try {
+            return JOptionPane.showOptionDialog(this, text, title, JOptionPane.DEFAULT_OPTION,
+                    type, null, choices, defaultChoice);
+        } finally {
+            dialogOpen = false;
+        }
     }
 }
