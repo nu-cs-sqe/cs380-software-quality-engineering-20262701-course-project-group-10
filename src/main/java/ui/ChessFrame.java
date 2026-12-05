@@ -217,6 +217,7 @@ public class ChessFrame extends JFrame {
         if (!started) {
             return;
         }
+        game.checkTime();
         refreshClocks();
         if (game.isGameOver() && !resultShown) {
             refreshGameState();
