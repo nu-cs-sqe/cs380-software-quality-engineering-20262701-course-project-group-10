@@ -452,6 +452,7 @@ public class Game {
     }
 
     public void agreeDraw() {
+        checkTime();
         requireGameInProgress();
         status = GameStatus.DRAW_AGREED;
         clock.stop();
