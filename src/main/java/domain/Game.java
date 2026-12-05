@@ -454,6 +454,14 @@ public class Game {
         clock.stop();
     }
 
+    // Time passes without any call into Game, so the GUI and every action call this to look.
+    public void checkTime() {
+        if (clock.hasRunOut(currentPlayer)) {
+            status = GameStatus.TIMEOUT;
+            winner = opponent();
+        }
+    }
+
     private void requireGameInProgress() {
         if (isGameOver()) {
             throw new IllegalMoveException(MoveError.GAME_OVER);
