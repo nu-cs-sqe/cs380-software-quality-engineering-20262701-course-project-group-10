@@ -186,4 +186,18 @@ public class GameTimeoutTests {
         assertEquals(Optional.of(Color.BLACK), game.getWinner());
         assertSame(PieceType.PAWN, game.getBoard().getPiece(square("a7")).getType());
     }
+
+    @Test
+    public void TO13ResigningAfterRunningOutIsRejected() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES;
+
+        IllegalMoveException rejected = assertThrows(IllegalMoveException.class,
+                () -> game.resign(Color.BLACK));
+
+        assertSame(MoveError.GAME_OVER, rejected.getError());
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+    }
 }
