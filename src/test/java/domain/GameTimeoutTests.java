@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
+import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 
 public class GameTimeoutTests {
@@ -227,5 +228,40 @@ public class GameTimeoutTests {
         assertSame(GameStatus.INSUFFICIENT_MATERIAL, game.getStatus());
         assertTrue(game.getWinner().isEmpty());
         assertTrue(game.isGameOver());
+    }
+
+    @Test
+    public void TO16LosersLoneKingDoesNotMatter() {
+        setUpTimedBoard("WHITE KING e1", "WHITE QUEEN d1", "BLACK KING e8");
+        move("d1", "d2");
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void TO17InsufficientMaterialMakesTheTimeOutADraw() {
+        DrawRules rules = EasyMock.createMock(DrawRules.class);
+        // False after e2-e4, true when the time runs out.
+        EasyMock.expect(rules.isInsufficientMaterial(EasyMock.anyObject()))
+                .andReturn(false).andReturn(true);
+        EasyMock.expect(rules.isThreefoldRepetition(EasyMock.anyObject())).andStubReturn(false);
+        EasyMock.expect(rules.isFiftyMoveDraw(EasyMock.anyObject())).andStubReturn(false);
+        EasyMock.expect(rules.hasOnlyKing(EasyMock.anyObject(), EasyMock.anyObject()))
+                .andStubReturn(false);
+        EasyMock.replay(rules);
+        game = new Game(new Board(), clock, rules);
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.INSUFFICIENT_MATERIAL, game.getStatus());
+        assertTrue(game.getWinner().isEmpty());
+        EasyMock.verify(rules);
     }
 }

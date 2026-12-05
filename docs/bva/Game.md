@@ -762,5 +762,5 @@ Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forwar
 | TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :white_check_mark: |
 | TO14 | e2-e4, advance 300000, `agreeDraw()` | `GAME_OVER`; `TIMEOUT` (not `DRAW_AGREED`), winner White | :white_check_mark: |
 | TO15 | Hand-built board White Ke1, Qd1, Black Ke8: Qd1-d2, Ke8-f8, advance 300000 (White runs out), `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner (Black has only a king) | :white_check_mark: |
-| TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :x: |
+| TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :white_check_mark: |
 | TO17 | Mocked `DrawRules`: false for every move, then `isInsufficientMaterial` true at the time-out; e2-e4, advance 300000, `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner | :x: |
