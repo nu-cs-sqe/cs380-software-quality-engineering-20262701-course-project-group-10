@@ -375,35 +375,37 @@ public class BoardClickHandlerTests {
         EasyMock.verify(game);
     }
 
-    // Adds a White bishop on c1 so White has two pieces to select.
     private Game gameWithTwoWhitePieces() {
         Game game = gameWithPawns(Color.WHITE);
         game.getBoard().placePiece(new Piece(PieceType.BISHOP, Color.WHITE), C1);
         return game;
     }
 
-    // No Game calls are expected while mapping board coordinates.
+    // A replayed mock with no expectations fails on any call, so these tests
+    // also check that mapping a pixel never touches the game.
     private BoardClickHandler handlerWithIdleGame() {
         Game game = EasyMock.createMock(Game.class);
         EasyMock.replay(game);
         return new BoardClickHandler(game);
     }
 
-    // A replayed game in progress with two pawns and no move expectations.
+    // A White pawn on e2 and a Black pawn on e7. Only reads are expected, so any
+    // makeMove call fails the test.
     private Game gameWithPawns(Color currentPlayer) {
         Game game = recordGameWithPawns(currentPlayer);
         EasyMock.replay(game);
         return game;
     }
 
-    // Records an in-progress game, leaving promotion and move expectations to the test.
+    // Same game, still recording, so a case can add a makeMove expectation
+    // before calling replay. The game is in progress (K17).
     private Game recordGameWithPawns(Color currentPlayer) {
         Game game = recordBoardReads(currentPlayer);
         EasyMock.expect(game.isGameOver()).andReturn(false).anyTimes();
         return game;
     }
 
-    // The first click sees a game in progress. Later clicks see a finished game.
+    // In progress for the first click, over from then on (e.g. the player resigned).
     private Game gameThatEndsAfterFirstClick() {
         Game game = recordBoardReads(Color.WHITE);
         EasyMock.expect(game.isGameOver()).andReturn(false).once()
@@ -412,7 +414,7 @@ public class BoardClickHandlerTests {
         return game;
     }
 
-    // Records board and turn reads. The caller supplies the game-over response.
+    // Board reads only, so a case can choose what isGameOver() answers.
     private Game recordBoardReads(Color currentPlayer) {
         Board board = new Board();
         board.placePiece(new Piece(PieceType.PAWN, Color.WHITE), E2);
