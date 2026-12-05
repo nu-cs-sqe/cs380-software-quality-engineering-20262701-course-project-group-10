@@ -330,6 +330,7 @@ public class BoardClickHandlerTests {
         EasyMock.verify(game);
     }
 
+    // K18: clicking another own piece switches the selection without moving.
     @Test
     public void K18ClickingAnotherOwnPieceSwitchesSelection() {
         Game game = gameWithTwoWhitePieces();
@@ -342,6 +343,7 @@ public class BoardClickHandlerTests {
         EasyMock.verify(game);
     }
 
+    // K19: clicking an opponent's piece attempts the move and clears the selection.
     @Test
     public void K19ClickingAnOpponentPieceAttemptsTheMove() {
         Game game = recordGameWithPawns(Color.WHITE);
@@ -358,6 +360,7 @@ public class BoardClickHandlerTests {
         EasyMock.verify(game);
     }
 
+    // K20: clicking the newly selected square again clears the selection.
     @Test
     public void K20ClickingTheReselectedSquareDeselectsIt() {
         Game game = gameWithTwoWhitePieces();
@@ -372,37 +375,35 @@ public class BoardClickHandlerTests {
         EasyMock.verify(game);
     }
 
+    // Adds a White bishop on c1 so White has two pieces to select.
     private Game gameWithTwoWhitePieces() {
         Game game = gameWithPawns(Color.WHITE);
         game.getBoard().placePiece(new Piece(PieceType.BISHOP, Color.WHITE), C1);
         return game;
     }
 
-    // A replayed mock with no expectations fails on any call, so these tests
-    // also check that mapping a pixel never touches the game.
+    // No Game calls are expected while mapping board coordinates.
     private BoardClickHandler handlerWithIdleGame() {
         Game game = EasyMock.createMock(Game.class);
         EasyMock.replay(game);
         return new BoardClickHandler(game);
     }
 
-    // A White pawn on e2 and a Black pawn on e7. Only reads are expected, so any
-    // makeMove call fails the test.
+    // A replayed game in progress with two pawns and no move expectations.
     private Game gameWithPawns(Color currentPlayer) {
         Game game = recordGameWithPawns(currentPlayer);
         EasyMock.replay(game);
         return game;
     }
 
-    // Same game, still recording, so a case can add a makeMove expectation
-    // before calling replay. The game is in progress (K17).
+    // Records an in-progress game, leaving promotion and move expectations to the test.
     private Game recordGameWithPawns(Color currentPlayer) {
         Game game = recordBoardReads(currentPlayer);
         EasyMock.expect(game.isGameOver()).andReturn(false).anyTimes();
         return game;
     }
 
-    // In progress for the first click, over from then on (e.g. the player resigned).
+    // The first click sees a game in progress. Later clicks see a finished game.
     private Game gameThatEndsAfterFirstClick() {
         Game game = recordBoardReads(Color.WHITE);
         EasyMock.expect(game.isGameOver()).andReturn(false).once()
@@ -411,7 +412,7 @@ public class BoardClickHandlerTests {
         return game;
     }
 
-    // Board reads only, so a case can choose what isGameOver() answers.
+    // Records board and turn reads. The caller supplies the game-over response.
     private Game recordBoardReads(Color currentPlayer) {
         Board board = new Board();
         board.placePiece(new Piece(PieceType.PAWN, Color.WHITE), E2);
