@@ -3,12 +3,14 @@ package integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Board;
 import domain.Color;
 import domain.Game;
 import domain.GameStatus;
+import domain.IllegalMoveException;
 import domain.Piece;
 import domain.PieceType;
 import domain.Position;
@@ -93,6 +95,74 @@ public class MoveHistoryIntegrationTests {
         assertTrue(game.isCurrentPlayerInCheck());
         assertFalse(game.isGameOver());
         assertEquals(List.of("1. Ra8+"), history());
+    }
+
+    // MHI06: knights on different files require the origin file.
+    @Test
+    public void MHI06KnightOriginsAreDistinguishedByFile() {
+        place(Color.WHITE, PieceType.KING, "a1");
+        place(Color.WHITE, PieceType.KNIGHT, "b1");
+        place(Color.WHITE, PieceType.KNIGHT, "f1");
+        place(Color.BLACK, PieceType.KING, "h8");
+
+        move("b1", "d2");
+
+        assertEquals(List.of("1. Nbd2"), history());
+    }
+
+    // MHI07: rooks on the same file require the origin rank.
+    @Test
+    public void MHI07RookOriginsAreDistinguishedByRank() {
+        place(Color.WHITE, PieceType.KING, "h1");
+        place(Color.WHITE, PieceType.ROOK, "a1");
+        place(Color.WHITE, PieceType.ROOK, "a3");
+        place(Color.BLACK, PieceType.KING, "h8");
+
+        move("a1", "a2");
+
+        assertEquals(List.of("1. R1a2"), history());
+    }
+
+    // MHI08: sharing both an origin file and an origin rank requires the whole square.
+    @Test
+    public void MHI08QueenOriginsNeedTheFullSquare() {
+        place(Color.WHITE, PieceType.KING, "a1");
+        place(Color.WHITE, PieceType.QUEEN, "h4");
+        place(Color.WHITE, PieceType.QUEEN, "h1");
+        place(Color.WHITE, PieceType.QUEEN, "e4");
+        place(Color.BLACK, PieceType.KING, "b8");
+
+        move("h4", "e1");
+
+        assertEquals(List.of("1. Qh4e1"), history());
+    }
+
+    // MHI09: an illegal reply leaves the accepted history and numbering intact.
+    @Test
+    public void MHI09RejectedMoveAddsNothing() {
+        game.startNewGame();
+        move("e2", "e4");
+
+        assertThrows(IllegalMoveException.class, () -> move("e7", "e4"));
+        assertEquals(List.of("1. e4"), history());
+
+        move("e7", "e5");
+
+        assertEquals(List.of("1. e4 e5"), history());
+    }
+
+    // MHI10: New Game clears history and restarts numbering at one.
+    @Test
+    public void MHI10NewGameClearsNumberedHistory() {
+        game.startNewGame();
+        move("e2", "e4");
+        move("e7", "e5");
+
+        game.startNewGame();
+
+        assertTrue(history().isEmpty());
+        move("d2", "d4");
+        assertEquals(List.of("1. d4"), history());
     }
 
     private void move(String from, String to) {
