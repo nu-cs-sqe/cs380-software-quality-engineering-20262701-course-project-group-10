@@ -54,6 +54,8 @@ for composed text so translators can reorder names.
 | M20 | get start.timeControl, en/es (issue #68) | Choose a time control: / Elige un control de tiempo: | yes |
 | M21 | get timeControl.UNTIMED, FIVE_MINUTES, TEN_MINUTES, FIFTEEN_MINUTES, en/es (issue #68) | Untimed, 5 minutes, 10 minutes, 15 minutes / Sin límite de tiempo, 5 minutos, 10 minutos, 15 minutos | yes |
 | M22 | get result.TIMEOUT, en/es (issue #68) | {0} wins on time. / {0} ganan por tiempo. | yes |
+| M23 | TIMEOUT with each winner, en/es (issue #82) | White wins on time. / Black wins on time. / Blancas ganan por tiempo. / Negras ganan por tiempo. | no |
+| M13a | TIMEOUT with no winner (issue #82) | IllegalArgumentException | no |
 
 ## Domain error boundary
 
