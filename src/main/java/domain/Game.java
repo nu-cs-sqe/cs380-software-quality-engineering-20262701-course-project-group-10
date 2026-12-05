@@ -461,8 +461,13 @@ public class Game {
     // Time passes without any call into Game, so the GUI and every action call this to look.
     public void checkTime() {
         if (clock.hasRunOut(currentPlayer)) {
-            status = GameStatus.TIMEOUT;
-            winner = opponent();
+            // A player with only a king cannot checkmate, so they cannot win on time either.
+            if (drawRules.hasOnlyKing(board, opponent())) {
+                status = GameStatus.INSUFFICIENT_MATERIAL;
+            } else {
+                status = GameStatus.TIMEOUT;
+                winner = opponent();
+            }
             clock.stop();
         }
     }
