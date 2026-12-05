@@ -102,6 +102,7 @@ public class Game {
     }
 
     public void makeMove(Position from, Position to, PieceType promotion) {
+        checkTime();
         requireGameInProgress();
         Objects.requireNonNull(promotion, "promotion");
 
