@@ -19,7 +19,7 @@ public class GameTimeoutTests {
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
     private final ChessClock clock = new ChessClock(() -> now);
-    private final Game game = new Game(new Board(), clock);
+    private Game game = new Game(new Board(), clock);
 
     private Position square(String name) {
         return new Position(name.charAt(0) - 'a', name.charAt(1) - '1');
@@ -27,6 +27,18 @@ public class GameTimeoutTests {
 
     private void move(String from, String to) {
         game.makeMove(square(from), square(to));
+    }
+
+    // Each piece is "COLOR TYPE square", e.g. "WHITE KING e1".
+    private void setUpTimedBoard(String... pieces) {
+        Board board = new Board();
+        for (String piece : pieces) {
+            String[] parts = piece.split(" ");
+            board.placePiece(new Piece(PieceType.valueOf(parts[1]), Color.valueOf(parts[0])),
+                    square(parts[2]));
+        }
+        clock.reset(TimeControl.FIVE_MINUTES);
+        game = new Game(board, clock);
     }
 
     @Test
@@ -157,5 +169,21 @@ public class GameTimeoutTests {
         assertEquals(Optional.of(Color.WHITE), game.getWinner());
         assertSame(PieceType.PAWN, game.getBoard().getPiece(square("e7")).getType());
         assertEquals(1, game.getMoveHistory().size());
+    }
+
+    @Test
+    public void TO12PromotionAfterRunningOutIsRejected() {
+        setUpTimedBoard("WHITE KING e1", "WHITE PAWN a7", "BLACK KING e8", "BLACK ROOK h8");
+        move("e1", "d1");
+        move("e8", "f8");
+        now += FIVE_MINUTES;
+
+        IllegalMoveException rejected = assertThrows(IllegalMoveException.class,
+                () -> game.makeMove(square("a7"), square("a8"), PieceType.QUEEN));
+
+        assertSame(MoveError.GAME_OVER, rejected.getError());
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.BLACK), game.getWinner());
+        assertSame(PieceType.PAWN, game.getBoard().getPiece(square("a7")).getType());
     }
 }
