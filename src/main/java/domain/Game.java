@@ -58,7 +58,8 @@ public class Game {
         this(board, new ChessClock(System::currentTimeMillis), drawRules);
     }
 
-    private Game(Board board, ChessClock clock, DrawRules drawRules) {
+    // Package-private so tests can use a fake time source and mocked draw rules together.
+    Game(Board board, ChessClock clock, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.drawRules = drawRules;
@@ -461,8 +462,9 @@ public class Game {
     // Time passes without any call into Game, so the GUI and every action call this to look.
     public void checkTime() {
         if (clock.hasRunOut(currentPlayer)) {
-            // A player with only a king cannot checkmate, so they cannot win on time either.
-            if (drawRules.hasOnlyKing(board, opponent())) {
+            // A player who cannot checkmate cannot win on time either.
+            if (drawRules.hasOnlyKing(board, opponent())
+                    || drawRules.isInsufficientMaterial(board)) {
                 status = GameStatus.INSUFFICIENT_MATERIAL;
             } else {
                 status = GameStatus.TIMEOUT;
