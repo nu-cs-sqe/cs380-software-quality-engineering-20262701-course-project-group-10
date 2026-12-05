@@ -33,6 +33,7 @@ public class Game {
     private final List<PositionKey> positions = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
     private final DrawRules drawRules;
+    private final ChessClock clock;
     private Color currentPlayer;
     private Piece lastMovedPiece;
     private Position lastMoveFrom;
@@ -48,15 +49,27 @@ public class Game {
         this(board, new DrawRules());
     }
 
+    public Game(Board board, ChessClock clock) {
+        this(board, clock, new DrawRules());
+    }
+
     // Package-private so tests can replace the draw rules with a mock.
     Game(Board board, DrawRules drawRules) {
+        this(board, new ChessClock(System::currentTimeMillis), drawRules);
+    }
+
+    // Package-private so tests can use a fake time source and mocked draw rules together.
+    Game(Board board, ChessClock clock, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
+        this.clock = Objects.requireNonNull(clock, "clock");
         this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
 
 
+    // New Game keeps the time control the players chose.
     public void startNewGame() {
+        clock.reset(clock.getTimeControl());
         board.setUpStartingPosition();
         moveHistory.clear();
         positions.clear();
@@ -73,7 +86,13 @@ public class Game {
         lastMoveTo = null;
     }
 
+    public void startNewGame(TimeControl control) {
+        clock.reset(control);
+        startNewGame();
+    }
+
     public void makeMove(Position from, Position to) {
+        checkTime();
         requireGameInProgress();
         if (requiresPromotion(from, to)) {
             throw new IllegalMoveException(MoveError.PROMOTION_REQUIRED);
@@ -84,6 +103,7 @@ public class Game {
     }
 
     public void makeMove(Position from, Position to, PieceType promotion) {
+        checkTime();
         requireGameInProgress();
         Objects.requireNonNull(promotion, "promotion");
 
@@ -201,6 +221,11 @@ public class Game {
         // This runs after the record is added so the fifty-move rule counts this move.
         if (status == GameStatus.IN_PROGRESS) {
             status = drawRuleStatus();
+        }
+        if (isGameOver()) {
+            clock.stop();
+        } else {
+            clock.start(currentPlayer);
         }
     }
 
@@ -417,17 +442,36 @@ public class Game {
     }
 
     public void resign(Color color) {
+        checkTime();
         requireGameInProgress();
         if (color != currentPlayer) {
             throw new IllegalMoveException(MoveError.NOT_YOUR_TURN);
         }
         status = GameStatus.RESIGNED;
         winner = opponent();
+        clock.stop();
     }
 
     public void agreeDraw() {
+        checkTime();
         requireGameInProgress();
         status = GameStatus.DRAW_AGREED;
+        clock.stop();
+    }
+
+    // Time passes without any call into Game, so the GUI and every action call this to look.
+    public void checkTime() {
+        if (clock.hasRunOut(currentPlayer)) {
+            // A player who cannot checkmate cannot win on time either.
+            if (drawRules.hasOnlyKing(board, opponent())
+                    || drawRules.isInsufficientMaterial(board)) {
+                status = GameStatus.INSUFFICIENT_MATERIAL;
+            } else {
+                status = GameStatus.TIMEOUT;
+                winner = opponent();
+            }
+            clock.stop();
+        }
     }
 
     private void requireGameInProgress() {
@@ -542,6 +586,14 @@ public class Game {
             return GameStatus.FIFTY_MOVE_RULE;
         }
         return GameStatus.IN_PROGRESS;
+    }
+
+    public TimeControl getTimeControl() {
+        return clock.getTimeControl();
+    }
+
+    public long getRemainingMillis(Color player) {
+        return clock.getRemainingMillis(player);
     }
 
     public List<MoveRecord> getMoveHistory() {

@@ -657,3 +657,110 @@ Existing mocks focused on other draw rules explicitly report material false.
 | IG14 | mock rule inspects board at accepted-move boundary | same live board, move already committed, history already appended | yes |
 | IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | yes |
 | IG16 | real Game, Board, DrawRules, notation and Messages together | terminal draw, correct final SAN/history, both translations | yes |
+
+## Chess clock (issue #66)
+
+### Contract
+
+`Game` owns a `ChessClock` (see `ChessClock.md`) and tells it when to run:
+- **Constructors.** `Game(Board, ChessClock)` uses the given clock and does not
+  reset it. `Game(Board)` uses a new untimed clock on the system time. A null
+  clock throws `NullPointerException`.
+- **`startNewGame(TimeControl)`** sets up a new game and resets the clock to that
+  control, so both players get full time and nothing runs. A null control throws
+  `NullPointerException`. **`startNewGame()`** does the same with the clock's
+  current control, so New Game keeps the chosen time.
+- **No clock runs before White's first move.** After each accepted move, the
+  mover's clock stops and the opponent's starts.
+- **A rejected move does not switch the clocks.** This includes a pawn move that
+  needs a promotion choice; asking `requiresPromotion` changes nothing either. A
+  declined draw offer never reaches `Game`.
+- **Game end stops both clocks**: checkmate, stalemate, resignation, agreed draw,
+  and the automatic draws (threefold repetition, fifty-move rule, insufficient
+  material). Time-out comes in the next section.
+- **`getRemainingMillis(Color)`** and **`getTimeControl()`** read the clock for the
+  GUI. A null player throws `NullPointerException`.
+
+### Catalog clues
+
+**Order**: before the first move, after White's move, after Black's reply, after a
+rejected move. **Cases**: each way a game can end; each time control; New Game with
+and without a new control. **Pointers**: null clock, control and player.
+
+Tests use a real `ChessClock` on a fake time source that they move forward by hand.
+"Advance" means moving that time source forward. Times are for 5 minutes (300000 ms)
+unless the row says otherwise.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| GK01 | `startNewGame(FIVE_MINUTES)` | `getTimeControl()` is `FIVE_MINUTES`; both players 300000 | :white_check_mark: |
+| GK02 | `startNewGame(FIVE_MINUTES)`, advance 1000 before any move | both players still 300000 (no clock runs before White's first move) | :white_check_mark: |
+| GK03 | e2-e4, advance 1000 | White 300000, Black 299000 (Black's clock runs) | :white_check_mark: |
+| GK04 | e2-e4, advance 1000, e7-e5, advance 2000 | White 298000, Black 299000 (clocks switched) | :white_check_mark: |
+| GK05 | e2-e4, Black tries the illegal e7-e4 (rejected), advance 1000 | Black 299000, White 300000 (Black's clock still runs) | :white_check_mark: |
+| GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :white_check_mark: |
+| GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :white_check_mark: |
+| GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :white_check_mark: |
+| GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :white_check_mark: |
+| GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :white_check_mark: |
+| GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :white_check_mark: |
+
+## Time-out (issue #66)
+
+### Contract
+
+- **`GameStatus.TIMEOUT`** is a new result: the player who ran out loses.
+- **`checkTime()`** ends the game when the player to move has run out of time
+  (`ChessClock.hasRunOut`). The other player wins with `TIMEOUT`, and both clocks
+  stop. It does nothing when time is left, when the game is untimed, or when the
+  game is already over. Only the player to move can run out, because only their
+  clock runs.
+- **Time-out can be a draw.** The player who would win on time is the potential
+  winner. If that player has only a king (`DrawRules.hasOnlyKing`), or the board
+  is insufficient material for both sides (`DrawRules.isInsufficientMaterial`),
+  the result is `INSUFFICIENT_MATERIAL` with no winner instead. The lone king that
+  matters is the potential winner's, not the loser's.
+- **Actions check the time first.** `makeMove` (both versions), `resign` and
+  `agreeDraw` call `checkTime()` before anything else. If time has run out, the
+  game ends on time and the action is rejected with `MoveError.GAME_OVER`, so a
+  move after 0:00 never counts and the board and history stay as they were.
+- A package-private constructor `Game(Board, ChessClock, DrawRules)` lets tests use
+  a fake time source and a mocked `DrawRules` together.
+
+### Catalog clues
+
+**Intervals**: time left for the player to move: 1 ms (playing), exactly 0, and
+past 0. **Cases**: White or Black runs out; before the first move; untimed; game
+already over; each action after time-out; potential winner with only a king,
+loser with only a king, insufficient material on the board. **Order**: a move just
+before the limit vs an action just after it.
+
+Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forward.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :white_check_mark: |
+| TO02 | e2-e4, advance 299999, `checkTime()` | `IN_PROGRESS`; Black has 1 ms left; turn, board and history unchanged | :white_check_mark: |
+| TO03 | e2-e4, advance 300000, `checkTime()` | `TIMEOUT`; winner White; game over | :white_check_mark: |
+| TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :white_check_mark: |
+| TO05 | e2-e4, e7-e5, advance 300000, `checkTime()` | `TIMEOUT`; winner Black | :white_check_mark: |
+| TO06 | `startNewGame(FIVE_MINUTES)`, advance 300000 before any move, `checkTime()` | `IN_PROGRESS` (no clock runs yet) | :white_check_mark: |
+| TO07 | Untimed game: e2-e4, advance 900000, `checkTime()` | `IN_PROGRESS` | :white_check_mark: |
+| TO08 | e2-e4, Black resigns, advance 300000, `checkTime()` | still `RESIGNED`; winner White | :white_check_mark: |
+| TO09 | e2-e4, advance 300000, `checkTime()` | the clock reports nothing running; Black shows 0; White 300000 | :white_check_mark: |
+| TO10 | e2-e4, advance 299999, e7-e5 | move accepted; `IN_PROGRESS`; White's clock runs | :white_check_mark: |
+| TO11 | e2-e4, advance 300000, Black tries e7-e5 without calling `checkTime()` | `GAME_OVER`; `TIMEOUT`, winner White; e7 pawn still on e7; history has one move | :white_check_mark: |
+| TO12 | Hand-built board White Ke1, Pa7, Black Ke8, Rh8 (so Black is not a lone king): Ke1-d1, Ke8-f8, advance 300000, a7-a8=Q | `GAME_OVER`; `TIMEOUT`, winner Black; pawn still on a7 | :white_check_mark: |
+| TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :white_check_mark: |
+| TO14 | e2-e4, advance 300000, `agreeDraw()` | `GAME_OVER`; `TIMEOUT` (not `DRAW_AGREED`), winner White | :white_check_mark: |
+| TO15 | Hand-built board White Ke1, Qd1, Black Ke8: Qd1-d2, Ke8-f8, advance 300000 (White runs out), `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner (Black has only a king) | :white_check_mark: |
+| TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :white_check_mark: |
+| TO17 | Mocked `DrawRules`: false for every move, then `isInsufficientMaterial` true at the time-out; e2-e4, advance 300000, `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner | :white_check_mark: |
