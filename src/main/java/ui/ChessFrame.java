@@ -2,6 +2,7 @@ package ui;
 
 import domain.Color;
 import domain.Game;
+import domain.IllegalMoveException;
 import domain.MoveError;
 import domain.PieceType;
 import domain.TimeControl;
@@ -72,6 +73,7 @@ public class ChessFrame extends JFrame {
     private List<String> historyLines = List.of();
     private boolean started;
     private boolean resultShown;
+    private boolean dialogOpen;
 
     public ChessFrame(Game game) {
         this.game = game;
@@ -220,7 +222,8 @@ public class ChessFrame extends JFrame {
         }
         game.checkTime();
         refreshClocks();
-        if (game.isGameOver() && !resultShown) {
+        // Waits for an open dialog to close, so the result never appears on top of it.
+        if (game.isGameOver() && !resultShown && !dialogOpen) {
             refreshGameState();
         }
     }
@@ -258,13 +261,20 @@ public class ChessFrame extends JFrame {
         for (int index = 0; index < PROMOTIONS.length; index++) {
             choices[index] = messages.get("piece." + PROMOTIONS[index].name());
         }
+        dialogOpen = true;
         int choice = JOptionPane.showOptionDialog(this, messages.get("promotion.prompt"),
                 messages.get("promotion.title"), JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
+        dialogOpen = false;
         return choice < 0 ? null : PROMOTIONS[choice];
     }
 
     private void showIllegalMove(MoveError error) {
+        // Time can run out while the promotion dialog is open; show the result, not an error.
+        if (error == MoveError.GAME_OVER) {
+            refreshGameState();
+            return;
+        }
         showMessage(messages.errorText(error), messages.get("error.title"),
                 JOptionPane.ERROR_MESSAGE);
     }
@@ -282,7 +292,11 @@ public class ChessFrame extends JFrame {
 
     private void confirmResign() {
         if (askYesNo(messages.get("confirm.resign"), messages.get("menu.resign"))) {
-            game.resign(game.getCurrentPlayer());
+            try {
+                game.resign(game.getCurrentPlayer());
+            } catch (IllegalMoveException expected) {
+                // Time ran out while the dialog was open; the result below says so.
+            }
             refreshGameState();
         }
     }
@@ -290,7 +304,11 @@ public class ChessFrame extends JFrame {
     // One screen, so the opponent answers the offer on the same window.
     private void offerDraw() {
         if (askYesNo(messages.get("draw.offer"), messages.get("draw.title"))) {
-            game.agreeDraw();
+            try {
+                game.agreeDraw();
+            } catch (IllegalMoveException expected) {
+                // Time ran out while the dialog was open; the result below says so.
+            }
             refreshGameState();
         } else {
             showMessage(messages.get("draw.declined"), messages.get("draw.title"),
@@ -301,9 +319,11 @@ public class ChessFrame extends JFrame {
     // "No" is the default button, so pressing Enter never ends or abandons a game.
     private boolean askYesNo(String text, String title) {
         String[] choices = {messages.get("button.yes"), messages.get("button.no")};
+        dialogOpen = true;
         int choice = JOptionPane.showOptionDialog(this, text, title,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, choices, choices[1]);
+        dialogOpen = false;
         return choice == 0;
     }
 }
