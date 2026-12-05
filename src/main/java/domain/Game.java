@@ -459,6 +459,7 @@ public class Game {
         if (clock.hasRunOut(currentPlayer)) {
             status = GameStatus.TIMEOUT;
             winner = opponent();
+            clock.stop();
         }
     }
 
