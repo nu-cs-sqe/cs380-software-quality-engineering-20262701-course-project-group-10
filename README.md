@@ -71,3 +71,26 @@ and MessageFormat placeholders. Register its BCP 47 tag and native name in
 regional tag such as `fr-CA`, use `messages_fr_CA.properties`. The base bundle is
 the English fallback. Tests check every registered bundle for matching keys,
 nonempty values and duplicate keys. Run the full build after adding a language.
+
+## Time control
+
+Choose **Untimed**, **5 minutes**, **10 minutes**, or **15 minutes** per player
+on the start screen, then click **Start Game**. Both clocks stay paused until
+White's first legal move. **Game > New Game** keeps the chosen time control,
+resets both clocks, and clears the move history.
+
+### Manual GUI checklist
+
+- Start an untimed game. Check that the clocks are hidden and e4 followed by e5
+  appears as `1. e4 e5`.
+- Start a five-minute game. Check that both clocks are full and paused. Play
+  e4, try the illegal e7-e4, then play e5 and Nf3. Check that the rejected move
+  leaves the same clock running and adds no history. After Nf3, Black's clock
+  should be running and the list should show `1. e4 e5` and `2. Nf3`.
+- Let Black's clock run out. Check that White wins on time and the move
+  history stays visible. Dismiss the result and click the board. Check that the
+  dialog stays closed. Start a new game and check that the clocks are full and
+  paused and the history is empty.
+
+The [timer and move history integration cases](docs/bva/TimerHistoryIntegration.md)
+run during the normal Gradle build.
