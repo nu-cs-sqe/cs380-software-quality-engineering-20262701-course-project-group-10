@@ -441,6 +441,7 @@ public class Game {
     }
 
     public void resign(Color color) {
+        checkTime();
         requireGameInProgress();
         if (color != currentPlayer) {
             throw new IllegalMoveException(MoveError.NOT_YOUR_TURN);

@@ -759,7 +759,7 @@ Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forwar
 | TO10 | e2-e4, advance 299999, e7-e5 | move accepted; `IN_PROGRESS`; White's clock runs | :white_check_mark: |
 | TO11 | e2-e4, advance 300000, Black tries e7-e5 without calling `checkTime()` | `GAME_OVER`; `TIMEOUT`, winner White; e7 pawn still on e7; history has one move | :white_check_mark: |
 | TO12 | Hand-built board White Ke1, Pa7, Black Ke8, Rh8 (so Black is not a lone king): Ke1-d1, Ke8-f8, advance 300000, a7-a8=Q | `GAME_OVER`; `TIMEOUT`, winner Black; pawn still on a7 | :white_check_mark: |
-| TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :x: |
+| TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :white_check_mark: |
 | TO14 | e2-e4, advance 300000, `agreeDraw()` | `GAME_OVER`; `TIMEOUT` (not `DRAW_AGREED`), winner White | :x: |
 | TO15 | Hand-built board White Ke1, Qd1, Black Ke8: Qd1-d2, Ke8-f8, advance 300000 (White runs out), `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner (Black has only a king) | :x: |
 | TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :x: |
