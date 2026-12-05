@@ -3,6 +3,7 @@ package domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -13,6 +14,7 @@ public class GameTimeoutTests {
     private static final long ONE_MILLI = 1;
     private static final long FIFTEEN_MINUTES = 900000;
     private static final long NO_TIME = 0;
+    private static final long ONE_SECOND = 1000;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
@@ -125,5 +127,35 @@ public class GameTimeoutTests {
         assertTrue(clock.getRunning().isEmpty());
         assertEquals(NO_TIME, game.getRemainingMillis(Color.BLACK));
         assertEquals(FIVE_MINUTES, game.getRemainingMillis(Color.WHITE));
+    }
+
+    @Test
+    public void TO10MoveWithOneMillisecondLeftCounts() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES - ONE_MILLI;
+
+        move("e7", "e5");
+        now += ONE_SECOND;
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+        assertEquals(ONE_MILLI, game.getRemainingMillis(Color.BLACK));
+        assertEquals(FIVE_MINUTES - ONE_SECOND, game.getRemainingMillis(Color.WHITE));
+    }
+
+    @Test
+    public void TO11MoveAfterRunningOutIsRejected() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES;
+
+        IllegalMoveException rejected = assertThrows(IllegalMoveException.class,
+                () -> move("e7", "e5"));
+
+        assertSame(MoveError.GAME_OVER, rejected.getError());
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+        assertSame(PieceType.PAWN, game.getBoard().getPiece(square("e7")).getType());
+        assertEquals(1, game.getMoveHistory().size());
     }
 }
