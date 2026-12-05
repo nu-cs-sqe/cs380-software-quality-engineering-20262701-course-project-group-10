@@ -1,10 +1,12 @@
 package domain;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Manages turns, legal moves, king safety, and castling rights. */
+/** Manages turns, legal moves, game results, and immutable move history. */
 public class Game {
     private static final int BOARD_SIZE = 8;
     private static final int QUEEN_SIDE_ROOK_FILE = 0;
@@ -27,7 +29,11 @@ public class Game {
     private static final int PAWN_SINGLE_STEP = 1;
 
     private final Board board;
+    private final List<MoveRecord> moveHistory = new ArrayList<>();
+    private final List<PositionKey> positions = new ArrayList<>();
     private final MoveValidator validator = new MoveValidator();
+    private final DrawRules drawRules;
+    private final ChessClock clock;
     private Color currentPlayer;
     private Piece lastMovedPiece;
     private Position lastMoveFrom;
@@ -40,13 +46,33 @@ public class Game {
     private boolean blackQueenSide = true;
 
     public Game(Board board) {
+        this(board, new DrawRules());
+    }
+
+    public Game(Board board, ChessClock clock) {
+        this(board, clock, new DrawRules());
+    }
+
+    // Package-private so tests can replace the draw rules with a mock.
+    Game(Board board, DrawRules drawRules) {
+        this(board, new ChessClock(System::currentTimeMillis), drawRules);
+    }
+
+    // Package-private so tests can use a fake time source and mocked draw rules together.
+    Game(Board board, ChessClock clock, DrawRules drawRules) {
         this.board = Objects.requireNonNull(board, "board");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.drawRules = drawRules;
         this.currentPlayer = Color.WHITE;
     }
 
 
+    // New Game keeps the time control the players chose.
     public void startNewGame() {
+        clock.reset(clock.getTimeControl());
         board.setUpStartingPosition();
+        moveHistory.clear();
+        positions.clear();
         currentPlayer = Color.WHITE;
         status = GameStatus.IN_PROGRESS;
         winner = null;
@@ -60,21 +86,28 @@ public class Game {
         lastMoveTo = null;
     }
 
+    public void startNewGame(TimeControl control) {
+        clock.reset(control);
+        startNewGame();
+    }
+
     public void makeMove(Position from, Position to) {
+        checkTime();
         requireGameInProgress();
         if (requiresPromotion(from, to)) {
             throw new IllegalMoveException(MoveError.PROMOTION_REQUIRED);
         }
 
-        Board trial = trialMove(from, to);
-        commit(from, to, trial);
+        TrialMove trial = trialMove(from, to);
+        commit(from, to, trial, null);
     }
 
     public void makeMove(Position from, Position to, PieceType promotion) {
+        checkTime();
         requireGameInProgress();
         Objects.requireNonNull(promotion, "promotion");
 
-        final Board trial = trialMove(from, to);
+        final TrialMove trial = trialMove(from, to);
         Piece moving = board.getPiece(from);
 
         if (moving.getType() != PieceType.PAWN) {
@@ -96,9 +129,9 @@ public class Game {
         }
 
         Piece promotedPiece = new Piece(promotion, moving.getColor());
-        trial.placePiece(promotedPiece, to);
+        trial.board.placePiece(promotedPiece, to);
 
-        commit(from, to, trial);
+        commit(from, to, trial, promotion);
     }
 
     public boolean requiresPromotion(Position from, Position to) {
@@ -116,7 +149,7 @@ public class Game {
         return to.getRank() == lastRank;
     }
 
-    private Board trialMove(Position from, Position to) {
+    private TrialMove trialMove(Position from, Position to) {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
 
@@ -149,13 +182,30 @@ public class Game {
 
         requireKingSafe(trial);
 
-        return trial;
+        return new TrialMove(trial, castling, enPassant);
     }
 
-    private void commit(Position from, Position to, Board trial) {
+    private void commit(Position from, Position to, TrialMove trial, PieceType promotion) {
         Piece moving = board.getPiece(from);
+        MoveRecord.Builder record = MoveRecord.builder(moving, from, to)
+                .enPassant(trial.enPassant).otherOrigins(otherOrigins(moving, from, to));
+        Piece captured = trial.enPassant ? board.getPiece(lastMoveTo) : board.getPiece(to);
+        if (captured != null) {
+            record.captured(captured);
+        }
+        if (trial.castling) {
+            record.castling(isKingSideCastle(from, to)
+                    ? CastlingSide.KING_SIDE : CastlingSide.QUEEN_SIDE);
+        }
+        if (promotion != null) {
+            record.promotion(promotion);
+        }
 
-        board.copyFrom(trial);
+        // The position before the first move is the first occurrence of the starting position.
+        if (positions.isEmpty()) {
+            positions.add(currentPositionKey());
+        }
+        board.copyFrom(trial.board);
         updateCastlingRights(moving, from, to);
 
         lastMovedPiece = moving;
@@ -163,7 +213,20 @@ public class Game {
         lastMoveTo = to;
 
         passTurn();
+        positions.add(currentPositionKey());
         updateStatus();
+        moveHistory.add(record.check(isCurrentPlayerInCheck())
+                .checkmate(status == GameStatus.CHECKMATE).build());
+        // Checkmate and stalemate come first; only a playable game can end in a draw rule.
+        // This runs after the record is added so the fifty-move rule counts this move.
+        if (status == GameStatus.IN_PROGRESS) {
+            status = drawRuleStatus();
+        }
+        if (isGameOver()) {
+            clock.stop();
+        } else {
+            clock.start(currentPlayer);
+        }
     }
 
     private boolean isEnPassantAttempt(Piece moving, Position from, Position to) {
@@ -379,17 +442,36 @@ public class Game {
     }
 
     public void resign(Color color) {
+        checkTime();
         requireGameInProgress();
         if (color != currentPlayer) {
             throw new IllegalMoveException(MoveError.NOT_YOUR_TURN);
         }
         status = GameStatus.RESIGNED;
         winner = opponent();
+        clock.stop();
     }
 
     public void agreeDraw() {
+        checkTime();
         requireGameInProgress();
         status = GameStatus.DRAW_AGREED;
+        clock.stop();
+    }
+
+    // Time passes without any call into Game, so the GUI and every action call this to look.
+    public void checkTime() {
+        if (clock.hasRunOut(currentPlayer)) {
+            // A player who cannot checkmate cannot win on time either.
+            if (drawRules.hasOnlyKing(board, opponent())
+                    || drawRules.isInsufficientMaterial(board)) {
+                status = GameStatus.INSUFFICIENT_MATERIAL;
+            } else {
+                status = GameStatus.TIMEOUT;
+                winner = opponent();
+            }
+            clock.stop();
+        }
     }
 
     private void requireGameInProgress() {
@@ -441,5 +523,117 @@ public class Game {
             status = GameStatus.STALEMATE;
             winner = null;
         }
+    }
+
+    private PositionKey currentPositionKey() {
+        PositionKey.Builder key = PositionKey.builder(board, currentPlayer);
+        if (whiteKingSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.KING_SIDE);
+        }
+        if (whiteQueenSide) {
+            key.castlingRight(Color.WHITE, CastlingSide.QUEEN_SIDE);
+        }
+        if (blackKingSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.KING_SIDE);
+        }
+        if (blackQueenSide) {
+            key.castlingRight(Color.BLACK, CastlingSide.QUEEN_SIDE);
+        }
+        if (lastMovedPiece != null && lastMovedPiece.getType() == PieceType.PAWN
+                && Math.abs(lastMoveTo.getRank() - lastMoveFrom.getRank()) == PAWN_DOUBLE_STEP) {
+            // The target is the square the pawn passed over.
+            int passedRank = (lastMoveFrom.getRank() + lastMoveTo.getRank()) / 2;
+            Position target = new Position(lastMoveTo.getFile(), passedRank);
+            // Strict rule: the target only counts when a capture onto it is really legal.
+            if (hasLegalEnPassantCapture(target)) {
+                key.enPassantTarget(target);
+            }
+        }
+        return key.build();
+    }
+
+    private boolean hasLegalEnPassantCapture(Position target) {
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position from = new Position(file, rank);
+                Piece piece = board.getPiece(from);
+                if (piece != null && piece.getColor() == currentPlayer
+                        && isLegalEnPassant(from, target)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Uses the same checks as a real move, so a capture that exposes the king does not count.
+    private boolean isLegalEnPassant(Position from, Position target) {
+        try {
+            return trialMove(from, target).enPassant;
+        } catch (IllegalMoveException rejected) {
+            return false;
+        }
+    }
+
+    private GameStatus drawRuleStatus() {
+        if (drawRules.isInsufficientMaterial(board)) {
+            return GameStatus.INSUFFICIENT_MATERIAL;
+        }
+        if (drawRules.isThreefoldRepetition(positions)) {
+            return GameStatus.THREEFOLD_REPETITION;
+        }
+        if (drawRules.isFiftyMoveDraw(moveHistory)) {
+            return GameStatus.FIFTY_MOVE_RULE;
+        }
+        return GameStatus.IN_PROGRESS;
+    }
+
+    public TimeControl getTimeControl() {
+        return clock.getTimeControl();
+    }
+
+    public long getRemainingMillis(Color player) {
+        return clock.getRemainingMillis(player);
+    }
+
+    public List<MoveRecord> getMoveHistory() {
+        return List.copyOf(moveHistory);
+    }
+
+    /** Carries the trial board and validated special-move decisions into commit. */
+    private static final class TrialMove {
+        private final Board board;
+        private final boolean castling;
+        private final boolean enPassant;
+
+        private TrialMove(Board board, boolean castling, boolean enPassant) {
+            this.board = board;
+            this.castling = castling;
+            this.enPassant = enPassant;
+        }
+    }
+
+    private List<Position> otherOrigins(Piece moving, Position from, Position to) {
+        if (moving.getType() == PieceType.PAWN || moving.getType() == PieceType.KING) {
+            return List.of();
+        }
+        List<Position> origins = new ArrayList<>();
+        for (int file = 0; file < BOARD_SIZE; file++) {
+            for (int rank = 0; rank < BOARD_SIZE; rank++) {
+                Position origin = new Position(file, rank);
+                Piece other = board.getPiece(origin);
+                if (!origin.equals(from) && other != null
+                        && other.getType() == moving.getType()
+                        && other.getColor() == moving.getColor()) {
+                    try {
+                        trialMove(origin, to);
+                        origins.add(origin);
+                    } catch (IllegalMoveException expected) {
+                        // Only legal alternatives affect SAN disambiguation.
+                    }
+                }
+            }
+        }
+        return origins;
     }
 }

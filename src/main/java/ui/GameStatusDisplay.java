@@ -2,10 +2,9 @@ package ui;
 
 import domain.Game;
 
-/** Chooses the status label and when to show the game result. */
+/** Chooses the text shown above the chessboard. */
 class GameStatusDisplay {
     private final Game game;
-    private boolean wasGameOver;
 
     GameStatusDisplay(Game game) {
         this.game = game;
@@ -17,12 +16,5 @@ class GameStatusDisplay {
         }
         return messages.turnText(game.getCurrentPlayer(),
                 started && game.isCurrentPlayerInCheck());
-    }
-
-    boolean gameJustEnded() {
-        boolean gameOver = game.isGameOver();
-        boolean justEnded = gameOver && !wasGameOver;
-        wasGameOver = gameOver;
-        return justEnded;
     }
 }

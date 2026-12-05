@@ -93,7 +93,8 @@ val coverageExclusions = listOf(
     "domain/Color.class",
     "domain/PieceType.class",
     "domain/GameStatus.class",
-    "domain/MoveError.class"
+    "domain/MoveError.class",
+    "domain/CastlingSide.class"
 )
 val coverageClasses = sourceSets.main.get().output.asFileTree.matching {
     exclude(coverageExclusions)

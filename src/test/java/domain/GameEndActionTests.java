@@ -181,9 +181,9 @@ public class GameEndActionTests {
                 .addMockedMethod("isCurrentPlayerInCheck")
                 .createMock();
         EasyMock.expect(nextTurn.hasAnyLegalMove()).andReturn(hasReply);
-        if (!hasReply) {
-            EasyMock.expect(nextTurn.isCurrentPlayerInCheck()).andReturn(inCheck);
-        }
+        // Result detection reads check when no reply exists; history always records it.
+        EasyMock.expect(nextTurn.isCurrentPlayerInCheck()).andReturn(inCheck)
+                .times(hasReply ? 1 : 2);
         EasyMock.replay(nextTurn);
         nextTurn.makeMove(E2, E4);
         return nextTurn;

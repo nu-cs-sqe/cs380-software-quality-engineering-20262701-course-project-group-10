@@ -27,10 +27,54 @@
     <mutatedMethod>isKingSideCastle</mutatedMethod>
     <methodDescription>(Ldomain/Position;Ldomain/Position;)Z</methodDescription>
     <mutator>org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator</mutator>
-    <lineNumber>224</lineNumber>
+    <lineNumber>287</lineNumber>
     <description>changed conditional boundary</description>
     <indexes>7</indexes>
-    <sourceSha256>152545ad46a94b813c386c93b5580856cd0cdd8c6f43ba2d49a1014d9c84760d</sourceSha256>
-    <reason>All callers still operate only on castling attempts validated as a two-file king displacement. The shared trialMove path retains that check before every call. Source and destination files cannot be equal, so &gt; and &gt;= remain identical after the trial/commit refactor.</reason>
+    <sourceSha256>9d1c9d12fab411f32de3a266270cf95bc585950a8bb1d98bfbb527c8334899e5</sourceSha256>
+    <reason>Every caller is guarded by a validated two-file king displacement: requireCastlingAllowed runs only for a castling attempt, and history selects the side only when TrialMove.castling is true from that same validated path. Source and destination files cannot be equal, so &gt; and &gt;= remain identical.</reason>
+  </mutant>
+  <mutant>
+    <mutatedClass>domain.Game</mutatedClass>
+    <mutatedMethod>currentPositionKey</mutatedMethod>
+    <methodDescription>()Ldomain/PositionKey;</methodDescription>
+    <mutator>org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator</mutator>
+    <lineNumber>530</lineNumber>
+    <description>negated conditional</description>
+    <indexes>13</indexes>
+    <sourceSha256>9d1c9d12fab411f32de3a266270cf95bc585950a8bb1d98bfbb527c8334899e5</sourceSha256>
+    <reason>Negating one castling-right condition swaps whether that right is in every key Game builds; the flag is read the same way for every key, so this is a one-to-one relabelling of keys. Keys are only compared with each other through equals (DrawRules uses Collections.frequency), and two keys are equal after the swap exactly when they were equal before, so no result can change.</reason>
+  </mutant>
+  <mutant>
+    <mutatedClass>domain.Game</mutatedClass>
+    <mutatedMethod>currentPositionKey</mutatedMethod>
+    <methodDescription>()Ldomain/PositionKey;</methodDescription>
+    <mutator>org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator</mutator>
+    <lineNumber>533</lineNumber>
+    <description>negated conditional</description>
+    <indexes>26</indexes>
+    <sourceSha256>9d1c9d12fab411f32de3a266270cf95bc585950a8bb1d98bfbb527c8334899e5</sourceSha256>
+    <reason>Negating one castling-right condition swaps whether that right is in every key Game builds; the flag is read the same way for every key, so this is a one-to-one relabelling of keys. Keys are only compared with each other through equals (DrawRules uses Collections.frequency), and two keys are equal after the swap exactly when they were equal before, so no result can change.</reason>
+  </mutant>
+  <mutant>
+    <mutatedClass>domain.Game</mutatedClass>
+    <mutatedMethod>currentPositionKey</mutatedMethod>
+    <methodDescription>()Ldomain/PositionKey;</methodDescription>
+    <mutator>org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator</mutator>
+    <lineNumber>536</lineNumber>
+    <description>negated conditional</description>
+    <indexes>39</indexes>
+    <sourceSha256>9d1c9d12fab411f32de3a266270cf95bc585950a8bb1d98bfbb527c8334899e5</sourceSha256>
+    <reason>Negating one castling-right condition swaps whether that right is in every key Game builds; the flag is read the same way for every key, so this is a one-to-one relabelling of keys. Keys are only compared with each other through equals (DrawRules uses Collections.frequency), and two keys are equal after the swap exactly when they were equal before, so no result can change.</reason>
+  </mutant>
+  <mutant>
+    <mutatedClass>domain.Game</mutatedClass>
+    <mutatedMethod>currentPositionKey</mutatedMethod>
+    <methodDescription>()Ldomain/PositionKey;</methodDescription>
+    <mutator>org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator</mutator>
+    <lineNumber>539</lineNumber>
+    <description>negated conditional</description>
+    <indexes>52</indexes>
+    <sourceSha256>9d1c9d12fab411f32de3a266270cf95bc585950a8bb1d98bfbb527c8334899e5</sourceSha256>
+    <reason>Negating one castling-right condition swaps whether that right is in every key Game builds; the flag is read the same way for every key, so this is a one-to-one relabelling of keys. Keys are only compared with each other through equals (DrawRules uses Collections.frequency), and two keys are equal after the swap exactly when they were equal before, so no result can change.</reason>
   </mutant>
 </equivalentMutants>

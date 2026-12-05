@@ -3,7 +3,11 @@ package ui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import domain.Color;
+import domain.GameStatus;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 public class MessagesTests {
@@ -280,6 +284,26 @@ public class MessagesTests {
     }
 
     @Test
+    public void M12ResultThreefoldRepetitionIsTranslated() {
+        assertEquals("Draw by threefold repetition.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+        assertEquals("Tablas por triple repetición.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.THREEFOLD_REPETITION, java.util.Optional.empty()));
+    }
+
+    @Test
+    public void M12ResultFiftyMoveRuleIsTranslated() {
+        assertEquals("Draw by the fifty-move rule.",
+                new Messages(Locale.ENGLISH).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+        assertEquals("Tablas por la regla de los cincuenta movimientos.",
+                new Messages(new Locale("es")).resultText(
+                        domain.GameStatus.FIFTY_MOVE_RULE, java.util.Optional.empty()));
+    }
+
+    @Test
     public void M13InvalidResultInputsAreRejected() {
         Messages messages = new Messages(Locale.ENGLISH);
         assertThrows(NullPointerException.class,
@@ -298,7 +322,8 @@ public class MessagesTests {
         Messages messages = new Messages(Locale.ENGLISH);
         for (domain.GameStatus status : new domain.GameStatus[] {
                 domain.GameStatus.IN_PROGRESS, domain.GameStatus.STALEMATE,
-                domain.GameStatus.DRAW_AGREED}) {
+                domain.GameStatus.DRAW_AGREED, domain.GameStatus.THREEFOLD_REPETITION,
+                domain.GameStatus.FIFTY_MOVE_RULE}) {
             assertEquals(messages.resultText(status, java.util.Optional.empty()),
                     messages.resultText(status, java.util.Optional.of(domain.Color.WHITE)));
         }
@@ -422,5 +447,76 @@ public class MessagesTests {
                 org.junit.jupiter.api.Assertions.assertFalse(messages.errorText(error).isBlank());
             }
         }
+    }
+
+    @Test
+    public void IG15InsufficientMaterialTextIsADrawInBothLanguages() {
+        final Messages english = new Messages(Locale.ENGLISH);
+        final Messages spanish = new Messages(new Locale("es"));
+        for (Optional<Color> winner : List.of(Optional.<Color>empty(),
+                Optional.of(Color.WHITE), Optional.of(Color.BLACK))) {
+            assertEquals("Draw by insufficient material.",
+                    english.resultText(GameStatus.INSUFFICIENT_MATERIAL, winner));
+            assertEquals("Tablas por material insuficiente.",
+                    spanish.resultText(GameStatus.INSUFFICIENT_MATERIAL, winner));
+        }
+    }
+
+    @Test
+    public void M19HistoryTitleIsTranslated() {
+        assertEquals("Move History", new Messages(Locale.ENGLISH).get("history.title"));
+        assertEquals("Historial de jugadas",
+                new Messages(new Locale("es")).get("history.title"));
+    }
+
+    @Test
+    public void M20TimeControlPromptIsTranslated() {
+        assertEquals("Choose a time control:",
+                new Messages(Locale.ENGLISH).get("start.timeControl"));
+        assertEquals("Elige un control de tiempo:",
+                new Messages(new Locale("es")).get("start.timeControl"));
+    }
+
+    @Test
+    public void M21TimeControlNamesAreTranslated() {
+        assertEquals("Untimed", new Messages(Locale.ENGLISH).get("timeControl.UNTIMED"));
+        assertEquals("Sin límite de tiempo",
+                new Messages(new Locale("es")).get("timeControl.UNTIMED"));
+        assertEquals("5 minutes", new Messages(Locale.ENGLISH).get("timeControl.FIVE_MINUTES"));
+        assertEquals("5 minutos",
+                new Messages(new Locale("es")).get("timeControl.FIVE_MINUTES"));
+        assertEquals("10 minutes", new Messages(Locale.ENGLISH).get("timeControl.TEN_MINUTES"));
+        assertEquals("10 minutos",
+                new Messages(new Locale("es")).get("timeControl.TEN_MINUTES"));
+        assertEquals("15 minutes", new Messages(Locale.ENGLISH).get("timeControl.FIFTEEN_MINUTES"));
+        assertEquals("15 minutos",
+                new Messages(new Locale("es")).get("timeControl.FIFTEEN_MINUTES"));
+    }
+
+    @Test
+    public void M22TimeoutResultPatternIsTranslated() {
+        assertEquals("{0} wins on time.", new Messages(Locale.ENGLISH).get("result.TIMEOUT"));
+        assertEquals("{0} ganan por tiempo.",
+                new Messages(new Locale("es")).get("result.TIMEOUT"));
+    }
+
+    @Test
+    public void M23TimeoutResultNamesTheWinner() {
+        Messages english = new Messages(Locale.ENGLISH);
+        Messages spanish = new Messages(new Locale("es"));
+        assertEquals("White wins on time.", english.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.WHITE)));
+        assertEquals("Black wins on time.", english.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.BLACK)));
+        assertEquals("Blancas ganan por tiempo.", spanish.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.WHITE)));
+        assertEquals("Negras ganan por tiempo.", spanish.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.BLACK)));
+    }
+
+    @Test
+    public void M13aTimeoutWithoutAWinnerIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Messages(Locale.ENGLISH)
+                .resultText(domain.GameStatus.TIMEOUT, java.util.Optional.empty()));
     }
 }

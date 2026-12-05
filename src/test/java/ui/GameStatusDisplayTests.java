@@ -1,8 +1,6 @@
 package ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import domain.Color;
 import domain.Game;
@@ -19,17 +17,15 @@ public class GameStatusDisplayTests {
     private static final Locale SPANISH = Locale.forLanguageTag("es");
 
     @ParameterizedTest
-    @EnumSource(value = GameStatus.class,
-            names = {"CHECKMATE", "STALEMATE", "RESIGNED", "DRAW_AGREED"})
+    @EnumSource(value = GameStatus.class, mode = EnumSource.Mode.EXCLUDE, names = "IN_PROGRESS")
     public void GS01FinishedGameUsesLocalizedResult(GameStatus status) {
-        Optional<Color> winner = status == GameStatus.CHECKMATE || status == GameStatus.RESIGNED
+        Optional<Color> winner = status == GameStatus.CHECKMATE
+                || status == GameStatus.RESIGNED || status == GameStatus.TIMEOUT
                 ? Optional.of(Color.BLACK) : Optional.empty();
         Game game = EasyMock.createMock(Game.class);
         EasyMock.expect(game.isGameOver()).andReturn(true).times(2);
         EasyMock.expect(game.getStatus()).andReturn(status).times(2);
         EasyMock.expect(game.getWinner()).andReturn(winner).times(2);
-        EasyMock.expect(game.getCurrentPlayer()).andStubReturn(Color.WHITE);
-        EasyMock.expect(game.isCurrentPlayerInCheck()).andStubReturn(true);
         EasyMock.replay(game);
         GameStatusDisplay display = new GameStatusDisplay(game);
         Messages english = new Messages(Locale.ENGLISH);
@@ -65,33 +61,6 @@ public class GameStatusDisplayTests {
 
         assertEquals(messages.turnText(Color.WHITE, false),
                 new GameStatusDisplay(game).labelText(messages, false));
-        EasyMock.verify(game);
-    }
-
-    @Test
-    public void GS04ResultIsShownOnlyWhenTheGameEnds() {
-        Game game = EasyMock.createMock(Game.class);
-        EasyMock.expect(game.isGameOver()).andReturn(false).once().andReturn(true).times(2);
-        EasyMock.replay(game);
-        GameStatusDisplay display = new GameStatusDisplay(game);
-
-        assertFalse(display.gameJustEnded());
-        assertTrue(display.gameJustEnded());
-        assertFalse(display.gameJustEnded());
-        EasyMock.verify(game);
-    }
-
-    @Test
-    public void GS05NewGameCanShowItsOwnResult() {
-        Game game = EasyMock.createMock(Game.class);
-        EasyMock.expect(game.isGameOver()).andReturn(true).once()
-                .andReturn(false).once().andReturn(true).once();
-        EasyMock.replay(game);
-        GameStatusDisplay display = new GameStatusDisplay(game);
-
-        assertTrue(display.gameJustEnded());
-        assertFalse(display.gameJustEnded());
-        assertTrue(display.gameJustEnded());
         EasyMock.verify(game);
     }
 }

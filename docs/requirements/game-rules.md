@@ -60,9 +60,20 @@ Queen, Rook, and Bishop cannot jump over pieces.
 ## 7. Other Ways the Game Ends
 - **Resignation**: A player may resign, and the opponent wins.
 - **Draw by agreement**: Both players agree to a draw.
+- **Threefold repetition**: The same position occurs for the third time. A position is the same when
+  the same pieces are on the same squares, the same player is to move, and both players have the same
+  castling rights and en passant capture chances. The game ends as a draw automatically.
+- **Fifty-move rule**: Each player has made 50 moves in a row with no capture and no pawn move. The
+  game ends as a draw automatically.
+- **Insufficient material**: After an accepted move, the game automatically ends as a draw
+  with no winner for King vs King, King and Bishop vs King, King and Knight vs King,
+  or King and Bishop vs King and Bishop when both bishops occupy the same square color.
+  Either player may own the single minor piece. Captures and promotions are evaluated
+  using the resulting board. Checkmate and stalemate keep precedence.
+  A remaining pawn, rook, queen, two knights, or opposite-square-color bishops does
+  not qualify for these automatic material patterns.
 
 ## Out of Scope
 The following FIDE rules are not planned for now. The team may add them later:
 - Chess clocks / time control
-- Threefold repetition and the fifty-move rule
-- Draw by insufficient material
+- Other dead positions beyond the insufficient-material patterns listed above

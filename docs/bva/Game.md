@@ -509,3 +509,258 @@ fields, because a resignation sets a status and a winner.
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
 | GR04 | New game; `resign(WHITE)`; then `startNewGame()` | Status `IN_PROGRESS`; no winner; `isGameOver()` false; White to move | :white_check_mark: |
+
+## Move history (issue #67)
+
+Source: [design PR #75](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/75), issue #67. Clock/GUI work remains with its assigned tasks.
+
+`getMoveHistory()` returns an unmodifiable copy in accepted-move order.
+`startNewGame()` clears the live list without changing prior snapshots. A rejected
+move, a legality query, resignation or draw agreement adds nothing. Capture and
+ambiguity facts are taken before changing the board; check/checkmate facts after
+passing the turn and updating status. Both makeMove overloads commit exactly once.
+Trial moves carry castling/en-passant facts to commit; history recording does not
+re-run or mutate move legality. Clock integration will follow recording in commit.
+
+Game finds only same-type/same-color legal alternative origins before committing;
+source itself, pinned alternatives, other colors/types and unreachable pieces are
+excluded. Pawn/king origins are omitted. Catalog clues: Counts/Collections
+(zero/one/many, append, clear, snapshots), Cases (special moves, colors, types),
+Boolean (capture/check/mate), Pointers and reference equality (original pieces),
+and Searching (no/one/multiple legal alternatives; failed candidates skipped).
+Tests use real boards and actual moves where supported; mocks are not needed for
+notation or immutable record facts. Existing rejected-move BVA remains in effect.
+
+| ID | Methods / state | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| MH01 | new Game; getMoveHistory | empty unmodifiable snapshot | yes |
+| MH02 | opening e2-e4, e7-e5 | one record per accepted move, ordered, original piece and coordinates | yes |
+| MH03 | retain snapshot, then make another move; attempt list edits | old snapshot stable; add/remove/clear rejected | yes |
+| MH04 | null, empty source, own piece, illegal and game-over moves | history unchanged | yes |
+| MH05 | New Game after moves | history empty; old snapshots remain intact | yes |
+| MH06 | normal capture | captured piece is the original target; mover facts retained | yes |
+| MH07 | real white and black en passant sequences | captured adjacent pawn recorded; enPassant true; target was empty | yes |
+| MH08 | all promotion choices, both colors; promotion capture | original pawn recorded; explicit choice and original captured target retained | yes |
+| MH09 | both castling sides and colors | one king record with correct CastlingSide; no captured piece | yes |
+| MH10 | ordinary check and Fools Mate | check facts after turn switch; checkmate facts from final status; SAN suffix correct | yes |
+| MH11 | two legal knights b1/f1 to d2 | other origin f1; Nbd2 | yes |
+| MH12 | rooks a1/a3 to a2 | other origin a3; R1a2 | yes |
+| MH13 | queens h4/h1/e4 to e1 | other origins e4/h1; Qh4e1 | yes |
+| MH14 | knights c2/e2 to d4, e2 pinned to Ke1 by Re8 | pinned alternative excluded; Nd4 | yes |
+| MH15 | opposing same-type piece, friendly other type, unreachable friendly same type | none included as alternatives | yes |
+| MH16 | notation query and history reads | board, player, castling rights and last-move behavior unchanged | yes |
+| MH17 | invalid promotion choice | history unchanged | yes |
+| MH18 | requiresPromotion query / cancelled choice without makeMove | history unchanged | yes |
+| MH19 | hasAnyLegalMove repeated | history unchanged | yes |
+| MH20 | resignation/agreed draw | no move record added | yes |
+
+
+Implementation notes for the shared commit flow: a private `TrialMove` carries the
+trial Board plus the validated castling/en-passant decisions. Both makeMove
+overloads pass it to commit; the promotion overload also passes its selected
+PieceType. Move facts and alternative origins are collected before the board is
+changed; the record is appended after turn/status updates. The clock task can add
+its start/stop step immediately after this append, as required by design PR #75.
+
+Validation: every MH case is mapped to GameHistoryTests. All record/formatter/history
+cases use actual domain objects, including special moves; the existing result
+mocks explicitly account for the extra check read needed to record the move.
+
+## Threefold repetition and the fifty-move rule (issue #74)
+
+### Contract
+
+`Game` uses `DrawRules` (see `DrawRules.md` and `PositionKey.md`) after every
+accepted move:
+- **Position record.** `Game` keeps a list of `PositionKey`s. The first accepted
+  move after construction or `startNewGame()` first adds the key of the position
+  before it (the starting position), then every accepted move adds the key of the
+  new position. A rejected move adds nothing. `startNewGame()` clears the list.
+- **Key contents.** Board, side to move, the four castling rights as they are
+  after the move, and the en passant target **only when an en passant capture is
+  legal** for the side to move (strict rule). `Game` finds that target by trying
+  the capture with the same trial-move check used for every move.
+- **Result order.** Checkmate and stalemate are decided first, exactly as before.
+  Only a game still in progress can then end as `THREEFOLD_REPETITION`, and
+  after that as `FIFTY_MOVE_RULE`. Both are draws with no winner, and
+  `isGameOver()` becomes true, so `makeMove` then rejects with `GAME_OVER`.
+- **Fifty-move input.** `isFiftyMoveDraw` is given the move history including the
+  move just made.
+- A package-private constructor `Game(Board, DrawRules)` lets tests replace the
+  rules with an EasyMock mock. `Game(Board)` uses a real `DrawRules`.
+
+### Inputs and outputs
+
+Inputs: the sequence of accepted and rejected moves; castling rights and en
+passant chances along the way; what `DrawRules` answers (mocked cases);
+`startNewGame()`. Outputs: `getStatus()`, `getWinner()`, `isGameOver()`.
+
+### Catalog clues
+
+**Boolean**: each rule answers true or false; checkmate or not on the same move.
+**Counts**: the starting position seen 2 vs 3 times. **Cases**: a repeat that
+differs only in castling rights; a pawn double step with and without an enemy
+pawn able to capture en passant; a rejected move; New Game after a draw.
+
+"Knight shuffle" means Ng1-f3, Ng8-f6, Nf3-g1, Nf6-g8 from the starting position:
+four half-moves that return to the starting position.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| DR01 | Mocked `DrawRules`: threefold false, fifty-move true; White plays e2-e4 | Status `FIFTY_MOVE_RULE`; no winner; game over | :white_check_mark: |
+| DR02 | Mocked `DrawRules`: threefold true; White plays e2-e4 | Status `THREEFOLD_REPETITION`; no winner; game over | :white_check_mark: |
+| DR03 | Mocked `DrawRules`: both false; White plays e2-e4 | Status `IN_PROGRESS` | :white_check_mark: |
+| DR04 | Mocked `DrawRules` answering false for the first three moves and true for both after that; Fool's Mate (f2-f3, e7-e5, g2-g4, d8-h4) | Status `CHECKMATE`, Black wins (checkmate decided first) | :white_check_mark: |
+| DR05 | Real rules; New Game; one knight shuffle | `IN_PROGRESS` (starting position seen twice) | :white_check_mark: |
+| DR06 | Real rules; New Game; two knight shuffles | `THREEFOLD_REPETITION`; no winner (the starting position counts as the first occurrence) | :white_check_mark: |
+| DR07 | Real rules; New Game; g1-f3; Black attempts the illegal e7-e4 (rejected); then g8-f6, f3-g1, f6-g8, g1-f3 | `IN_PROGRESS` (the position after g1-f3 is seen twice; also recording the rejected attempt would make it three) | :white_check_mark: |
+| DR08 | Real rules; hand-built board: White Ke1, Rh1, Black Ke8; cycle Rh1-h2, Ke8-e7, Rh2-h1, Ke7-e8 played twice (8 half-moves) | `IN_PROGRESS` (the first occurrence had castling rights, so the pieces repeat only twice as the same key) | :white_check_mark: |
+| DR09 | Same as DR08, then Rh1-h2, Ke8-e7 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Ke8-e7 has now occurred 3 times with the same rights) | :white_check_mark: |
+| DR10 | Real rules; hand-built board: White Ke1, Pe2, Ng1, Black Ke8, Pd4, Nb8, White to move; e2-e4 (Black could capture en passant on e3), then Nb8-c6, Ng1-f3, Nc6-b8, Nf3-g1 twice (9 half-moves) | `IN_PROGRESS` (the pieces after e2-e4 occur 3 times, but the first time had an en passant target, so that position has occurred only twice) | :white_check_mark: |
+| DR11 | Same as DR10, then Nb8-c6 (10 half-moves) | `THREEFOLD_REPETITION` (the position after Nb8-c6 has now occurred 3 times) | :white_check_mark: |
+| DR12 | Same as DR10 but the Black pawn is on a4, so nothing can capture en passant; 9 half-moves | `THREEFOLD_REPETITION` (no target is recorded, so all three positions match) | :white_check_mark: |
+| DR13 | Real rules; a game drawn as in DR06; then `startNewGame()` and one knight shuffle | `IN_PROGRESS` (the position list was cleared) | :white_check_mark: |
+| DR14 | Mocked `DrawRules` recording what it is given; New Game; White plays e2-e4 | `isFiftyMoveDraw` receives a history of 1 move (e2-e4); `isThreefoldRepetition` receives 2 keys, the starting position then the position after e2-e4 | :white_check_mark: |
+| DR15 | Same as DR12 plus a Black knight on g4, which can move to e3 after e2-e4 (not an en passant capture); 9 half-moves | `THREEFOLD_REPETITION` (only an en passant capture creates a target) | :white_check_mark: |
+
+## Insufficient-material results (issue #73)
+
+After an accepted move, keep the existing checkmate/stalemate result if either
+applies. Otherwise test insufficient material before repetition/fifty-move draws.
+The material check sees the committed board, including captures and the selected
+promotion piece. The accepted move remains in history; no winner is assigned.
+New Game and existing game-over guards apply to the new terminal status.
+
+Catalog clues: Cases (four supported patterns, near misses, promotions, languages),
+Boolean (material rule true/false, terminal/not terminal), Counts (before/after a
+capture), and operations on state (accepted/rejected move, query, restart). Real
+boards exercise the rules; strict mocks isolate precedence and observation order.
+Existing mocks focused on other draw rules explicitly report material false.
+
+| ID | State / methods | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| IG01 | GameStatus.values includes INSUFFICIENT_MATERIAL | new status declared; existing statuses retained | yes |
+| IG02 | legal king move leaving K vs K; both player colors | INSUFFICIENT_MATERIAL; no winner; over; accepted move/history retained | yes |
+| IG03 | legal moves leaving K+B vs K, bishop owned by either side | automatic material draw | yes |
+| IG04 | legal moves leaving K+N vs K, knight owned by either side | automatic material draw | yes |
+| IG05 | legal move leaving one bishop per side on the same square color | automatic material draw | yes |
+| IG06 | rook/queen/pawn left, two knights, opposite-color bishops, bishop+knight | game continues if otherwise playable | yes |
+| IG07 | capture removes last sufficient piece, leaving lone kings or one minor | draw based on the final board; captured piece retained in move history | yes |
+| IG08 | promotion to bishop/knight vs king; queen/rook promotion near miss | B/N draw; Q/R continue, using the promoted piece on the board | yes |
+| IG09 | after material draw, makeMove/resign/agreeDraw attempts | GAME_OVER rejection; board/history/turn/result unchanged | yes |
+| IG10 | New Game after material draw | IN_PROGRESS; winner empty; history cleared | yes |
+| IG11 | rejected move, promotion query, repeated legal search | no material-result update or history changes | yes |
+| IG12 | strict mock DrawRules: material draw true, other rules would draw too | material result chosen first; later rules not queried | yes |
+| IG13 | checkmate/stalemate fixtures with strict DrawRules mock | existing result wins; no material query | yes |
+| IG14 | mock rule inspects board at accepted-move boundary | same live board, move already committed, history already appended | yes |
+| IG15 | Messages.resultText new status in en/es, empty or present winner | exact draw text; no winner required | yes |
+| IG16 | real Game, Board, DrawRules, notation and Messages together | terminal draw, correct final SAN/history, both translations | yes |
+
+## Chess clock (issue #66)
+
+### Contract
+
+`Game` owns a `ChessClock` (see `ChessClock.md`) and tells it when to run:
+- **Constructors.** `Game(Board, ChessClock)` uses the given clock and does not
+  reset it. `Game(Board)` uses a new untimed clock on the system time. A null
+  clock throws `NullPointerException`.
+- **`startNewGame(TimeControl)`** sets up a new game and resets the clock to that
+  control, so both players get full time and nothing runs. A null control throws
+  `NullPointerException`. **`startNewGame()`** does the same with the clock's
+  current control, so New Game keeps the chosen time.
+- **No clock runs before White's first move.** After each accepted move, the
+  mover's clock stops and the opponent's starts.
+- **A rejected move does not switch the clocks.** This includes a pawn move that
+  needs a promotion choice; asking `requiresPromotion` changes nothing either. A
+  declined draw offer never reaches `Game`.
+- **Game end stops both clocks**: checkmate, stalemate, resignation, agreed draw,
+  and the automatic draws (threefold repetition, fifty-move rule, insufficient
+  material). Time-out comes in the next section.
+- **`getRemainingMillis(Color)`** and **`getTimeControl()`** read the clock for the
+  GUI. A null player throws `NullPointerException`.
+
+### Catalog clues
+
+**Order**: before the first move, after White's move, after Black's reply, after a
+rejected move. **Cases**: each way a game can end; each time control; New Game with
+and without a new control. **Pointers**: null clock, control and player.
+
+Tests use a real `ChessClock` on a fake time source that they move forward by hand.
+"Advance" means moving that time source forward. Times are for 5 minutes (300000 ms)
+unless the row says otherwise.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| GK01 | `startNewGame(FIVE_MINUTES)` | `getTimeControl()` is `FIVE_MINUTES`; both players 300000 | :white_check_mark: |
+| GK02 | `startNewGame(FIVE_MINUTES)`, advance 1000 before any move | both players still 300000 (no clock runs before White's first move) | :white_check_mark: |
+| GK03 | e2-e4, advance 1000 | White 300000, Black 299000 (Black's clock runs) | :white_check_mark: |
+| GK04 | e2-e4, advance 1000, e7-e5, advance 2000 | White 298000, Black 299000 (clocks switched) | :white_check_mark: |
+| GK05 | e2-e4, Black tries the illegal e7-e4 (rejected), advance 1000 | Black 299000, White 300000 (Black's clock still runs) | :white_check_mark: |
+| GK06 | Hand-built board with a White pawn on a7; Ke1-d1, Ke8-f8, then a7-a8 without a choice (`PROMOTION_REQUIRED`) and `requiresPromotion(a7, a8)`, advance 1000 | White's clock still runs; Black's time unchanged | :white_check_mark: |
+| GK07 | Fool's Mate (f2-f3, e7-e5, g2-g4, Qd8-h4#), then advance 1000 | both times unchanged by the advance (clocks stopped) | :white_check_mark: |
+| GK08 | Hand-built stalemate (White Kc6, Qb5, Black Ka8; Qb5-b6), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK09 | e2-e4, then Black resigns, advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK10 | e2-e4, then `agreeDraw()`, advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK11 | Two knight shuffles (threefold repetition), then advance 1000 | both times unchanged by the advance | :white_check_mark: |
+| GK12 | `startNewGame(FIVE_MINUTES)`, e2-e4, advance 1000, `startNewGame()` | `FIVE_MINUTES`; both players 300000; nothing runs after another advance | :white_check_mark: |
+| GK13 | `startNewGame(FIVE_MINUTES)`, then `startNewGame(TEN_MINUTES)` | `TEN_MINUTES`; both players 600000 | :white_check_mark: |
+| GK14 | `new Game(board)` | `getTimeControl()` is `UNTIMED`; both players 0 | :white_check_mark: |
+| GK15 | `new Game(board, null)`, `startNewGame(null)`, `getRemainingMillis(null)` | `NullPointerException` for each | :white_check_mark: |
+
+## Time-out (issue #66)
+
+### Contract
+
+- **`GameStatus.TIMEOUT`** is a new result: the player who ran out loses.
+- **`checkTime()`** ends the game when the player to move has run out of time
+  (`ChessClock.hasRunOut`). The other player wins with `TIMEOUT`, and both clocks
+  stop. It does nothing when time is left, when the game is untimed, or when the
+  game is already over. Only the player to move can run out, because only their
+  clock runs.
+- **Time-out can be a draw.** The player who would win on time is the potential
+  winner. If that player has only a king (`DrawRules.hasOnlyKing`), or the board
+  is insufficient material for both sides (`DrawRules.isInsufficientMaterial`),
+  the result is `INSUFFICIENT_MATERIAL` with no winner instead. The lone king that
+  matters is the potential winner's, not the loser's.
+- **Actions check the time first.** `makeMove` (both versions), `resign` and
+  `agreeDraw` call `checkTime()` before anything else. If time has run out, the
+  game ends on time and the action is rejected with `MoveError.GAME_OVER`, so a
+  move after 0:00 never counts and the board and history stay as they were.
+- A package-private constructor `Game(Board, ChessClock, DrawRules)` lets tests use
+  a fake time source and a mocked `DrawRules` together.
+
+### Catalog clues
+
+**Intervals**: time left for the player to move: 1 ms (playing), exactly 0, and
+past 0. **Cases**: White or Black runs out; before the first move; untimed; game
+already over; each action after time-out; potential winner with only a king,
+loser with only a king, insufficient material on the board. **Order**: a move just
+before the limit vs an action just after it.
+
+Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forward.
+
+### Test cases
+
+| ID | State of the system | Expected output | Implemented? |
+| --- | --- | --- | --- |
+| TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :white_check_mark: |
+| TO02 | e2-e4, advance 299999, `checkTime()` | `IN_PROGRESS`; Black has 1 ms left; turn, board and history unchanged | :white_check_mark: |
+| TO03 | e2-e4, advance 300000, `checkTime()` | `TIMEOUT`; winner White; game over | :white_check_mark: |
+| TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :white_check_mark: |
+| TO05 | e2-e4, e7-e5, advance 300000, `checkTime()` | `TIMEOUT`; winner Black | :white_check_mark: |
+| TO06 | `startNewGame(FIVE_MINUTES)`, advance 300000 before any move, `checkTime()` | `IN_PROGRESS` (no clock runs yet) | :white_check_mark: |
+| TO07 | Untimed game: e2-e4, advance 900000, `checkTime()` | `IN_PROGRESS` | :white_check_mark: |
+| TO08 | e2-e4, Black resigns, advance 300000, `checkTime()` | still `RESIGNED`; winner White | :white_check_mark: |
+| TO09 | e2-e4, advance 300000, `checkTime()` | the clock reports nothing running; Black shows 0; White 300000 | :white_check_mark: |
+| TO10 | e2-e4, advance 299999, e7-e5 | move accepted; `IN_PROGRESS`; White's clock runs | :white_check_mark: |
+| TO11 | e2-e4, advance 300000, Black tries e7-e5 without calling `checkTime()` | `GAME_OVER`; `TIMEOUT`, winner White; e7 pawn still on e7; history has one move | :white_check_mark: |
+| TO12 | Hand-built board White Ke1, Pa7, Black Ke8, Rh8 (so Black is not a lone king): Ke1-d1, Ke8-f8, advance 300000, a7-a8=Q | `GAME_OVER`; `TIMEOUT`, winner Black; pawn still on a7 | :white_check_mark: |
+| TO13 | e2-e4, advance 300000, `resign(BLACK)` | `GAME_OVER`; `TIMEOUT` (not `RESIGNED`), winner White | :white_check_mark: |
+| TO14 | e2-e4, advance 300000, `agreeDraw()` | `GAME_OVER`; `TIMEOUT` (not `DRAW_AGREED`), winner White | :white_check_mark: |
+| TO15 | Hand-built board White Ke1, Qd1, Black Ke8: Qd1-d2, Ke8-f8, advance 300000 (White runs out), `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner (Black has only a king) | :white_check_mark: |
+| TO16 | Same board: Qd1-d2, advance 300000 (Black runs out), `checkTime()` | `TIMEOUT`; winner White (the loser's lone king does not matter) | :white_check_mark: |
+| TO17 | Mocked `DrawRules`: false for every move, then `isInsufficientMaterial` true at the time-out; e2-e4, advance 300000, `checkTime()` | `INSUFFICIENT_MATERIAL`; no winner | :white_check_mark: |
