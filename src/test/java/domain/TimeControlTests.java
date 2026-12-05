@@ -48,8 +48,8 @@ public class TimeControlTests {
     @Test
     public void TC07UntimedComesFirstThenShortestToLongest() {
         assertArrayEquals(new TimeControl[] {
-            TimeControl.UNTIMED, TimeControl.FIVE_MINUTES,
-            TimeControl.TEN_MINUTES, TimeControl.FIFTEEN_MINUTES
+                TimeControl.UNTIMED, TimeControl.FIVE_MINUTES,
+                TimeControl.TEN_MINUTES, TimeControl.FIFTEEN_MINUTES
         }, TimeControl.values());
     }
 }
