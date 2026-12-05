@@ -750,12 +750,12 @@ Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forwar
 | TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :white_check_mark: |
 | TO02 | e2-e4, advance 299999, `checkTime()` | `IN_PROGRESS`; Black has 1 ms left; turn, board and history unchanged | :white_check_mark: |
 | TO03 | e2-e4, advance 300000, `checkTime()` | `TIMEOUT`; winner White; game over | :white_check_mark: |
-| TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :x: |
-| TO05 | e2-e4, e7-e5, advance 300000, `checkTime()` | `TIMEOUT`; winner Black | :x: |
-| TO06 | `startNewGame(FIVE_MINUTES)`, advance 300000 before any move, `checkTime()` | `IN_PROGRESS` (no clock runs yet) | :x: |
-| TO07 | Untimed game: e2-e4, advance 900000, `checkTime()` | `IN_PROGRESS` | :x: |
-| TO08 | e2-e4, Black resigns, advance 300000, `checkTime()` | still `RESIGNED`; winner White | :x: |
-| TO09 | e2-e4, advance 300000, `checkTime()`, then advance 1000 | Black shows 0; White's time unchanged by the advance (clocks stopped) | :x: |
+| TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :white_check_mark: |
+| TO05 | e2-e4, e7-e5, advance 300000, `checkTime()` | `TIMEOUT`; winner Black | :white_check_mark: |
+| TO06 | `startNewGame(FIVE_MINUTES)`, advance 300000 before any move, `checkTime()` | `IN_PROGRESS` (no clock runs yet) | :white_check_mark: |
+| TO07 | Untimed game: e2-e4, advance 900000, `checkTime()` | `IN_PROGRESS` | :white_check_mark: |
+| TO08 | e2-e4, Black resigns, advance 300000, `checkTime()` | still `RESIGNED`; winner White | :white_check_mark: |
+| TO09 | e2-e4, advance 300000, `checkTime()` | the clock reports nothing running; Black shows 0; White 300000 | :x: |
 | TO10 | e2-e4, advance 299999, e7-e5 | move accepted; `IN_PROGRESS`; White's clock runs | :x: |
 | TO11 | e2-e4, advance 300000, Black tries e7-e5 without calling `checkTime()` | `GAME_OVER`; `TIMEOUT`, winner White; e7 pawn still on e7; history has one move | :x: |
 | TO12 | Hand-built board White Ke1, Pa7, Black Ke8, Rh8 (so Black is not a lone king): Ke1-d1, Ke8-f8, advance 300000, a7-a8=Q | `GAME_OVER`; `TIMEOUT`, winner Black; pawn still on a7 | :x: |

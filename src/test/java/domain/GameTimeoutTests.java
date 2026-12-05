@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 public class GameTimeoutTests {
     private static final long FIVE_MINUTES = 300000;
     private static final long ONE_MILLI = 1;
+    private static final long FIFTEEN_MINUTES = 900000;
+    private static final long NO_TIME = 0;
 
     // The fake time source: tests move it forward by hand instead of waiting.
     private long now;
@@ -51,5 +53,77 @@ public class GameTimeoutTests {
         assertSame(GameStatus.TIMEOUT, game.getStatus());
         assertEquals(Optional.of(Color.WHITE), game.getWinner());
         assertTrue(game.isGameOver());
+    }
+
+    @Test
+    public void TO04PastTheLimitEndsTheGameOnTime() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES + ONE_MILLI;
+
+        game.checkTime();
+
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void TO05WhiteRunningOutMakesBlackTheWinner() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        move("e7", "e5");
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.TIMEOUT, game.getStatus());
+        assertEquals(Optional.of(Color.BLACK), game.getWinner());
+    }
+
+    @Test
+    public void TO06NoTimeOutBeforeTheFirstMove() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    @Test
+    public void TO07UntimedGameNeverTimesOut() {
+        game.startNewGame(TimeControl.UNTIMED);
+        move("e2", "e4");
+        now += FIFTEEN_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.IN_PROGRESS, game.getStatus());
+    }
+
+    @Test
+    public void TO08FinishedGameKeepsItsResult() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        game.resign(Color.BLACK);
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.RESIGNED, game.getStatus());
+        assertEquals(Optional.of(Color.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void TO09TimeOutStopsTheClocks() {
+        game.startNewGame(TimeControl.FIVE_MINUTES);
+        move("e2", "e4");
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertTrue(clock.getRunning().isEmpty());
+        assertEquals(NO_TIME, game.getRemainingMillis(Color.BLACK));
+        assertEquals(FIVE_MINUTES, game.getRemainingMillis(Color.WHITE));
     }
 }
