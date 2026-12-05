@@ -77,6 +77,33 @@ class ChessFrameDialogTests {
         });
     }
 
+    @Test
+    void DG03DecliningAtZeroShowsOnlyTheResult() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try (TimedGame gui = new TimedGame(OFFER)) {
+                gui.offerDraw();
+                gui.finishTicks();
+
+                assertEquals(GameStatus.TIMEOUT, gui.game.getStatus());
+                assertEquals(List.of(OFFER, RESULT), gui.messages);
+            }
+        });
+    }
+
+    @Test
+    void DG04DecliningBeforeZeroKeepsTheGameRunning() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try (TimedGame gui = new TimedGame(null)) {
+                gui.offerDraw();
+                gui.finishTicks();
+
+                assertEquals(GameStatus.IN_PROGRESS, gui.game.getStatus());
+                assertEquals(Optional.of(Color.BLACK), gui.clock.getRunning());
+                assertEquals(List.of(OFFER, DECLINED), gui.messages);
+            }
+        });
+    }
+
     private static final class TimedGame implements AutoCloseable {
         private long now;
         private final ChessClock clock = new ChessClock(() -> now);
@@ -145,9 +172,11 @@ class ChessFrameDialogTests {
             try {
                 if (message.equals(expireOn)) {
                     now = CONTROL.getStartingMillis();
-                    notice = dialog;
-                    frame.tick();
-                    statusWhileNoticeOpen = game.getStatus();
+                    if (!OFFER.equals(message)) {
+                        notice = dialog;
+                        frame.tick();
+                        statusWhileNoticeOpen = game.getStatus();
+                    }
                 }
             } finally {
                 pane.setValue(pane.getOptions()[OFFER.equals(message) ? 1 : 0]);
