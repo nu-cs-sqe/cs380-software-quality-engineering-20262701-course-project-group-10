@@ -43,7 +43,8 @@ public class Messages {
         Objects.requireNonNull(status, "status");
         Objects.requireNonNull(winner, "winner");
         String pattern = get("result." + status.name());
-        if (status == GameStatus.CHECKMATE || status == GameStatus.RESIGNED) {
+        if (status == GameStatus.CHECKMATE || status == GameStatus.RESIGNED
+                || status == GameStatus.TIMEOUT) {
             Color color = winner.orElseThrow(
                     () -> new IllegalArgumentException("A winning result requires a winner"));
             return new MessageFormat(pattern, locale)

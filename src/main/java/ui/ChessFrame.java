@@ -2,15 +2,16 @@ package ui;
 
 import domain.Color;
 import domain.Game;
+import domain.IllegalMoveException;
 import domain.MoveError;
 import domain.PieceType;
+import domain.TimeControl;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,9 +40,6 @@ public class ChessFrame extends JFrame {
     private static final int START_ROWS = 5;
     private static final int HISTORY_WIDTH = 200;
     private static final int TICK_MILLIS = 200;
-    private static final long FIVE_MINUTES_MILLIS = 300000;
-    private static final long TEN_MINUTES_MILLIS = 600000;
-    private static final long FIFTEEN_MINUTES_MILLIS = 900000;
     private static final PieceType[] PROMOTIONS = {
             PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT
     };
@@ -66,7 +64,6 @@ public class ChessFrame extends JFrame {
     private final JLabel whiteClock = new JLabel();
     private final JLabel blackClock = new JLabel();
     private final ClockText clockText = new ClockText();
-    private final StubClock clock = new StubClock();
     private final JMenu gameMenu = new JMenu();
     private final JMenu languageMenu = new JMenu();
     private final JMenuItem newGameItem = new JMenuItem();
@@ -76,6 +73,7 @@ public class ChessFrame extends JFrame {
     private List<String> historyLines = List.of();
     private boolean started;
     private boolean resultShown;
+    private boolean dialogOpen;
 
     public ChessFrame(Game game) {
         this.game = game;
@@ -192,11 +190,10 @@ public class ChessFrame extends JFrame {
     }
 
     private void startGame() {
-        game.startNewGame();
         TimeControl control = (TimeControl) timeControlChoice.getSelectedItem();
-        clock.reset(control);
-        whiteClock.setVisible(control != TimeControl.UNTIMED);
-        blackClock.setVisible(control != TimeControl.UNTIMED);
+        game.startNewGame(control);
+        whiteClock.setVisible(control.isTimed());
+        blackClock.setVisible(control.isTimed());
         started = true;
         resultShown = false;
         boardPanel.clearSelection();
@@ -208,7 +205,8 @@ public class ChessFrame extends JFrame {
     private void refreshGameState() {
         refreshTexts();
         refreshHistory();
-        if (game.isGameOver()) {
+        // Shown once per game: later clicks on the finished board must not repeat it.
+        if (game.isGameOver() && !resultShown) {
             // Resign and draws end the game without a click, so drop any highlight now.
             boardPanel.clearSelection();
             resultShown = true;
@@ -222,9 +220,10 @@ public class ChessFrame extends JFrame {
         if (!started) {
             return;
         }
-        clock.update(runningPlayer());
+        game.checkTime();
         refreshClocks();
-        if (game.isGameOver() && !resultShown) {
+        // Waits for an open dialog to close, so the result never appears on top of it.
+        if (game.isGameOver() && !resultShown && !dialogOpen) {
             refreshGameState();
         }
     }
@@ -242,7 +241,7 @@ public class ChessFrame extends JFrame {
 
     private void refreshClock(JLabel label, Color player) {
         label.setText(messages.get("color." + player.name()) + "  "
-                + clockText.format(clock.getRemainingMillis(player)));
+                + clockText.format(game.getRemainingMillis(player)));
         label.setFont(label.getFont().deriveFont(
                 runningPlayer() == player ? Font.BOLD : Font.PLAIN));
     }
@@ -262,13 +261,20 @@ public class ChessFrame extends JFrame {
         for (int index = 0; index < PROMOTIONS.length; index++) {
             choices[index] = messages.get("piece." + PROMOTIONS[index].name());
         }
+        dialogOpen = true;
         int choice = JOptionPane.showOptionDialog(this, messages.get("promotion.prompt"),
                 messages.get("promotion.title"), JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
+        dialogOpen = false;
         return choice < 0 ? null : PROMOTIONS[choice];
     }
 
     private void showIllegalMove(MoveError error) {
+        // Time can run out while the promotion dialog is open; show the result, not an error.
+        if (error == MoveError.GAME_OVER) {
+            refreshGameState();
+            return;
+        }
         showMessage(messages.errorText(error), messages.get("error.title"),
                 JOptionPane.ERROR_MESSAGE);
     }
@@ -286,7 +292,11 @@ public class ChessFrame extends JFrame {
 
     private void confirmResign() {
         if (askYesNo(messages.get("confirm.resign"), messages.get("menu.resign"))) {
-            game.resign(game.getCurrentPlayer());
+            try {
+                game.resign(game.getCurrentPlayer());
+            } catch (IllegalMoveException expected) {
+                // Time ran out while the dialog was open; the result below says so.
+            }
             refreshGameState();
         }
     }
@@ -294,7 +304,11 @@ public class ChessFrame extends JFrame {
     // One screen, so the opponent answers the offer on the same window.
     private void offerDraw() {
         if (askYesNo(messages.get("draw.offer"), messages.get("draw.title"))) {
-            game.agreeDraw();
+            try {
+                game.agreeDraw();
+            } catch (IllegalMoveException expected) {
+                // Time ran out while the dialog was open; the result below says so.
+            }
             refreshGameState();
         } else {
             showMessage(messages.get("draw.declined"), messages.get("draw.title"),
@@ -305,52 +319,11 @@ public class ChessFrame extends JFrame {
     // "No" is the default button, so pressing Enter never ends or abandons a game.
     private boolean askYesNo(String text, String title) {
         String[] choices = {messages.get("button.yes"), messages.get("button.no")};
+        dialogOpen = true;
         int choice = JOptionPane.showOptionDialog(this, text, title,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, choices, choices[1]);
+        dialogOpen = false;
         return choice == 0;
-    }
-
-    // Temporary: replaced by domain.TimeControl when the chess clock (#66) merges.
-    private enum TimeControl {
-        UNTIMED(0),
-        FIVE_MINUTES(FIVE_MINUTES_MILLIS),
-        TEN_MINUTES(TEN_MINUTES_MILLIS),
-        FIFTEEN_MINUTES(FIFTEEN_MINUTES_MILLIS);
-
-        private final long startingMillis;
-
-        TimeControl(long startingMillis) {
-            this.startingMillis = startingMillis;
-        }
-    }
-
-    /** Temporary countdown without time-out; replaced by Game's clock when #66 merges. */
-    private static final class StubClock {
-        private final Map<Color, Long> remaining = new EnumMap<>(Color.class);
-        private long lastUpdate;
-
-        private StubClock() {
-            reset(TimeControl.UNTIMED);
-        }
-
-        private void reset(TimeControl control) {
-            for (Color player : Color.values()) {
-                remaining.put(player, control.startingMillis);
-            }
-            lastUpdate = System.currentTimeMillis();
-        }
-
-        private void update(Color running) {
-            long now = System.currentTimeMillis();
-            if (running != null) {
-                remaining.put(running, Math.max(0, remaining.get(running) - (now - lastUpdate)));
-            }
-            lastUpdate = now;
-        }
-
-        private long getRemainingMillis(Color player) {
-            return remaining.get(player);
-        }
     }
 }

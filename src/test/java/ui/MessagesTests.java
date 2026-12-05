@@ -499,4 +499,24 @@ public class MessagesTests {
         assertEquals("{0} ganan por tiempo.",
                 new Messages(new Locale("es")).get("result.TIMEOUT"));
     }
+
+    @Test
+    public void M23TimeoutResultNamesTheWinner() {
+        Messages english = new Messages(Locale.ENGLISH);
+        Messages spanish = new Messages(new Locale("es"));
+        assertEquals("White wins on time.", english.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.WHITE)));
+        assertEquals("Black wins on time.", english.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.BLACK)));
+        assertEquals("Blancas ganan por tiempo.", spanish.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.WHITE)));
+        assertEquals("Negras ganan por tiempo.", spanish.resultText(domain.GameStatus.TIMEOUT,
+                java.util.Optional.of(domain.Color.BLACK)));
+    }
+
+    @Test
+    public void M13aTimeoutWithoutAWinnerIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new Messages(Locale.ENGLISH)
+                .resultText(domain.GameStatus.TIMEOUT, java.util.Optional.empty()));
+    }
 }
