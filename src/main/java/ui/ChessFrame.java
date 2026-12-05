@@ -307,6 +307,11 @@ public class ChessFrame extends JFrame {
                 // Time ran out while the dialog was open; the result below says so.
             }
             refreshGameState();
+            return;
+        }
+        game.checkTime();
+        if (game.isGameOver()) {
+            refreshGameState();
         } else {
             showMessage(messages.get("draw.declined"), messages.get("draw.title"),
                     JOptionPane.INFORMATION_MESSAGE);
