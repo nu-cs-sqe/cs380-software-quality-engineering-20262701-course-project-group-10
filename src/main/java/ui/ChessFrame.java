@@ -203,7 +203,8 @@ public class ChessFrame extends JFrame {
     private void refreshGameState() {
         refreshTexts();
         refreshHistory();
-        if (game.isGameOver()) {
+        // Shown once per game: later clicks on the finished board must not repeat it.
+        if (game.isGameOver() && !resultShown) {
             // Resign and draws end the game without a click, so drop any highlight now.
             boardPanel.clearSelection();
             resultShown = true;
