@@ -214,4 +214,18 @@ public class GameTimeoutTests {
         assertSame(GameStatus.TIMEOUT, game.getStatus());
         assertEquals(Optional.of(Color.WHITE), game.getWinner());
     }
+
+    @Test
+    public void TO15WinnerWithOnlyAKingMakesTheTimeOutADraw() {
+        setUpTimedBoard("WHITE KING e1", "WHITE QUEEN d1", "BLACK KING e8");
+        move("d1", "d2");
+        move("e8", "f8");
+        now += FIVE_MINUTES;
+
+        game.checkTime();
+
+        assertSame(GameStatus.INSUFFICIENT_MATERIAL, game.getStatus());
+        assertTrue(game.getWinner().isEmpty());
+        assertTrue(game.isGameOver());
+    }
 }
