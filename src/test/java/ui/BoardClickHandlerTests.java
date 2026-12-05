@@ -40,6 +40,7 @@ public class BoardClickHandlerTests {
 
     private static final Position A8 = new Position(FILE_A, RANK_8);
     private static final Position B7 = new Position(FILE_B, RANK_7);
+    private static final Position C1 = new Position(2, RANK_1);
     private static final Position H1 = new Position(FILE_H, RANK_1);
     private static final Position E2 = new Position(FILE_E, RANK_2);
     private static final Position E4 = new Position(FILE_E, RANK_4);
@@ -327,6 +328,57 @@ public class BoardClickHandlerTests {
 
         assertEquals(E2, handler.getSelected());
         EasyMock.verify(game);
+    }
+
+    // K18: clicking another own piece switches the selection without moving.
+    @Test
+    public void K18ClickingAnotherOwnPieceSwitchesSelection() {
+        Game game = gameWithTwoWhitePieces();
+        BoardClickHandler handler = new BoardClickHandler(game);
+        handler.click(E2);
+
+        handler.click(C1);
+
+        assertEquals(C1, handler.getSelected());
+        EasyMock.verify(game);
+    }
+
+    // K19: clicking an opponent's piece attempts the move and clears the selection.
+    @Test
+    public void K19ClickingAnOpponentPieceAttemptsTheMove() {
+        Game game = recordGameWithPawns(Color.WHITE);
+        EasyMock.expect(game.requiresPromotion(E2, E7)).andReturn(false).once();
+        game.makeMove(E2, E7);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(game);
+        BoardClickHandler handler = new BoardClickHandler(game);
+
+        handler.click(E2);
+        handler.click(E7);
+
+        assertNull(handler.getSelected());
+        EasyMock.verify(game);
+    }
+
+    // K20: clicking the newly selected square again clears the selection.
+    @Test
+    public void K20ClickingTheReselectedSquareDeselectsIt() {
+        Game game = gameWithTwoWhitePieces();
+        BoardClickHandler handler = new BoardClickHandler(game);
+        handler.click(E2);
+        handler.click(C1);
+        assertEquals(C1, handler.getSelected());
+
+        handler.click(C1);
+
+        assertNull(handler.getSelected());
+        EasyMock.verify(game);
+    }
+
+    private Game gameWithTwoWhitePieces() {
+        Game game = gameWithPawns(Color.WHITE);
+        game.getBoard().placePiece(new Piece(PieceType.BISHOP, Color.WHITE), C1);
+        return game;
     }
 
     // A replayed mock with no expectations fails on any call, so these tests
