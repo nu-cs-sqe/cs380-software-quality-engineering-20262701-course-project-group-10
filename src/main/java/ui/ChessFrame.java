@@ -4,13 +4,13 @@ import domain.Color;
 import domain.Game;
 import domain.MoveError;
 import domain.PieceType;
+import domain.TimeControl;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,9 +39,6 @@ public class ChessFrame extends JFrame {
     private static final int START_ROWS = 5;
     private static final int HISTORY_WIDTH = 200;
     private static final int TICK_MILLIS = 200;
-    private static final long FIVE_MINUTES_MILLIS = 300000;
-    private static final long TEN_MINUTES_MILLIS = 600000;
-    private static final long FIFTEEN_MINUTES_MILLIS = 900000;
     private static final PieceType[] PROMOTIONS = {
             PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT
     };
@@ -66,7 +63,6 @@ public class ChessFrame extends JFrame {
     private final JLabel whiteClock = new JLabel();
     private final JLabel blackClock = new JLabel();
     private final ClockText clockText = new ClockText();
-    private final StubClock clock = new StubClock();
     private final JMenu gameMenu = new JMenu();
     private final JMenu languageMenu = new JMenu();
     private final JMenuItem newGameItem = new JMenuItem();
@@ -192,11 +188,10 @@ public class ChessFrame extends JFrame {
     }
 
     private void startGame() {
-        game.startNewGame();
         TimeControl control = (TimeControl) timeControlChoice.getSelectedItem();
-        clock.reset(control);
-        whiteClock.setVisible(control != TimeControl.UNTIMED);
-        blackClock.setVisible(control != TimeControl.UNTIMED);
+        game.startNewGame(control);
+        whiteClock.setVisible(control.isTimed());
+        blackClock.setVisible(control.isTimed());
         started = true;
         resultShown = false;
         boardPanel.clearSelection();
@@ -222,7 +217,6 @@ public class ChessFrame extends JFrame {
         if (!started) {
             return;
         }
-        clock.update(runningPlayer());
         refreshClocks();
         if (game.isGameOver() && !resultShown) {
             refreshGameState();
@@ -242,7 +236,7 @@ public class ChessFrame extends JFrame {
 
     private void refreshClock(JLabel label, Color player) {
         label.setText(messages.get("color." + player.name()) + "  "
-                + clockText.format(clock.getRemainingMillis(player)));
+                + clockText.format(game.getRemainingMillis(player)));
         label.setFont(label.getFont().deriveFont(
                 runningPlayer() == player ? Font.BOLD : Font.PLAIN));
     }
@@ -309,48 +303,5 @@ public class ChessFrame extends JFrame {
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, choices, choices[1]);
         return choice == 0;
-    }
-
-    // Temporary: replaced by domain.TimeControl when the chess clock (#66) merges.
-    private enum TimeControl {
-        UNTIMED(0),
-        FIVE_MINUTES(FIVE_MINUTES_MILLIS),
-        TEN_MINUTES(TEN_MINUTES_MILLIS),
-        FIFTEEN_MINUTES(FIFTEEN_MINUTES_MILLIS);
-
-        private final long startingMillis;
-
-        TimeControl(long startingMillis) {
-            this.startingMillis = startingMillis;
-        }
-    }
-
-    /** Temporary countdown without time-out; replaced by Game's clock when #66 merges. */
-    private static final class StubClock {
-        private final Map<Color, Long> remaining = new EnumMap<>(Color.class);
-        private long lastUpdate;
-
-        private StubClock() {
-            reset(TimeControl.UNTIMED);
-        }
-
-        private void reset(TimeControl control) {
-            for (Color player : Color.values()) {
-                remaining.put(player, control.startingMillis);
-            }
-            lastUpdate = System.currentTimeMillis();
-        }
-
-        private void update(Color running) {
-            long now = System.currentTimeMillis();
-            if (running != null) {
-                remaining.put(running, Math.max(0, remaining.get(running) - (now - lastUpdate)));
-            }
-            lastUpdate = now;
-        }
-
-        private long getRemainingMillis(Color player) {
-            return remaining.get(player);
-        }
     }
 }
