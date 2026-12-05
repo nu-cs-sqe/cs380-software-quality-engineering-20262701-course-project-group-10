@@ -747,7 +747,7 @@ Times are for 5 minutes (300000 ms). "Advance" moves the fake time source forwar
 
 | ID | State of the system | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :x: |
+| TO01 | `GameStatus.values()` (GE01 updated) | ends with `TIMEOUT` after `INSUFFICIENT_MATERIAL` | :white_check_mark: |
 | TO02 | e2-e4, advance 299999, `checkTime()` | `IN_PROGRESS`; Black has 1 ms left; turn, board and history unchanged | :x: |
 | TO03 | e2-e4, advance 300000, `checkTime()` | `TIMEOUT`; winner White; game over | :x: |
 | TO04 | e2-e4, advance 300001, `checkTime()` | `TIMEOUT`; winner White | :x: |
