@@ -214,3 +214,11 @@ so "no `makeMove`" is checked by the mock itself.
 | K15 | e2 selected while the game was in progress; game is now over; click e2 | `getSelected()` is `null`; no `makeMove` | :white_check_mark: |
 | K16 | Game over; e2 selected; click `null` | `getSelected()` is still e2; `isGameOver()` is not called (off-board check comes first) | :white_check_mark: |
 | K17 | Game in progress (`isGameOver()` returns false) | K01 to K12 unchanged. No separate test: the K01 to K09 mocks answer false and the K10 to K12 tests use a real `Game`, so every one of them now runs through the game-over check | :white_check_mark: |
+
+## 7. Changing the selected piece (Issue #72)
+
+| ID | State and click | Expected result |
+| --- | --- | --- |
+| K18 | White pawn on e2 selected; click White bishop on c1 | c1 is selected; no move or promotion is requested. |
+| K19 | White pawn on e2 selected; click Black pawn on e7 | Game receives the attempted move; selection is cleared. |
+| K20 | Selection switched from e2 to c1; click c1 again | Selection is cleared; no move or promotion is requested. |
