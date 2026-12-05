@@ -91,6 +91,7 @@ public class Game {
     }
 
     public void makeMove(Position from, Position to) {
+        checkTime();
         requireGameInProgress();
         if (requiresPromotion(from, to)) {
             throw new IllegalMoveException(MoveError.PROMOTION_REQUIRED);
