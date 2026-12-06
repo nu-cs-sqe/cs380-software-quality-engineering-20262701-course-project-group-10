@@ -13,7 +13,7 @@
 - Yurou Quan
 
 ## Dependencies
-- JDK 11
+- JDK 11 toolchain
 - JUnit 5.10
 - Gradle 8.10
 - EasyMock 5.4.0
@@ -21,8 +21,16 @@
 - SpotBugs Gradle plugin 6.0.25
 - PIT Gradle plugin 1.19.0
 
-
 ## How to run
+
+Run Gradle with JDK 11 or 17. Gradle 8.10 does not officially support running
+on JDK 24. Keep JDK 11 installed for compilation, tests, PIT, and the game.
+Run `./gradlew -q javaToolchains` to see which installations Gradle detects.
+If JDK 11 is missing from the list, set `org.gradle.java.installations.paths`
+in your local Gradle properties to the JDK 11 installation directory.
+
+From the repository root, run `./gradlew run` (`.\gradlew.bat run` on Windows)
+to open the Chess start screen.
 
 ### Verify the Gradle setup
 
@@ -43,9 +51,9 @@ Requires 100% cyclomatic complexity coverage, excluding View classes, `Main`,
 and enums. This check also runs during `build`.
 
 ### Mutation Testing
-Run `bash ./gradlew pitest` (or `.\gradlew.bat pitest` on Windows) with JDK 11.
-Open the [HTML report](build/reports/pitest/index.html) locally. PIT uses the same
-class exclusions as JaCoCo.
+Run `bash ./gradlew pitest` (or `.\gradlew.bat pitest` on Windows).
+Open the [HTML report](build/reports/pitest/index.html) locally. PIT uses the
+JDK 11 toolchain and the same class exclusions as JaCoCo.
 `bash ./gradlew mutationVerification` requires every non-equivalent mutant to be
 killed; this also runs during `check` and `build`. Equivalence proofs are recorded
 in `config/pitest/equivalent-mutants.xml` and must be reviewed after source changes.
