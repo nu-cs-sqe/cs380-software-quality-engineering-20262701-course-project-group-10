@@ -101,6 +101,7 @@ val coverageClasses = sourceSets.main.get().output.asFileTree.matching {
 }
 
 pitest {
+    jvmPath.set(javaToolchains.launcherFor(java.toolchain).map { it.executablePath })
     junit5PluginVersion.set("1.2.2")
     targetClasses.set(setOf("domain.*", "ui.*"))
     excludedClasses.set(coverageExclusions.map {
