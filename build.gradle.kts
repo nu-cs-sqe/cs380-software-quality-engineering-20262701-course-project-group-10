@@ -1,5 +1,5 @@
 plugins {
-    id("java")
+    application
     checkstyle
     jacoco
     id("com.github.spotbugs") version "6.0.25"
@@ -24,6 +24,10 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(11)
     }
+}
+
+application {
+    mainClass.set("ui.Main")
 }
 
 tasks.compileJava {
@@ -101,6 +105,7 @@ val coverageClasses = sourceSets.main.get().output.asFileTree.matching {
 }
 
 pitest {
+    jvmPath.set(javaToolchains.launcherFor(java.toolchain).map { it.executablePath })
     junit5PluginVersion.set("1.2.2")
     targetClasses.set(setOf("domain.*", "ui.*"))
     excludedClasses.set(coverageExclusions.map {

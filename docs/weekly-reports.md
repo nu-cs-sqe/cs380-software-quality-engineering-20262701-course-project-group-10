@@ -79,6 +79,7 @@
 - [done] Youran Ma: Fixed overlapping time-out dialogs and added regression tests ([PR #89](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/89)).
 - [done] Naman Dua: Timer GUI connected to the real chess clock: time-out result in English and Spanish, safe dialogs at time-out, result dialog shown once per game ([PR #84](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/84, also fixes issue #78).
 - [done] Youran Ma: Added chess clock and move history integration tests and a manual GUI checklist ([PR #86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/86)).
+- [done] Yurou Quan: Configured PIT to use JDK 11 and added a Gradle run command for Chess ([PR #90](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-10/pull/90)).
 
 # One section per week until the last week of class (the week before the Finals week)
 
