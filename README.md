@@ -22,6 +22,17 @@
 - PIT Gradle plugin 1.19.0
 
 
+## How to run
+
+### Verify the Gradle setup
+
+- Run `./gradlew clean build --info` with Gradle on JDK 17 and JDK 11 installed.
+  Check that the build passes and the PIT command uses the JDK 11 executable.
+- Run `./gradlew run --info` in the same setup. Check that `ui.Main` uses JDK 11
+  and the Chess start screen opens.
+- Run `./gradlew clean build` with Gradle on JDK 11 in a headless environment.
+  Check that the build passes the same checks as CI.
+
 ## Exceptions
 Swing view classes, verified manually.
 ### Code Coverage
