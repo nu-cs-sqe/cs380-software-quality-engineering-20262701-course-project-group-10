@@ -1,5 +1,5 @@
 plugins {
-    id("java")
+    application
     checkstyle
     jacoco
     id("com.github.spotbugs") version "6.0.25"
@@ -24,6 +24,10 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(11)
     }
+}
+
+application {
+    mainClass.set("ui.Main")
 }
 
 tasks.compileJava {
